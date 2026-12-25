@@ -1,0 +1,81 @@
+---
+tags: [regras, ia, fundamental]
+status: vivo
+atualizado: 2026-12-25
+---
+
+# Leitura da IA
+
+Como uma conversa vira mudanças na ficha. O contrato técnico (modelo, formato da resposta, validação) está na [nota da IA](../03-tecnico/ia.md).
+
+```mermaid
+flowchart LR
+  A[Conversa colada, .txt ou áudio] --> B[Separar mensagens]
+  B --> C{Mensagens novas?}
+  C -- não --> Z[Avisa: nada novo]
+  C -- sim --> D{Dentro do limite do dia?}
+  D -- não --> Y[Salva a conversa sem ler]
+  D -- sim --> E[IA lê]
+  E --> F[Validar resposta]
+  F --> G{Tem prova e é seguro?}
+  G -- sim --> H[Aplica e mostra]
+  G -- sensível ou conflito --> I[Espera confirmação]
+  G -- sem prova --> J[Descarta]
+```
+
+## RN-14 · Toda mudança da IA traz a prova
+
+- **Regra:** cada mudança sugerida tem um trecho literal da conversa que a justifica. O servidor confere que o trecho existe na conversa.
+- **Por quê:** é o que impede a IA de inventar, e o que faz o consultor confiar.
+- **Comportamento:** mudança sem trecho, ou com trecho que não aparece na conversa, é descartada e aparece como "Descartada: sem prova na conversa".
+- **Aceite:** teste com uma resposta da IA forjada com trecho inexistente: a mudança não é aplicada.
+
+## RN-15 · O que entra sozinho e o que espera confirmação
+
+| Entra sozinho (se tiver prova e não houver conflito) | Espera confirmação |
+|---|---|
+| Resumo da conversa | Nome, quando já existe outro |
+| Objeções e interesses | Telefone |
+| Temperatura (respeitando RN-12) | Veículo, quando já existe outro |
+| Próximo passo e data (respeitando RN-20) | Qualquer mudança de etapa |
+| Mensagem pronta | Fechado, perdido, reabrir (RN-08) |
+| Veículo, cidade e nome, quando vazios | Motivo de perda |
+
+- **Conflito** é quando o campo já tem valor diferente. Na dúvida, espera confirmação.
+- **Por quê:** o que é seguro poupa o trabalho; o que mexe com dinheiro ou com a identidade do cliente passa pelo consultor.
+- **Aceite:** teste da função que separa as mudanças, com um caso de cada linha da tabela.
+
+## RN-16 · Toda mudança pode ser desfeita e fica no histórico
+
+- **Regra:** cada mudança aplicada guarda o valor anterior. **Desfazer** volta o valor anterior, se o campo não mudou de novo depois.
+- **Comportamento:** se o campo mudou depois, desfazer avisa "Este campo já mudou depois. Edite a ficha".
+- **Histórico:** registra quem sugeriu (IA ou pessoa), quem confirmou ou desfez, e quando.
+
+## RN-17 · A mesma mensagem nunca é lida duas vezes
+
+- **Regra:** cada mensagem tem uma impressão digital (cliente, data e hora, autor, texto). Colar a mesma conversa de novo só manda para a IA as mensagens novas.
+- **Por quê:** o consultor vai colar a conversa inteira toda vez; isso não pode gastar a cota nem duplicar o histórico.
+- **Aceite:** colar duas vezes a mesma conversa: a segunda diz "Nada novo nesta conversa" e não chama a IA.
+
+## RN-18 · Limite diário de leituras por usuário
+
+- **Regra:** cada usuário tem até `IA_LIMITE_DIARIO` leituras por dia (padrão 15), contadas no banco.
+- **Por quê:** a chave gratuita tem cota baixa, e o link é público.
+- **Comportamento:** a tela mostra quantas restam. No limite, a conversa é salva sem leitura (RN-19).
+
+## RN-19 · Sem IA, o CRM continua funcionando
+
+- **Regra:** se a IA falhar, demorar mais de 20 segundos, estourar a cota ou devolver algo inválido, a conversa é salva no histórico como **Não lida**, com o botão **Ler de novo**.
+- **Por quê:** a venda não pode parar por causa de um serviço de fora.
+- **Aceite:** com a chave da IA vazia, o app inteiro funciona, e colar conversa salva sem ler.
+
+## RN-20 · Datas como "sexta" viram data de verdade, com conferência
+
+- **Regra:** a IA recebe a data da última mensagem e devolve datas no formato `AAAA-MM-DD`. O servidor aceita só datas entre hoje e 60 dias à frente.
+- **Comportamento:** data fora disso, ou no passado, vira sugestão pendente.
+
+## RN-22 · O áudio vira texto e o arquivo não é guardado
+
+- **Regra:** áudio de até 2 minutos, gravado no navegador, vai para a IA, que devolve a transcrição e a leitura. Fica guardada só a transcrição.
+- **Por quê:** áudio ocupa espaço e é dado sensível; o texto basta.
+- **Aceite:** depois da leitura, não há arquivo de áudio no banco nem no armazenamento.

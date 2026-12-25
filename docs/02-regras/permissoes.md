@@ -1,0 +1,48 @@
+---
+tags: [regras, permissoes, seguranca]
+status: vivo
+atualizado: 2026-12-25
+---
+
+# Permissões
+
+Quem vê e quem muda o quê. Tudo aqui é garantido **no banco** (RLS), além do servidor. Veja [segurança](../03-tecnico/seguranca.md).
+
+## RN-01 · Consultor vê e altera só os próprios clientes
+
+- **Regra:** o consultor lê e altera apenas clientes com `consultor_id` igual ao seu, e as conversas, mensagens, leituras e mudanças desses clientes.
+- **Por quê:** cliente é a comissão do consultor; ver o do colega gera conflito.
+- **Exceções:** nenhuma. Nem pela URL direta.
+- **Aceite:** o consultor A abrindo `/clientes/<id do cliente de B>` recebe "não encontrado". Uma consulta direta à API com a chave pública e o login de A não devolve nenhuma linha de B.
+- **Testes:** teste de banco com dois consultores. **Arquivos:** migração de permissões.
+
+## RN-02 · Gestor vê tudo e pode passar cliente para outro consultor
+
+- **Regra:** o gestor lê todos os clientes e conversas, edita qualquer cliente e muda o `consultor_id` (transferência).
+- **Por quê:** quando um consultor sai ou trava, a venda não pode morrer.
+- **Comportamento:** a transferência gera um evento no histórico do cliente: de quem, para quem, quem fez e quando.
+- **Exceções:** o consultor não transfere cliente, nem o próprio.
+- **Aceite:** depois da transferência, o consultor antigo deixa de ver o cliente, e o novo passa a ver tudo, inclusive as conversas antigas.
+
+## RN-03 · Usuário desativado perde o acesso na hora
+
+- **Regra:** perfil com `ativo = false` não lê nem grava nada, mesmo com sessão aberta.
+- **Por quê:** consultor que sai da empresa não pode levar a carteira.
+- **Comportamento:** a próxima ação leva para o login com o aviso "Seu acesso foi desativado pelo gestor".
+- **Exceções:** o gestor não desativa a si mesmo.
+- **Aceite:** desativar no meio da sessão, e a próxima página ou ação recusa.
+
+## RN-04 · Um telefone pertence a um só cliente na operação
+
+- **Regra:** o telefone, normalizado como `+55DDDNÚMERO`, é único entre todos os clientes.
+- **Por quê:** evita dois consultores atendendo a mesma pessoa sem saber.
+- **Comportamento:** ao cadastrar um telefone que já é de cliente de outro consultor, o consultor vê "Este número já é cliente de outro consultor. Fale com o gestor", sem ver nome nem dados do outro cliente.
+- **Exceções:** cliente sem telefone é aceito (o WhatsApp exportado nem sempre traz o número).
+- **Aceite:** segundo cadastro com o mesmo número é recusado pelo banco.
+
+## RN-23 · O painel do gestor
+
+- **Regra:** para cada consultor ativo: clientes ativos, atrasados, esfriando, fechados no mês e conversas trazidas nos últimos 7 dias.
+- **Por quê:** "conversas trazidas" mostra quem está usando o CRM, sem o gestor precisar cobrar.
+- **Comportamento:** a lista "Precisa de atenção" mostra os clientes quentes esfriando do time todo, com o consultor de cada um.
+- **Aceite:** os números batem com uma contagem direta no banco dos dados de exemplo.

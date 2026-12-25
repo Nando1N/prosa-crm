@@ -1,0 +1,43 @@
+---
+tags: [regras, indice, fundamental]
+status: vivo
+atualizado: 2026-12-25
+---
+
+# Regras de negócio
+
+Toda regra tem um código `RN-xx` que nunca muda nem é reaproveitado. Se uma regra cair, ela fica marcada como **fora**, com o motivo. Teste, código e commit citam o código da regra.
+
+Situação de todas: **planejado**.
+
+| Código | Regra | Nota |
+|---|---|---|
+| RN-01 | Consultor vê e altera só os próprios clientes | [permissões](permissoes.md) |
+| RN-02 | Gestor vê tudo e pode passar cliente para outro consultor | [permissões](permissoes.md) |
+| RN-03 | Usuário desativado perde o acesso na hora | [permissões](permissoes.md) |
+| RN-04 | Um telefone pertence a um só cliente na operação | [permissões](permissoes.md) |
+| RN-05 | O funil tem seis etapas fixas | [funil](funil.md) |
+| RN-06 | Perdido exige motivo | [funil](funil.md) |
+| RN-07 | Fechado e perdido são finais; reabrir é manual | [funil](funil.md) |
+| RN-08 | A IA nunca fecha nem perde uma venda sozinha | [funil](funil.md) |
+| RN-09 | Todo cliente ativo deveria ter próximo passo com data | [Hoje e esfriando](hoje-e-esfriando.md) |
+| RN-10 | A ordem da tela Hoje | [Hoje e esfriando](hoje-e-esfriando.md) |
+| RN-11 | Temperatura: quente, morno ou frio | [Hoje e esfriando](hoje-e-esfriando.md) |
+| RN-12 | A escolha manual vale mais que a da IA | [Hoje e esfriando](hoje-e-esfriando.md) |
+| RN-13 | Quando um cliente está esfriando | [Hoje e esfriando](hoje-e-esfriando.md) |
+| RN-14 | Toda mudança da IA traz a prova | [leitura da IA](leitura-da-ia.md) |
+| RN-15 | O que entra sozinho e o que espera confirmação | [leitura da IA](leitura-da-ia.md) |
+| RN-16 | Toda mudança pode ser desfeita e fica no histórico | [leitura da IA](leitura-da-ia.md) |
+| RN-17 | A mesma mensagem nunca é lida duas vezes | [leitura da IA](leitura-da-ia.md) |
+| RN-18 | Limite diário de leituras por usuário | [leitura da IA](leitura-da-ia.md) |
+| RN-19 | Sem IA, o CRM continua funcionando | [leitura da IA](leitura-da-ia.md) |
+| RN-20 | Datas como "sexta" viram data de verdade, com conferência | [leitura da IA](leitura-da-ia.md) |
+| RN-21 | A mensagem pronta abre no WhatsApp e registra o contato | [Hoje e esfriando](hoje-e-esfriando.md) |
+| RN-22 | O áudio vira texto e o arquivo não é guardado | [leitura da IA](leitura-da-ia.md) |
+| RN-23 | O painel do gestor | [permissões](permissoes.md) |
+
+## Onde a regra vive no código
+
+- **Funções puras em `src/motor`** para tudo o que é cálculo ou decisão: ler o formato do WhatsApp, ordem do Hoje, esfriando, o que a IA pode aplicar sozinha. Testadas com Vitest.
+- **No banco, com RLS e gatilhos**, para tudo o que é permissão ou integridade: RN-01 a RN-04, RN-06 e RN-16. Valem mesmo que uma tela tenha defeito.
+- **Nunca só na tela.**
