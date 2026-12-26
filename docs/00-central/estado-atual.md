@@ -31,14 +31,13 @@ Entrega pela página do teste até **segunda-feira, 28/12/2026, às 23h59** (Bra
 | Time, transferência, Funil, Pessoas | conferido no app | `src/app/(sistema)/time`, `funil`, `pessoas` |
 | Dados de exemplo: 4 pessoas, 40 clientes | prontos | `npm run semear` |
 | Testes: 99 do motor, 19 de banco, 22 de tela | passando | `npm test`, `npm run test:banco`, `npm run e2e` |
-| README | pronto | `README.md` |
+| README, manual com imagens, rascunho das observações | prontos | `README.md`, `docs/manual` |
 
 ## Não existe ainda
 
 - **Leitura real pelo Gemini:** o código está pronto e testado com respostas escritas à mão, mas a chave atual responde 402 (sem crédito). Ver [passagem](passagem.md).
 - **Áudio** (T14): depende da IA.
 - **Tela `/conversa`** que escolhe o cliente: hoje a conversa entra pela ficha.
-- **Manual com imagens** e o texto das observações (T18).
 - **Lista de antes de entregar** no app publicado, em aba anônima e no celular (T19).
 
 ## Bloqueios

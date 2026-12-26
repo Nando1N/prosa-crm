@@ -10,14 +10,14 @@ atualizado: 2026-12-26
 
 ## Última sessão: 26/12/2026, madrugada (modo autônomo)
 
-**O que foi feito** (tudo no `main`, PRs #14 a #22):
+**O que foi feito** (tudo no `main`, PRs #14 a #26):
 
 - **Clientes** (T06): lista, ficha, cadastro, edição, etapa, anotação e histórico.
 - **Leitura da IA** (T08, T10, T13): `src/ia` (pedido, validação, chamada), `src/banco/leitura.ts` (o caminho da conversa), tela da leitura em `/clientes/[id]/leituras/[leituraId]`, confirmar, recusar, desfazer, ler de novo, `.txt` e conversa de exemplo.
 - **Hoje com WhatsApp** (T11): mensagem pronta e botão em cada cartão (`mensagemDoDia` no motor).
 - **Gestor** (T12, T15, T16): `/time`, transferência na ficha, `/funil`, `/pessoas`, filtro por consultor em Clientes. O gestor entra direto no Time.
 - **Testes de tela** (T17): `npm run e2e`.
-- **README** novo. Decisão [0008](../05-decisoes/adr/0008-acessos-de-demonstracao.md).
+- **README** novo, **manual com imagens** em [docs/manual/manual.md](../manual/manual.md) e rascunho das [observações](../manual/observacoes.md). Decisão [0008](../05-decisoes/adr/0008-acessos-de-demonstracao.md).
 
 **Testes e resultado:** `npm test` 99 passando; `npm run test:banco` 19 passando; `npm run e2e` 22 passando; lint e tipos limpos; CI verde em todos os PRs.
 
@@ -38,9 +38,10 @@ atualizado: 2026-12-26
 ## Próxima tarefa
 
 1. **Dono:** chave do Gemini do nível gratuito (problema 1). Depois, conferir uma leitura real no app.
-2. **T18:** manual curto com imagens das telas e o texto das observações da entrega. As imagens podem sair do Playwright (`page.screenshot`).
-3. **T14** (áudio), se sobrar tempo e a IA funcionar.
-4. **Manhã do dia 28:** `npm run semear` (as datas são relativas ao dia) e **T19**, a lista de [antes de entregar](../03-tecnico/publicacao.md#antes-de-entregar), em aba anônima e no celular.
+2. **Revisar as [observações](../manual/observacoes.md)** depois de resolver a chave. Se o visual mudar, gerar as imagens de novo com `FOTOS=1 npm run e2e -- manual --project=claro`.
+3. **T14** (áudio), só se a IA funcionar: sem ela, todo áudio falharia e não é guardado (RN-22), então o botão ficaria quebrado na demonstração.
+4. **Identidade visual** com o dono (combinado para o dia 26): hoje é neutra de propósito.
+5. **Manhã do dia 28:** `npm run semear` (as datas são relativas ao dia) e **T19**, a lista de [antes de entregar](../03-tecnico/publicacao.md#antes-de-entregar), em aba anônima e no celular.
 
 ## Comandos
 
