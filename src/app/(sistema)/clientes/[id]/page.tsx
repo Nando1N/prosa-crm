@@ -13,7 +13,13 @@ import { estaEsfriando } from "@/motor/esfriando";
 import { type Etapa, ROTULO_ETAPA, ROTULO_MOTIVO_PERDA, ROTULO_TEMPERATURA, type MotivoPerda, type Temperatura } from "@/motor/funil";
 import { grupoDoCliente, motivoDoCliente } from "@/motor/hoje";
 import { formatarTelefone } from "@/motor/telefone";
+import { BotaoDeAcao } from "@/componentes/botao-de-acao";
+import { NovaConversa } from "@/componentes/nova-conversa";
+import { valorLegivel } from "@/componentes/valor-legivel";
+import { ROTULO_CAMPO } from "@/componentes/linha-do-tempo";
+import { conversaDeExemplo } from "@/motor/exemplo";
 import { anotar, mudarEtapa, registrarContato, salvarFicha } from "../acoes";
+import { confirmarMudanca, lerDeNovo, recusarMudanca, trazerConversa } from "../leitura-acoes";
 
 export async function generateMetadata({ params }: PageProps<"/clientes/[id]">) {
   const { id } = await params;
@@ -34,22 +40,29 @@ export default async function FichaDoCliente({ params }: PageProps<"/clientes/[i
   const { data: cliente } = await banco.from("clientes").select("*, consultor:perfis!clientes_consultor_id_fkey(nome)").eq("id", id).maybeSingle();
   if (!cliente) notFound();
 
-  const [conversas, eventos, leituras] = await Promise.all([
+  const hojeSp = hojeEmSaoPaulo();
+  const [conversas, eventos, leituras, uso] = await Promise.all([
     banco.from("conversas").select("id, origem, texto, situacao, criada_em, autor:perfis(nome)").eq("cliente_id", id).order("criada_em", { ascending: false }).limit(50),
     banco.from("eventos").select("id, tipo, detalhe, em, autor:perfis(nome)").eq("cliente_id", id).order("em", { ascending: false }).limit(50),
     banco
       .from("leituras")
-      .select("id, conversa_id, modelo, resumo, erro, criada_em, mudancas(id, campo, valor_anterior, valor_novo, trecho, situacao, motivo)")
+      .select("id, conversa_id, modelo, resumo, erro, criada_em, mudancas(id, campo, valor_anterior, valor_novo, trecho, situacao, motivo, criada_em)")
       .eq("cliente_id", id)
       .order("criada_em", { ascending: false })
       .limit(30),
+    banco.from("uso_ia").select("leituras").eq("perfil_id", perfil.id).eq("dia", hojeSp).maybeSingle(),
   ]);
 
-  const hoje = hojeEmSaoPaulo();
+  const hoje = hojeSp;
+  const limite = Number(process.env.IA_LIMITE_DIARIO ?? 15);
+  const restantes = Math.max(limite - (uso.data?.leituras ?? 0), 0);
+  const textoRestantes = !process.env.GEMINI_API_KEY
+    ? "A leitura automática está desligada neste ambiente. A conversa fica salva como Não lida."
+    : `Você ainda tem ${restantes} de ${limite} leituras da IA hoje. Só as mensagens novas contam.`;
   const doDia = paraClienteDoDia(cliente);
   const grupo = grupoDoCliente(doDia, hoje);
   const etapa = cliente.etapa as Etapa;
-  const pendentes = (leituras.data ?? []).flatMap((l) => l.mudancas.filter((m) => m.situacao === "pendente"));
+  const pendentes = (leituras.data ?? []).flatMap((l) => l.mudancas.filter((m) => m.situacao === "pendente").map((m) => ({ ...m, leituraId: l.id })));
   const mensagem = cliente.mensagem_sugerida ?? `Oi, ${cliente.nome.split(" ")[0]}! Tudo bem?`;
 
   return (
@@ -98,10 +111,25 @@ export default async function FichaDoCliente({ params }: PageProps<"/clientes/[i
           {pendentes.length > 0 && (
             <section className="cartao alerta" aria-labelledby="titulo-pendentes">
               <h2 id="titulo-pendentes">Esperando sua confirmação</h2>
-              <ul className="lista-simples">
+              <ul className="lista-mudancas">
                 {pendentes.map((m) => (
                   <li key={m.id}>
-                    <strong>{m.motivo}</strong>: {m.campo} → {String(m.valor_novo)} <q>{m.trecho}</q>
+                    <p className="motivo-mudanca">{m.motivo}</p>
+                    <strong>{ROTULO_CAMPO[m.campo] ?? m.campo}:</strong>{" "}
+                    {m.valor_anterior !== null && <s className="suave">{valorLegivel(m.campo, m.valor_anterior)}</s>} {m.valor_anterior !== null && "→ "}
+                    {valorLegivel(m.campo, m.valor_novo)}
+                    {m.trecho && (
+                      <blockquote className="prova">
+                        <span className="suave">Na conversa: </span>“{m.trecho}”
+                      </blockquote>
+                    )}
+                    <div className="linha-de-botoes">
+                      <BotaoDeAcao acao={confirmarMudanca.bind(null, m.id)} rotulo="Confirmar" classe="" />
+                      <BotaoDeAcao acao={recusarMudanca.bind(null, m.id)} rotulo="Recusar" />
+                      <Link href={`/clientes/${id}/leituras/${m.leituraId}`} className="suave">
+                        Ver a leitura
+                      </Link>
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -125,9 +153,19 @@ export default async function FichaDoCliente({ params }: PageProps<"/clientes/[i
             </section>
           )}
 
+          <section className="cartao" aria-labelledby="titulo-conversa">
+            <h2 id="titulo-conversa">Trazer conversa do WhatsApp</h2>
+            <NovaConversa
+              acao={trazerConversa.bind(null, id)}
+              nomeDoConsultor={cliente.consultor?.nome ?? perfil.nome}
+              exemplo={conversaDeExemplo(cliente.nome, cliente.consultor?.nome ?? perfil.nome)}
+              restantes={textoRestantes}
+            />
+          </section>
+
           <section className="cartao" aria-labelledby="titulo-historico">
             <h2 id="titulo-historico">Histórico</h2>
-            <LinhaDoTempo conversas={conversas.data ?? []} eventos={eventos.data ?? []} leituras={leituras.data ?? []} />
+            <LinhaDoTempo clienteId={id} lerDeNovo={lerDeNovo.bind(null, id)} conversas={conversas.data ?? []} eventos={eventos.data ?? []} leituras={leituras.data ?? []} />
           </section>
         </div>
 

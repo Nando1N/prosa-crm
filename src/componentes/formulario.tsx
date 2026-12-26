@@ -3,7 +3,7 @@
 import { startTransition, useActionState, useEffect, useId, useRef, type ReactNode } from "react";
 
 /** O que a ação do servidor responde. `campo` é o name do campo errado: a tela marca e leva o cursor até ele. */
-export type Retorno = { erro?: string; ok?: string; campo?: string } | null;
+export type Retorno = { erro?: string; ok?: string; aviso?: string; campo?: string } | null;
 export type Acao = (anterior: Retorno, dados: FormData) => Promise<Retorno>;
 
 /** Formulário ligado a uma ação do servidor, com o resultado dito na tela. */
@@ -57,7 +57,7 @@ export function Formulario({
     concluir.current = aoConcluir;
   });
   useEffect(() => {
-    if (retorno?.ok) {
+    if (retorno?.ok || retorno?.aviso) {
       concluir.current?.();
       if (limparAoConcluir) form.current?.reset();
     }
@@ -89,6 +89,11 @@ export function Formulario({
       {retorno?.ok && (
         <p className="recado ok" role="status">
           {retorno.ok}
+        </p>
+      )}
+      {retorno?.aviso && (
+        <p className="recado aviso" role="status">
+          {retorno.aviso}
         </p>
       )}
       <div className="acoes">

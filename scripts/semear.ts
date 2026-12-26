@@ -405,17 +405,19 @@ async function criarCliente(e: Exemplo, ids: Record<Pessoa, string>) {
     "leitura",
   );
   const trecho = ultima[3].split("\n")[0]!;
+  // O valor anterior é o que a ficha teria antes da leitura: assim o Desfazer da demonstração funciona.
   const aplicadas = [
-    e.resumo && { campo: "resumo", valor_novo: e.resumo },
-    { campo: "temperatura", valor_novo: e.temp },
-    e.passo && { campo: "proximo_passo", valor_novo: e.passo },
-  ].filter(Boolean) as { campo: string; valor_novo: string }[];
-  const linhas = aplicadas.map((a) => ({ leitura_id: leitura.id, cliente_id: cliente.id, campo: a.campo, valor_novo: a.valor_novo, trecho, situacao: "aplicada", motivo: "" }));
+    e.resumo && { campo: "resumo", valor_anterior: null, valor_novo: e.resumo },
+    e.temp !== "morno" && { campo: "temperatura", valor_anterior: "morno", valor_novo: e.temp },
+    e.passo && { campo: "proximo_passo", valor_anterior: null, valor_novo: e.passo },
+  ].filter(Boolean) as { campo: string; valor_anterior: string | null; valor_novo: string }[];
+  const linhas = aplicadas.map((a) => ({ leitura_id: leitura.id, cliente_id: cliente.id, ...a, trecho, situacao: "aplicada", motivo: "" }));
   if (e.pendente) {
     linhas.push({
       leitura_id: leitura.id,
       cliente_id: cliente.id,
       campo: e.pendente.campo,
+      valor_anterior: e.pendente.campo === "etapa" ? e.etapa : null,
       valor_novo: e.pendente.valor as string,
       trecho: e.pendente.trecho,
       situacao: "pendente",
