@@ -1,1 +1,4 @@
 * text=auto eol=lf
+
+# As conversas de exemplo guardam a quebra de linha original (o iPhone usa CRLF).
+src/motor/__exemplos__/** -text

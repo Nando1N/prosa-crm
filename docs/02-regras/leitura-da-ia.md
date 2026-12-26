@@ -54,6 +54,7 @@ flowchart LR
 ## RN-17 · A mesma mensagem nunca é lida duas vezes
 
 - **Regra:** cada mensagem tem uma impressão digital (cliente, data e hora, autor, texto). Colar a mesma conversa de novo só manda para a IA as mensagens novas.
+- **Detalhes:** a hora conta até o minuto, porque o iPhone exporta com segundos e o WhatsApp Web não; o texto ignora espaços repetidos e maiúsculas; dois "ok" iguais no mesmo minuto são duas mensagens (entra a ordem da repetição). Código: `src/motor/impressao.ts`.
 - **Por quê:** o consultor vai colar a conversa inteira toda vez; isso não pode gastar a cota nem duplicar o histórico.
 - **Aceite:** colar duas vezes a mesma conversa: a segunda diz "Nada novo nesta conversa" e não chama a IA.
 
