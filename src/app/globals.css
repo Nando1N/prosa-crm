@@ -8,14 +8,14 @@
   --texto: #1b1f24;
   --suave: #5a636e;
   --borda: #d9dde3;
-  --destaque: #1f6feb;
+  --destaque: #1559c7;
   --destaque-texto: #ffffff;
   --destaque-suave: #e6efff;
   --perigo: #c62828;
   --perigo-suave: #fdecec;
   --ok: #1b7f3b;
   --ok-suave: #e8f5ec;
-  --alerta: #9a6700;
+  --alerta: #7a5200;
   --alerta-suave: #fff4d6;
   --quente: #c2410c;
   --quente-suave: #fff0e6;
@@ -264,7 +264,8 @@ main#conteudo {
 }
 .botao.perigo {
   background: var(--perigo);
-  color: #fff;
+  /* Branco no claro, escuro no tema escuro: o vermelho do escuro é claro demais para texto branco. */
+  color: var(--destaque-texto);
 }
 .botao.pequeno {
   min-height: 2.25rem;
@@ -647,7 +648,7 @@ textarea:focus-visible {
 }
 
 .botao.whatsapp {
-  background: #1a8f4c;
+  background: #157a40;
   color: #fff;
 }
 .botao-com-motivo {
@@ -843,4 +844,43 @@ fieldset.campo {
   display: grid;
   gap: 0.35rem;
   max-width: 22rem;
+}
+
+/* No celular, cada linha da tabela vira um cartão com o rótulo ao lado do número. */
+@media (max-width: 40rem) {
+  .tabela thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .tabela,
+  .tabela tbody,
+  .tabela tr,
+  .tabela th,
+  .tabela td {
+    display: block;
+    width: 100%;
+  }
+  .tabela tr {
+    border-bottom: 1px solid var(--borda);
+    padding: 0.5rem 0;
+  }
+  .tabela th,
+  .tabela td {
+    border: 0;
+    padding: 0.15rem 0;
+    white-space: normal;
+  }
+  .tabela td {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .tabela td::before {
+    content: attr(data-rotulo);
+    color: var(--suave);
+    font-weight: 400;
+  }
 }

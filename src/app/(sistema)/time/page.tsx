@@ -75,11 +75,11 @@ export default async function Time() {
                     <th scope="row">
                       <Link href={`/clientes?consultor=${l.consultor.id}`}>{l.consultor.nome}</Link>
                     </th>
-                    <td>{l.ativos}</td>
-                    <td className={l.atrasados ? "numero-alerta" : ""}>{l.atrasados}</td>
-                    <td className={l.esfriando ? "numero-alerta" : ""}>{l.esfriando}</td>
-                    <td>{l.fechadosNoMes}</td>
-                    <td className={l.conversas7Dias === 0 ? "numero-alerta" : ""}>{l.conversas7Dias}</td>
+                    <td data-rotulo="Ativos">{l.ativos}</td>
+                    <td data-rotulo="Atrasados" className={l.atrasados ? "numero-alerta" : ""}>{l.atrasados}</td>
+                    <td data-rotulo="Esfriando" className={l.esfriando ? "numero-alerta" : ""}>{l.esfriando}</td>
+                    <td data-rotulo="Fechados no mês">{l.fechadosNoMes}</td>
+                    <td data-rotulo="Conversas trazidas (7 dias)" className={l.conversas7Dias === 0 ? "numero-alerta" : ""}>{l.conversas7Dias}</td>
                   </tr>
                 ))}
               </tbody>

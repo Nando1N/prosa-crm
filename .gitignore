@@ -27,3 +27,8 @@ docs/privado/
 # saída dos testes de navegador
 test-results/
 playwright-report/
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/

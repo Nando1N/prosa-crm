@@ -10,7 +10,8 @@
     "tipos": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:banco": "node --env-file=.env.local scripts/testar-banco.mjs",
-    "semear": "tsx --env-file=.env.local scripts/semear.ts"
+    "semear": "tsx --env-file=.env.local scripts/semear.ts",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@google/genai": "^3.12.0",
@@ -23,6 +24,8 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^24.19.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
