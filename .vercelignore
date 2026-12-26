@@ -1,0 +1,8 @@
+# O que não vai para a Vercel: segredos, documentação e testes.
+.env*
+!.env.example
+/docs
+/supabase
+/scripts
+/test-results
+/playwright-report
