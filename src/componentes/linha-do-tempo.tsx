@@ -1,4 +1,8 @@
+import Link from "next/link";
 import type { Json } from "@/banco/tipos";
+import type { Retorno } from "./formulario";
+import { BotaoDeAcao } from "./botao-de-acao";
+import { valorLegivel } from "./valor-legivel";
 import { type Etapa, ROTULO_ETAPA, ROTULO_MOTIVO_PERDA, type MotivoPerda } from "@/motor/funil";
 
 type Autor = { nome: string } | null;
@@ -39,14 +43,6 @@ function quando(instante: string) {
   return new Date(instante).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 }
 
-function valorLegivel(campo: string, valor: Json): string {
-  if (valor === null || valor === undefined) return "vazio";
-  if (Array.isArray(valor)) return valor.join(", ");
-  if (campo === "etapa") return ROTULO_ETAPA[valor as Etapa] ?? String(valor);
-  if (campo === "proximo_contato_em" && typeof valor === "string") return valor.split("-").reverse().join("/");
-  return String(valor);
-}
-
 function textoDoEvento(e: Evento): string {
   const d = (e.detalhe ?? {}) as Record<string, string | null>;
   switch (e.tipo) {
@@ -71,7 +67,19 @@ function textoDoEvento(e: Evento): string {
 type Item = { chave: string; em: string; conteudo: React.ReactNode };
 
 /** Tudo o que aconteceu com o cliente, do mais novo para o mais velho (RN-16). */
-export function LinhaDoTempo({ conversas, eventos, leituras }: { conversas: Conversa[]; eventos: Evento[]; leituras: Leitura[] }) {
+export function LinhaDoTempo({
+  clienteId,
+  conversas,
+  eventos,
+  leituras,
+  lerDeNovo,
+}: {
+  clienteId: string;
+  conversas: Conversa[];
+  eventos: Evento[];
+  leituras: Leitura[];
+  lerDeNovo: (conversaId: string) => Promise<Retorno>;
+}) {
   const itens: Item[] = [
     ...eventos.map((e) => ({
       chave: `e-${e.id}`,
@@ -94,6 +102,9 @@ export function LinhaDoTempo({ conversas, eventos, leituras }: { conversas: Conv
             {c.autor && <span className="suave"> · {c.autor.nome}</span>}
           </summary>
           <pre className="texto-conversa">{c.texto}</pre>
+          {c.situacao === "nao_lida" && ["colada", "arquivo", "audio"].includes(c.origem) && (
+            <BotaoDeAcao acao={lerDeNovo.bind(null, c.id)} rotulo="Ler de novo" />
+          )}
         </details>
       ),
     })),
@@ -103,7 +114,10 @@ export function LinhaDoTempo({ conversas, eventos, leituras }: { conversas: Conv
       conteudo: (
         <div>
           <p>
-            {l.erro ? "A IA não conseguiu ler esta conversa" : l.modelo === "exemplo" ? "Leitura de exemplo (dados de demonstração)" : "Leitura da IA"}
+            <Link href={`/clientes/${clienteId}/leituras/${l.id}`}>
+              {l.erro ? "A IA não conseguiu ler esta conversa" : l.modelo === "exemplo" ? "Leitura de exemplo (dados de demonstração)" : "Leitura da IA"}
+            </Link>
+            {l.erro && <span className="suave"> · {l.erro}</span>}
           </p>
           {l.mudancas.length > 0 && (
             <ul className="lista-simples">

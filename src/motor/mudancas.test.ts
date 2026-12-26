@@ -59,6 +59,15 @@ describe("RN-15: o que entra sozinho", () => {
     expect(uma({ campo: "objecoes", valor: ["Adesão cara"] })).toMatchObject({ decisao: "aplicar", valorNovo: ["Adesão cara"] });
   });
 
+  it("objeções novas se somam às que a ficha já tem, sem repetir", () => {
+    const r = uma({ campo: "objecoes", valor: ["adesão  cara", "Quer pensar"] }, { objecoes: ["Adesão cara"] });
+    expect(r).toMatchObject({ decisao: "aplicar", valorAnterior: ["Adesão cara"], valorNovo: ["Adesão cara", "Quer pensar"] });
+  });
+
+  it("objeção que a ficha já tem é descartada", () => {
+    expect(uma({ campo: "objecoes", valor: ["adesão cara"] }, { objecoes: ["Adesão cara"] }).motivo).toBe(MOTIVO.semMudanca);
+  });
+
   it("interesses entram sozinhos", () => {
     expect(uma({ campo: "interesses", valor: ["Carro reserva"], trecho: "É um Onix 2019" }).decisao).toBe("aplicar");
   });

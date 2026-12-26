@@ -42,6 +42,8 @@ flowchart LR
 | Veículo, cidade e nome, quando vazios | Motivo de perda |
 
 - **Conflito** é quando o campo já tem valor diferente. Na dúvida, espera confirmação.
+- **Objeções e interesses se somam:** a IA vê só as mensagens novas, então o que ela traz entra junto com o que a ficha já tinha, sem repetir. Se não há nada novo, a sugestão é descartada ("a ficha já estava assim").
+- **Etapa perdido e motivo** são confirmados juntos (RN-06). Sem motivo na mesma leitura, a tela pede para usar Mudar etapa.
 - **Por quê:** o que é seguro poupa o trabalho; o que mexe com dinheiro ou com a identidade do cliente passa pelo consultor.
 - **Aceite:** teste da função que separa as mudanças, com um caso de cada linha da tabela.
 
@@ -49,6 +51,7 @@ flowchart LR
 
 - **Regra:** cada mudança aplicada guarda o valor anterior. **Desfazer** volta o valor anterior, se o campo não mudou de novo depois.
 - **Comportamento:** se o campo mudou depois, desfazer avisa "Este campo já mudou depois. Edite a ficha".
+- **Etapa não se desfaz por aqui:** volta-se pela caixa Mudar etapa, para o histórico ficar certo. Campo obrigatório sem valor anterior (temperatura, nome) também não volta para vazio.
 - **Histórico:** registra quem sugeriu (IA ou pessoa), quem confirmou ou desfez, e quando.
 
 ## RN-17 · A mesma mensagem nunca é lida duas vezes

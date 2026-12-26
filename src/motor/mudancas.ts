@@ -151,11 +151,25 @@ export function validarValor(campo: CampoDaIa, valor: unknown, hoje: Dia): Valor
   }
 }
 
+/** Junta duas listas sem repetir itens que só mudam em maiúsculas, acentos de cópia ou espaços. */
+export function somarListas(anterior: ValorDeCampo, novos: string[]): string[] {
+  const lista = Array.isArray(anterior) ? [...anterior] : [];
+  const vistos = new Set(lista.map(normalizarParaProva));
+  for (const item of novos) {
+    if (!vistos.has(normalizarParaProva(item))) {
+      vistos.add(normalizarParaProva(item));
+      lista.push(item);
+    }
+  }
+  return lista.slice(0, 12);
+}
+
 function vazio(valor: ValorDeCampo): boolean {
   return valor === null || valor === "" || (Array.isArray(valor) && valor.length === 0);
 }
 
-function iguais(a: ValorDeCampo, b: ValorDeCampo): boolean {
+/** Dois valores da ficha são o mesmo, ignorando maiúsculas, espaços e a ordem das listas. */
+export function mesmoValor(a: ValorDeCampo, b: ValorDeCampo): boolean {
   if (Array.isArray(a) && Array.isArray(b)) {
     const na = new Set(a.map(normalizarParaProva));
     return na.size === new Set(b.map(normalizarParaProva)).size && b.every((x) => na.has(normalizarParaProva(x)));
@@ -220,9 +234,11 @@ export function separarMudancas(
 
     if (!trechoEstaNaConversa(s.trecho ?? "", conversa)) return descartar(MOTIVO.semProva, { valorAnterior });
 
-    const valorNovo = validarValor(s.campo, s.valor, contexto.hoje);
-    if (valorNovo === undefined) return descartar(MOTIVO.valorInvalido, { valorAnterior });
-    if (!vazio(valorAnterior) && iguais(valorAnterior, valorNovo)) return descartar(MOTIVO.semMudanca, { valorAnterior, valorNovo });
+    const validado = validarValor(s.campo, s.valor, contexto.hoje);
+    if (validado === undefined) return descartar(MOTIVO.valorInvalido, { valorAnterior });
+    // Objeções e interesses se somam ao que a ficha já tem: a IA só vê as mensagens novas.
+    const valorNovo = Array.isArray(validado) ? somarListas(valorAnterior, validado) : validado;
+    if (!vazio(valorAnterior) && mesmoValor(valorAnterior, valorNovo)) return descartar(MOTIVO.semMudanca, { valorAnterior, valorNovo });
 
     const { decisao, motivo } = decidir(s.campo, valorNovo, ficha, contexto);
     if (decisao === "aplicar" && s.confianca === "baixa") {
