@@ -13,12 +13,12 @@ A ordem segue uma regra: **publicar cedo**. O app vai para a Vercel no fim do di
 ## Dia 26 · a base, publicada
 
 - [x] **T01** (P0) App Next.js 16, TypeScript estrito, ESLint, Vitest e CI do GitHub (lint, tipos, testes, build). Registrar os comandos nas [regras](../04-padroes/regras-para-ia.md#comandos).
-- [ ] **T02** (P0) Migrações do [banco](../03-tecnico/banco.md) com RLS e gatilhos, e o teste de banco das RN-01 a RN-04. _Bloqueio: projeto no Supabase._
+- [x] **T02** (P0) Migrações do [banco](../03-tecnico/banco.md) com RLS e gatilhos, e o teste de banco das RN-01 a RN-04.
 - [x] **T03** (P0) `motor/whatsapp.ts` e `motor/impressao.ts`: separar mensagens dos três formatos, com as conversas de exemplo dos [testes](../04-padroes/testes.md). Não depende de nada.
 - [x] **T04** (P0) `motor/datas.ts`, `motor/esfriando.ts` e `motor/hoje.ts` (RN-09 a RN-13), com testes de datas fixas.
 - [x] **T05** (P0) Login, `proxy.ts`, menus por perfil, tema claro e escuro e a base visual.
-- [ ] **T06** (P0) Clientes: lista, ficha, cadastro e edição à mão, etapa, perdido com motivo, reabrir, linha do tempo (RN-04 a RN-07).
-- [ ] **T07** (P0) Script de semear: gestor, três consultores (dois sem acesso de teste) e uns 40 clientes fictícios, com conversas **já lidas**. Publicar na Vercel.
+- [x] **T06** (P0) Clientes: lista, ficha, cadastro e edição à mão, etapa, perdido com motivo, reabrir, linha do tempo (RN-04 a RN-07).
+- [x] **T07** (P0) Script de semear: gestor, três consultores (dois sem acesso de teste) e uns 40 clientes fictícios, com conversas **já lidas**. Publicar na Vercel.
 
 ## Dia 27 · o diferencial
 
