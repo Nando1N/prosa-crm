@@ -93,5 +93,8 @@ Nunca entram em commit: `.env*` com valores, chaves, senhas dos acessos de teste
 | `npm run tipos` | gera os tipos das rotas e roda o TypeScript sem emitir |
 | `npm test` | testes do motor (Vitest) |
 | `npm run build` | build de produção |
+| `npm run test:banco` | testes de permissão e da leitura contra o Supabase do `.env.local`, com usuários temporários |
+| `npm run e2e` | Playwright no Chrome instalado: toda tela, dos dois perfis, em 320, 390 e 1280 px, tema claro e escuro, sem rolagem lateral e sem falha grave de acessibilidade (axe). Precisa do `npm run dev` rodando e dos acessos de demonstração no `.env.local` |
+| `npm run semear` | apaga e recria os dados de demonstração (só as contas `@prosa.test`) |
 
 O CI ([testes.yml](../../.github/workflows/testes.yml)) roda `lint`, `tipos`, `test` e `build` em todo PR e em todo push no `main`. PR só entra com ele verde.
