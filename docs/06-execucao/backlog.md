@@ -35,7 +35,7 @@ A ordem segue uma regra: **publicar cedo**. O app vai para a Vercel no fim do di
 ## Dia 28 · conferir e entregar
 
 - [x] **T17** (P0) Testes de tela com Playwright e axe, em 390 px e 1280 px, nos dois temas.
-- [ ] **T18** (P0) README com como rodar, manual curto com imagens das telas e o texto das observações da entrega.
+- [x] **T18** (P0) README com como rodar, manual curto com imagens das telas e o texto das observações da entrega. _Manual em `docs/manual/manual.md`; observações em rascunho, revisar no dia 28._
 - [ ] **T19** (P0) A lista de [antes de entregar](../03-tecnico/publicacao.md#antes-de-entregar) no app publicado, numa aba anônima e no celular. Entregar pela página do teste, à tarde.
 
 ## Ideias para depois (P2)

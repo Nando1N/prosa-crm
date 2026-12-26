@@ -284,6 +284,8 @@ main#conteudo {
 .campo {
   display: grid;
   gap: 0.35rem;
+  /* Numa linha de campos, o campo sem dica não estica para a altura do vizinho. */
+  align-content: start;
 }
 .campo > span {
   font-weight: 600;

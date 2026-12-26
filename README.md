@@ -2,7 +2,7 @@
 
 **O CRM que se preenche sozinho.** Feito para consultores de proteção veicular, que vendem pelo WhatsApp e não têm tempo de preencher planilha. O consultor cola a conversa (ou importa o `.txt` exportado do WhatsApp) e a IA atualiza a ficha do cliente: veículo, cidade, objeções, temperatura, próximo passo e mensagem pronta. A tela **Hoje** diz quem chamar, por quê, e abre o WhatsApp com a mensagem escrita.
 
-**Link:** https://prosa-crm-seven.vercel.app
+**Link:** https://prosa-crm-seven.vercel.app · **Manual com imagens:** [docs/manual/manual.md](docs/manual/manual.md)
 
 > Prosa é uma marca fictícia, criada para um teste técnico. Pessoas, telefones, conversas e veículos dos dados de exemplo são inventados.
 
