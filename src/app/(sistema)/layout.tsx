@@ -2,8 +2,14 @@ import { exigirPerfil } from "@/banco/sessao";
 import { type ItemDoMenu, Menu } from "@/componentes/menu";
 import { sair } from "../entrar/acoes";
 
-const DO_CONSULTOR: ItemDoMenu[] = [{ href: "/", rotulo: "Hoje" }];
-const DO_GESTOR: ItemDoMenu[] = [{ href: "/", rotulo: "Hoje" }];
+const DO_CONSULTOR: ItemDoMenu[] = [
+  { href: "/", rotulo: "Hoje" },
+  { href: "/clientes", rotulo: "Clientes" },
+];
+const DO_GESTOR: ItemDoMenu[] = [
+  { href: "/", rotulo: "Hoje" },
+  { href: "/clientes", rotulo: "Clientes" },
+];
 
 export default async function Sistema({ children }: LayoutProps<"/">) {
   const perfil = await exigirPerfil();

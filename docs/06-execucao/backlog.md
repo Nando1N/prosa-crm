@@ -16,7 +16,7 @@ A ordem segue uma regra: **publicar cedo**. O app vai para a Vercel no fim do di
 - [ ] **T02** (P0) Migrações do [banco](../03-tecnico/banco.md) com RLS e gatilhos, e o teste de banco das RN-01 a RN-04. _Bloqueio: projeto no Supabase._
 - [x] **T03** (P0) `motor/whatsapp.ts` e `motor/impressao.ts`: separar mensagens dos três formatos, com as conversas de exemplo dos [testes](../04-padroes/testes.md). Não depende de nada.
 - [x] **T04** (P0) `motor/datas.ts`, `motor/esfriando.ts` e `motor/hoje.ts` (RN-09 a RN-13), com testes de datas fixas.
-- [ ] **T05** (P0) Login, `proxy.ts`, menus por perfil, tema claro e escuro e a base visual.
+- [x] **T05** (P0) Login, `proxy.ts`, menus por perfil, tema claro e escuro e a base visual.
 - [ ] **T06** (P0) Clientes: lista, ficha, cadastro e edição à mão, etapa, perdido com motivo, reabrir, linha do tempo (RN-04 a RN-07).
 - [ ] **T07** (P0) Script de semear: gestor, três consultores (dois sem acesso de teste) e uns 40 clientes fictícios, com conversas **já lidas**. Publicar na Vercel.
 

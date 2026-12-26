@@ -1,0 +1,134 @@
+import type { Json } from "@/banco/tipos";
+import { type Etapa, ROTULO_ETAPA, ROTULO_MOTIVO_PERDA, type MotivoPerda } from "@/motor/funil";
+
+type Autor = { nome: string } | null;
+type Conversa = { id: string; origem: string; texto: string; situacao: string; criada_em: string; autor: Autor };
+type Evento = { id: string; tipo: string; detalhe: Json; em: string; autor: Autor };
+type Mudanca = { id: string; campo: string; valor_novo: Json; situacao: string; motivo: string; trecho: string };
+type Leitura = { id: string; modelo: string; resumo: string | null; erro: string | null; criada_em: string; mudancas: Mudanca[] };
+
+export const ROTULO_CAMPO: Record<string, string> = {
+  nome: "Nome",
+  telefone: "Telefone",
+  cidade: "Cidade",
+  uf: "UF",
+  veiculo_marca: "Marca",
+  veiculo_modelo: "Modelo",
+  veiculo_ano: "Ano",
+  etapa: "Etapa",
+  motivo_perda: "Motivo da perda",
+  temperatura: "Temperatura",
+  objecoes: "Objeções",
+  interesses: "Interesses",
+  proximo_passo: "Próximo passo",
+  proximo_contato_em: "Próximo contato",
+  resumo: "Resumo",
+};
+
+const ORIGEM: Record<string, string> = {
+  colada: "Conversa colada",
+  arquivo: "Conversa importada",
+  audio: "Áudio transcrito",
+  anotacao: "Anotação",
+  contato_whatsapp: "Chamou no WhatsApp",
+};
+
+const SITUACAO: Record<string, string> = { aplicada: "Aplicada", pendente: "Esperando confirmação", recusada: "Recusada", desfeita: "Desfeita", descartada: "Descartada" };
+
+function quando(instante: string) {
+  return new Date(instante).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+}
+
+function valorLegivel(campo: string, valor: Json): string {
+  if (valor === null || valor === undefined) return "vazio";
+  if (Array.isArray(valor)) return valor.join(", ");
+  if (campo === "etapa") return ROTULO_ETAPA[valor as Etapa] ?? String(valor);
+  if (campo === "proximo_contato_em" && typeof valor === "string") return valor.split("-").reverse().join("/");
+  return String(valor);
+}
+
+function textoDoEvento(e: Evento): string {
+  const d = (e.detalhe ?? {}) as Record<string, string | null>;
+  switch (e.tipo) {
+    case "criado":
+      return "Cliente cadastrado";
+    case "etapa": {
+      const para = ROTULO_ETAPA[d.para as Etapa] ?? d.para;
+      const motivo = d.para === "perdido" && d.motivo_perda ? ` (${ROTULO_MOTIVO_PERDA[d.motivo_perda as MotivoPerda]}${d.motivo_perda_texto ? `: ${d.motivo_perda_texto}` : ""})` : "";
+      return `Etapa: ${ROTULO_ETAPA[d.de as Etapa] ?? d.de} → ${para}${motivo}`;
+    }
+    case "reaberto":
+      return `Reaberto: ${ROTULO_ETAPA[d.de as Etapa] ?? d.de} → ${ROTULO_ETAPA[d.para as Etapa] ?? d.para}`;
+    case "transferencia":
+      return "Passado para outro consultor";
+    case "temperatura":
+      return `Temperatura escolhida à mão: ${d.de} → ${d.para}`;
+    default:
+      return "Ficha alterada";
+  }
+}
+
+type Item = { chave: string; em: string; conteudo: React.ReactNode };
+
+/** Tudo o que aconteceu com o cliente, do mais novo para o mais velho (RN-16). */
+export function LinhaDoTempo({ conversas, eventos, leituras }: { conversas: Conversa[]; eventos: Evento[]; leituras: Leitura[] }) {
+  const itens: Item[] = [
+    ...eventos.map((e) => ({
+      chave: `e-${e.id}`,
+      em: e.em,
+      conteudo: (
+        <p>
+          {textoDoEvento(e)}
+          {e.autor && <span className="suave"> · {e.autor.nome}</span>}
+        </p>
+      ),
+    })),
+    ...conversas.map((c) => ({
+      chave: `c-${c.id}`,
+      em: c.criada_em,
+      conteudo: (
+        <details>
+          <summary>
+            {ORIGEM[c.origem] ?? "Conversa"}
+            {c.situacao === "nao_lida" && <span className="etiqueta alerta-etiqueta">Não lida</span>}
+            {c.autor && <span className="suave"> · {c.autor.nome}</span>}
+          </summary>
+          <pre className="texto-conversa">{c.texto}</pre>
+        </details>
+      ),
+    })),
+    ...leituras.map((l) => ({
+      chave: `l-${l.id}`,
+      em: l.criada_em,
+      conteudo: (
+        <div>
+          <p>
+            {l.erro ? "A IA não conseguiu ler esta conversa" : l.modelo === "exemplo" ? "Leitura de exemplo (dados de demonstração)" : "Leitura da IA"}
+          </p>
+          {l.mudancas.length > 0 && (
+            <ul className="lista-simples">
+              {l.mudancas.map((m) => (
+                <li key={m.id}>
+                  <span className={`etiqueta situacao-${m.situacao}`}>{SITUACAO[m.situacao] ?? m.situacao}</span> {ROTULO_CAMPO[m.campo] ?? m.campo}:{" "}
+                  {valorLegivel(m.campo, m.valor_novo)}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      ),
+    })),
+  ].sort((a, b) => new Date(b.em).getTime() - new Date(a.em).getTime());
+
+  if (itens.length === 0) return <p className="suave">Nada ainda.</p>;
+  return (
+    <ol className="linha-do-tempo">
+      {itens.map((i) => (
+        <li key={i.chave}>
+          <time dateTime={i.em}>{quando(i.em)}</time>
+          <div>{i.conteudo}</div>
+        </li>
+      ))}
+    </ol>
+  );
+}

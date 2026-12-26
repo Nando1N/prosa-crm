@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { paraClienteDoDia } from "@/banco/clientes";
 import { exigirPerfil } from "@/banco/sessao";
 import { bancoDoUsuario } from "@/banco/servidor";
@@ -38,7 +39,9 @@ export default async function Hoje() {
             {secao.itens.map(({ cliente, motivo }) => (
               <li key={cliente.id} className="cartao cliente-hoje">
                 <div>
-                  <strong>{cliente.nome}</strong>
+                  <Link className="nome" href={`/clientes/${cliente.id}`}>
+                    <strong>{cliente.nome}</strong>
+                  </Link>
                   <p>{motivo}</p>
                 </div>
                 <div className="etiquetas">
