@@ -11,7 +11,7 @@ import { MudarEtapa } from "@/componentes/mudar-etapa";
 import { hojeEmSaoPaulo } from "@/motor/datas";
 import { estaEsfriando } from "@/motor/esfriando";
 import { type Etapa, ROTULO_ETAPA, ROTULO_MOTIVO_PERDA, ROTULO_TEMPERATURA, type MotivoPerda, type Temperatura } from "@/motor/funil";
-import { grupoDoCliente, motivoDoCliente } from "@/motor/hoje";
+import { grupoDoCliente, mensagemDoDia, motivoDoCliente } from "@/motor/hoje";
 import { formatarTelefone } from "@/motor/telefone";
 import { BotaoDeAcao } from "@/componentes/botao-de-acao";
 import { NovaConversa } from "@/componentes/nova-conversa";
@@ -63,7 +63,7 @@ export default async function FichaDoCliente({ params }: PageProps<"/clientes/[i
   const grupo = grupoDoCliente(doDia, hoje);
   const etapa = cliente.etapa as Etapa;
   const pendentes = (leituras.data ?? []).flatMap((l) => l.mudancas.filter((m) => m.situacao === "pendente").map((m) => ({ ...m, leituraId: l.id })));
-  const mensagem = cliente.mensagem_sugerida ?? `Oi, ${cliente.nome.split(" ")[0]}! Tudo bem?`;
+  const mensagem = mensagemDoDia(doDia, grupo, cliente.consultor?.nome ?? perfil.nome);
 
   return (
     <div className="pagina">

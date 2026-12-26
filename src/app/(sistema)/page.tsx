@@ -4,7 +4,9 @@ import { exigirPerfil } from "@/banco/sessao";
 import { bancoDoUsuario } from "@/banco/servidor";
 import { hojeEmSaoPaulo } from "@/motor/datas";
 import { ETAPAS_ATIVAS, ROTULO_ETAPA, ROTULO_TEMPERATURA } from "@/motor/funil";
-import { montarHoje } from "@/motor/hoje";
+import { BotaoWhatsApp } from "@/componentes/botao-whatsapp";
+import { mensagemDoDia, montarHoje } from "@/motor/hoje";
+import { registrarContato } from "./clientes/acoes";
 
 export const metadata = { title: "Hoje · Prosa" };
 
@@ -36,20 +38,32 @@ export default async function Hoje() {
             {secao.rotulo} <span className="contador">{secao.itens.length}</span>
           </h2>
           <ul className="lista-hoje">
-            {secao.itens.map(({ cliente, motivo }) => (
-              <li key={cliente.id} className="cartao cliente-hoje">
-                <div>
-                  <Link className="nome" href={`/clientes/${cliente.id}`}>
-                    <strong>{cliente.nome}</strong>
-                  </Link>
-                  <p>{motivo}</p>
-                </div>
-                <div className="etiquetas">
-                  <span className={`etiqueta temperatura-${cliente.temperatura}`}>{ROTULO_TEMPERATURA[cliente.temperatura]}</span>
-                  <span className="etiqueta">{ROTULO_ETAPA[cliente.etapa]}</span>
-                </div>
-              </li>
-            ))}
+            {secao.itens.map(({ cliente, motivo }) => {
+              const mensagem = mensagemDoDia(cliente, secao.grupo, perfil.nome);
+              return (
+                <li key={cliente.id} className="cartao cliente-hoje">
+                  <div className="cliente-hoje-topo">
+                    <div>
+                      <Link className="nome" href={`/clientes/${cliente.id}`}>
+                        <strong>{cliente.nome}</strong>
+                      </Link>
+                      <p>{motivo}</p>
+                    </div>
+                    <div className="etiquetas">
+                      <span className={`etiqueta temperatura-${cliente.temperatura}`}>{ROTULO_TEMPERATURA[cliente.temperatura]}</span>
+                      <span className="etiqueta">{ROTULO_ETAPA[cliente.etapa]}</span>
+                    </div>
+                  </div>
+                  <div className="cliente-hoje-acao">
+                    <p className="mensagem-curta" title={mensagem}>
+                      <span className="suave">Mensagem pronta: </span>
+                      {mensagem}
+                    </p>
+                    <BotaoWhatsApp telefone={cliente.telefone} mensagem={mensagem} registrar={registrarContato.bind(null, cliente.id)} rotulo="WhatsApp" />
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         </section>
       ))}
