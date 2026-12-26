@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { paraClienteDoDia } from "@/banco/clientes";
 import { exigirPerfil } from "@/banco/sessao";
 import { bancoDoUsuario } from "@/banco/servidor";
@@ -12,6 +13,8 @@ export const metadata = { title: "Hoje · Prosa" };
 
 export default async function Hoje() {
   const perfil = await exigirPerfil();
+  // O gestor começa pelo time; o Hoje é a fila de quem vende.
+  if (perfil.papel === "gestor") redirect("/time");
   const banco = await bancoDoUsuario();
   const { data, error } = await banco.from("clientes").select("*").eq("consultor_id", perfil.id).in("etapa", [...ETAPAS_ATIVAS]);
   if (error) throw new Error("Não foi possível carregar os clientes de hoje.");

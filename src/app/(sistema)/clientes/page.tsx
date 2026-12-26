@@ -15,13 +15,19 @@ export default async function Clientes({ searchParams }: PageProps<"/clientes">)
   const busca = typeof parametros.q === "string" ? parametros.q.trim().slice(0, 60) : "";
   const etapa = typeof parametros.etapa === "string" && (ETAPAS as readonly string[]).includes(parametros.etapa) ? (parametros.etapa as Etapa) : "";
 
+  const gestor = perfil.papel === "gestor";
+  const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const consultor = gestor && typeof parametros.consultor === "string" && UUID.test(parametros.consultor) ? parametros.consultor : "";
+
   const banco = await bancoDoUsuario();
+  const { data: pessoas } = gestor ? await banco.from("perfis").select("id, nome, ativo").order("nome") : { data: [] };
   let consulta = banco
     .from("clientes")
     .select("*, consultor:perfis!clientes_consultor_id_fkey(nome)")
     .order("atualizado_em", { ascending: false })
     .limit(200);
   if (etapa) consulta = consulta.eq("etapa", etapa);
+  if (consultor) consulta = consulta.eq("consultor_id", consultor);
   if (busca) {
     // Busca por nome, cidade, modelo ou telefone. Vírgula e parênteses quebrariam o filtro, então saem.
     const termo = busca.replace(/[,()%*]/g, " ").trim();
@@ -34,7 +40,6 @@ export default async function Clientes({ searchParams }: PageProps<"/clientes">)
   if (error) throw new Error("Não foi possível carregar os clientes.");
   const clientes = data ?? [];
   const hoje = hojeEmSaoPaulo();
-  const gestor = perfil.papel === "gestor";
 
   return (
     <div className="pagina">
@@ -64,9 +69,23 @@ export default async function Clientes({ searchParams }: PageProps<"/clientes">)
             ))}
           </select>
         </label>
+        {gestor && (
+          <label className="campo">
+            <span>Consultor</span>
+            <select name="consultor" defaultValue={consultor}>
+              <option value="">Todos</option>
+              {(pessoas ?? []).map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.nome}
+                  {p.ativo ? "" : " (desativado)"}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <div className="acoes">
           <button className="botao claro">Filtrar</button>
-          {(busca || etapa) && (
+          {(busca || etapa || consultor) && (
             <Link className="botao claro" href="/clientes">
               Limpar
             </Link>

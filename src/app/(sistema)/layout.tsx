@@ -5,10 +5,13 @@ import { sair } from "../entrar/acoes";
 const DO_CONSULTOR: ItemDoMenu[] = [
   { href: "/", rotulo: "Hoje" },
   { href: "/clientes", rotulo: "Clientes" },
+  { href: "/funil", rotulo: "Funil" },
 ];
 const DO_GESTOR: ItemDoMenu[] = [
-  { href: "/", rotulo: "Hoje" },
+  { href: "/time", rotulo: "Time" },
   { href: "/clientes", rotulo: "Clientes" },
+  { href: "/funil", rotulo: "Funil" },
+  { href: "/pessoas", rotulo: "Pessoas" },
 ];
 
 export default async function Sistema({ children }: LayoutProps<"/">) {

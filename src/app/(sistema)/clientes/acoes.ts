@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { exigirPerfil } from "@/banco/sessao";
+import { exigirGestor, exigirPerfil } from "@/banco/sessao";
 import { bancoDoUsuario } from "@/banco/servidor";
 import type { Retorno } from "@/componentes/formulario";
 import { esquemaEtapa, esquemaFicha, lerFormulario, primeiroErro } from "@/motor/ficha";
@@ -123,4 +123,25 @@ export async function anotar(id: string, _: Retorno, dados: FormData): Promise<R
   revalidatePath(`/clientes/${id}`);
   revalidatePath("/");
   return { ok: "Anotação guardada." };
+}
+
+/** RN-02: o gestor passa o cliente para outro consultor ativo. O gatilho registra no histórico. */
+export async function transferirCliente(id: string, _: Retorno, dados: FormData): Promise<Retorno> {
+  await exigirGestor();
+  const para = String(dados.get("consultor_id") ?? "");
+  const banco = await bancoDoUsuario();
+  const { data: destino } = await banco.from("perfis").select("id, nome, ativo, papel").eq("id", para).maybeSingle();
+  if (!destino || !destino.ativo || destino.papel !== "consultor") return { erro: "Escolha um consultor ativo.", campo: "consultor_id" };
+
+  const { data: atual } = await banco.from("clientes").select("consultor_id").eq("id", id).maybeSingle();
+  if (!atual) return { erro: "Cliente não encontrado." };
+  if (atual.consultor_id === para) return { erro: "O cliente já é deste consultor.", campo: "consultor_id" };
+
+  const { data, error } = await banco.from("clientes").update({ consultor_id: para }).eq("id", id).select("id");
+  if (error) return erroDoBanco(error);
+  if (!data?.length) return { erro: "Cliente não encontrado." };
+  revalidatePath(`/clientes/${id}`);
+  revalidatePath("/clientes");
+  revalidatePath("/time");
+  return { ok: `Agora é cliente de ${destino.nome}.` };
 }

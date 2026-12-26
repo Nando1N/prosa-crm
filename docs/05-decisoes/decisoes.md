@@ -1,7 +1,7 @@
 ---
 tags: [decisoes, indice]
 status: vivo
-atualizado: 2026-12-25
+atualizado: 2026-12-26
 ---
 
 # Decisões
@@ -17,3 +17,4 @@ Cada caminho importante tem um registro numerado em [adr/](adr/), no [modelo](..
 | [0005](adr/0005-commits.md) | Commits com tipo, em português, com o Claude como coautor | aceita | 2026-12-25 |
 | [0006](adr/0006-regras-em-funcoes-puras.md) | Regras de negócio em funções puras e no banco | aceita | 2026-12-25 |
 | [0007](adr/0007-um-projeto-supabase.md) | Um projeto Supabase só, sem banco local por enquanto | aceita, provisória | 2026-12-25 |
+| [0008](adr/0008-acessos-de-demonstracao.md) | Acessos de demonstração protegidos e teto de pessoas | aceita | 2026-12-26 |

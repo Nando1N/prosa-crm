@@ -18,7 +18,7 @@ import { NovaConversa } from "@/componentes/nova-conversa";
 import { valorLegivel } from "@/componentes/valor-legivel";
 import { ROTULO_CAMPO } from "@/componentes/linha-do-tempo";
 import { conversaDeExemplo } from "@/motor/exemplo";
-import { anotar, mudarEtapa, registrarContato, salvarFicha } from "../acoes";
+import { anotar, mudarEtapa, registrarContato, salvarFicha, transferirCliente } from "../acoes";
 import { confirmarMudanca, lerDeNovo, recusarMudanca, trazerConversa } from "../leitura-acoes";
 
 export async function generateMetadata({ params }: PageProps<"/clientes/[id]">) {
@@ -41,7 +41,7 @@ export default async function FichaDoCliente({ params }: PageProps<"/clientes/[i
   if (!cliente) notFound();
 
   const hojeSp = hojeEmSaoPaulo();
-  const [conversas, eventos, leituras, uso] = await Promise.all([
+  const [conversas, eventos, leituras, uso, consultores] = await Promise.all([
     banco.from("conversas").select("id, origem, texto, situacao, criada_em, autor:perfis(nome)").eq("cliente_id", id).order("criada_em", { ascending: false }).limit(50),
     banco.from("eventos").select("id, tipo, detalhe, em, autor:perfis(nome)").eq("cliente_id", id).order("em", { ascending: false }).limit(50),
     banco
@@ -51,9 +51,15 @@ export default async function FichaDoCliente({ params }: PageProps<"/clientes/[i
       .order("criada_em", { ascending: false })
       .limit(30),
     banco.from("uso_ia").select("leituras").eq("perfil_id", perfil.id).eq("dia", hojeSp).maybeSingle(),
+    perfil.papel === "gestor"
+      ? banco.from("perfis").select("id, nome").eq("papel", "consultor").eq("ativo", true).order("nome")
+      : Promise.resolve({ data: [] as { id: string; nome: string }[] }),
   ]);
 
   const hoje = hojeSp;
+  const nomes: Record<string, string> = Object.fromEntries((consultores.data ?? []).map((c) => [c.id, c.nome]));
+  nomes[perfil.id] = perfil.papel === "consultor" ? "você" : perfil.nome;
+  if (cliente.consultor && !nomes[cliente.consultor_id]) nomes[cliente.consultor_id] = cliente.consultor.nome;
   const limite = Number(process.env.IA_LIMITE_DIARIO ?? 15);
   const restantes = Math.max(limite - (uso.data?.leituras ?? 0), 0);
   const textoRestantes = !process.env.GEMINI_API_KEY
@@ -165,7 +171,7 @@ export default async function FichaDoCliente({ params }: PageProps<"/clientes/[i
 
           <section className="cartao" aria-labelledby="titulo-historico">
             <h2 id="titulo-historico">Histórico</h2>
-            <LinhaDoTempo clienteId={id} lerDeNovo={lerDeNovo.bind(null, id)} conversas={conversas.data ?? []} eventos={eventos.data ?? []} leituras={leituras.data ?? []} />
+            <LinhaDoTempo nomes={nomes} clienteId={id} lerDeNovo={lerDeNovo.bind(null, id)} conversas={conversas.data ?? []} eventos={eventos.data ?? []} leituras={leituras.data ?? []} />
           </section>
         </div>
 
@@ -174,6 +180,27 @@ export default async function FichaDoCliente({ params }: PageProps<"/clientes/[i
             <h2 id="titulo-etapa">Etapa</h2>
             <MudarEtapa acao={mudarEtapa.bind(null, id)} etapaAtual={etapa} />
           </section>
+
+          {perfil.papel === "gestor" && (
+            <section className="cartao" aria-labelledby="titulo-transferir">
+              <h2 id="titulo-transferir">Consultor</h2>
+              <Formulario acao={transferirCliente.bind(null, id)} botao="Passar o cliente">
+                <Campo rotulo="Passar para" dica="O novo consultor vê o histórico inteiro; o antigo deixa de ver.">
+                  <select name="consultor_id" defaultValue={cliente.consultor_id}>
+                    {(consultores.data ?? []).map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.nome}
+                        {c.id === cliente.consultor_id ? " (atual)" : ""}
+                      </option>
+                    ))}
+                    {!(consultores.data ?? []).some((c) => c.id === cliente.consultor_id) && (
+                      <option value={cliente.consultor_id}>{cliente.consultor?.nome ?? "Consultor"} (desativado)</option>
+                    )}
+                  </select>
+                </Campo>
+              </Formulario>
+            </section>
+          )}
 
           <section className="cartao" aria-labelledby="titulo-anotar">
             <h2 id="titulo-anotar">Anotar</h2>
