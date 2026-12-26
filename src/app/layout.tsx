@@ -15,7 +15,8 @@ export const viewport: Viewport = {
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pt-BR">
-      <body>{children}</body>
+      {/* Extensões do navegador às vezes põem atributos no body antes do React; isso não é erro do app. */}
+      <body suppressHydrationWarning>{children}</body>
     </html>
   );
 }
