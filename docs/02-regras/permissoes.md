@@ -22,6 +22,7 @@ Quem vê e quem muda o quê. Tudo aqui é garantido **no banco** (RLS), além do
 - **Por quê:** quando um consultor sai ou trava, a venda não pode morrer.
 - **Comportamento:** a transferência gera um evento no histórico do cliente: de quem, para quem, quem fez e quando.
 - **Exceções:** o consultor não transfere cliente, nem o próprio.
+- **Onde:** caixa Consultor na ficha, só para o gestor. A ação confere que o destino é um consultor ativo; o gatilho barra o consultor e registra o evento.
 - **Aceite:** depois da transferência, o consultor antigo deixa de ver o cliente, e o novo passa a ver tudo, inclusive as conversas antigas.
 
 ## RN-03 · Usuário desativado perde o acesso na hora
@@ -29,7 +30,8 @@ Quem vê e quem muda o quê. Tudo aqui é garantido **no banco** (RLS), além do
 - **Regra:** perfil com `ativo = false` não lê nem grava nada, mesmo com sessão aberta.
 - **Por quê:** consultor que sai da empresa não pode levar a carteira.
 - **Comportamento:** a próxima ação leva para o login com o aviso "Seu acesso foi desativado pelo gestor".
-- **Exceções:** o gestor não desativa a si mesmo.
+- **Exceções:** o gestor não desativa a si mesmo. Na demonstração, os dois acessos da entrega também não ([decisão 0008](../05-decisoes/adr/0008-acessos-de-demonstracao.md)).
+- **Onde:** criar e desativar passam pela ação do servidor (`pessoas/acoes.ts`), com a chave secreta, depois de conferir que quem pede é gestor. O banco não deixa ninguém mudar perfis pela chave pública.
 - **Aceite:** desativar no meio da sessão, e a próxima página ou ação recusa.
 
 ## RN-04 · Um telefone pertence a um só cliente na operação
@@ -45,4 +47,5 @@ Quem vê e quem muda o quê. Tudo aqui é garantido **no banco** (RLS), além do
 - **Regra:** para cada consultor ativo: clientes ativos, atrasados, esfriando, fechados no mês e conversas trazidas nos últimos 7 dias.
 - **Por quê:** "conversas trazidas" mostra quem está usando o CRM, sem o gestor precisar cobrar.
 - **Comportamento:** a lista "Precisa de atenção" mostra os clientes quentes esfriando do time todo, com o consultor de cada um.
+- **Detalhes:** "fechados no mês" conta as mudanças de etapa para fechado no mês de São Paulo, atribuídas ao dono atual do cliente; "conversas trazidas" conta conversas coladas, importadas ou de áudio. Código: `src/motor/time.ts`, tela `/time`.
 - **Aceite:** os números batem com uma contagem direta no banco dos dados de exemplo.
