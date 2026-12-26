@@ -1,0 +1,335 @@
+
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
+
+export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: '17.2'
+  }
+  "public": {
+          Tables: {
+            "clientes": {
+                  Row: {
+                    "atualizado_em": string,"cidade": string | null,"consultor_id": string,"criado_em": string,"etapa": string,"id": string,"interesses": (string)[],"mensagem_sugerida": string | null,"motivo_perda": string | null,"motivo_perda_texto": string | null,"nome": string,"objecoes": (string)[],"proximo_contato_em": string | null,"proximo_passo": string | null,"resumo": string | null,"telefone": string | null,"temperatura": string,"temperatura_manual_em": string | null,"uf": string | null,"ultima_conversa_em": string | null,"veiculo_ano": number | null,"veiculo_marca": string | null,"veiculo_modelo": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "atualizado_em"?: string,"cidade"?: string | null,"consultor_id": string,"criado_em"?: string,"etapa"?: string,"id"?: string,"interesses"?: (string)[],"mensagem_sugerida"?: string | null,"motivo_perda"?: string | null,"motivo_perda_texto"?: string | null,"nome": string,"objecoes"?: (string)[],"proximo_contato_em"?: string | null,"proximo_passo"?: string | null,"resumo"?: string | null,"telefone"?: string | null,"temperatura"?: string,"temperatura_manual_em"?: string | null,"uf"?: string | null,"ultima_conversa_em"?: string | null,"veiculo_ano"?: number | null,"veiculo_marca"?: string | null,"veiculo_modelo"?: string | null
+                  }
+                  Update: {
+                    "atualizado_em"?: string,"cidade"?: string | null,"consultor_id"?: string,"criado_em"?: string,"etapa"?: string,"id"?: string,"interesses"?: (string)[],"mensagem_sugerida"?: string | null,"motivo_perda"?: string | null,"motivo_perda_texto"?: string | null,"nome"?: string,"objecoes"?: (string)[],"proximo_contato_em"?: string | null,"proximo_passo"?: string | null,"resumo"?: string | null,"telefone"?: string | null,"temperatura"?: string,"temperatura_manual_em"?: string | null,"uf"?: string | null,"ultima_conversa_em"?: string | null,"veiculo_ano"?: number | null,"veiculo_marca"?: string | null,"veiculo_modelo"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "clientes_consultor_id_fkey"
+      columns: ["consultor_id"]
+isOneToOne: false
+      referencedRelation: "perfis"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"conversas": {
+                  Row: {
+                    "autor_id": string,"cliente_id": string,"criada_em": string,"id": string,"origem": string,"situacao": string,"texto": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "autor_id": string,"cliente_id": string,"criada_em"?: string,"id"?: string,"origem": string,"situacao"?: string,"texto": string
+                  }
+                  Update: {
+                    "autor_id"?: string,"cliente_id"?: string,"criada_em"?: string,"id"?: string,"origem"?: string,"situacao"?: string,"texto"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "conversas_autor_id_fkey"
+      columns: ["autor_id"]
+isOneToOne: false
+      referencedRelation: "perfis"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "conversas_cliente_id_fkey"
+      columns: ["cliente_id"]
+isOneToOne: false
+      referencedRelation: "clientes"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"eventos": {
+                  Row: {
+                    "autor_id": string | null,"cliente_id": string,"detalhe": NonNullable<Json>,"em": string,"id": string,"tipo": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "autor_id"?: string | null,"cliente_id": string,"detalhe"?: NonNullable<Json>,"em"?: string,"id"?: string,"tipo": string
+                  }
+                  Update: {
+                    "autor_id"?: string | null,"cliente_id"?: string,"detalhe"?: NonNullable<Json>,"em"?: string,"id"?: string,"tipo"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "eventos_autor_id_fkey"
+      columns: ["autor_id"]
+isOneToOne: false
+      referencedRelation: "perfis"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "eventos_cliente_id_fkey"
+      columns: ["cliente_id"]
+isOneToOne: false
+      referencedRelation: "clientes"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"leituras": {
+                  Row: {
+                    "cliente_id": string,"conversa_id": string,"criada_em": string,"duvidas": (string)[],"erro": string | null,"id": string,"mensagem_sugerida": string | null,"modelo": string,"resposta": Json | null,"resumo": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cliente_id": string,"conversa_id": string,"criada_em"?: string,"duvidas"?: (string)[],"erro"?: string | null,"id"?: string,"mensagem_sugerida"?: string | null,"modelo": string,"resposta"?: Json | null,"resumo"?: string | null
+                  }
+                  Update: {
+                    "cliente_id"?: string,"conversa_id"?: string,"criada_em"?: string,"duvidas"?: (string)[],"erro"?: string | null,"id"?: string,"mensagem_sugerida"?: string | null,"modelo"?: string,"resposta"?: Json | null,"resumo"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "leituras_cliente_id_fkey"
+      columns: ["cliente_id"]
+isOneToOne: false
+      referencedRelation: "clientes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "leituras_conversa_id_fkey"
+      columns: ["conversa_id"]
+isOneToOne: false
+      referencedRelation: "conversas"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"mensagens": {
+                  Row: {
+                    "autor_nome": string,"cliente_id": string,"conversa_id": string,"enviada_em": string,"id": string,"impressao": string,"lado": string | null,"texto": string,"tipo": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "autor_nome": string,"cliente_id": string,"conversa_id": string,"enviada_em": string,"id"?: string,"impressao": string,"lado"?: string | null,"texto": string,"tipo"?: string
+                  }
+                  Update: {
+                    "autor_nome"?: string,"cliente_id"?: string,"conversa_id"?: string,"enviada_em"?: string,"id"?: string,"impressao"?: string,"lado"?: string | null,"texto"?: string,"tipo"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "mensagens_cliente_id_fkey"
+      columns: ["cliente_id"]
+isOneToOne: false
+      referencedRelation: "clientes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "mensagens_conversa_id_fkey"
+      columns: ["conversa_id"]
+isOneToOne: false
+      referencedRelation: "conversas"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"mudancas": {
+                  Row: {
+                    "campo": string,"cliente_id": string,"criada_em": string,"decidida_em": string | null,"decidida_por": string | null,"id": string,"leitura_id": string,"motivo": string,"situacao": string,"trecho": string,"valor_anterior": Json | null,"valor_novo": Json | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "campo": string,"cliente_id": string,"criada_em"?: string,"decidida_em"?: string | null,"decidida_por"?: string | null,"id"?: string,"leitura_id": string,"motivo"?: string,"situacao": string,"trecho"?: string,"valor_anterior"?: Json | null,"valor_novo"?: Json | null
+                  }
+                  Update: {
+                    "campo"?: string,"cliente_id"?: string,"criada_em"?: string,"decidida_em"?: string | null,"decidida_por"?: string | null,"id"?: string,"leitura_id"?: string,"motivo"?: string,"situacao"?: string,"trecho"?: string,"valor_anterior"?: Json | null,"valor_novo"?: Json | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "mudancas_cliente_id_fkey"
+      columns: ["cliente_id"]
+isOneToOne: false
+      referencedRelation: "clientes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "mudancas_decidida_por_fkey"
+      columns: ["decidida_por"]
+isOneToOne: false
+      referencedRelation: "perfis"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "mudancas_leitura_id_fkey"
+      columns: ["leitura_id"]
+isOneToOne: false
+      referencedRelation: "leituras"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"perfis": {
+                  Row: {
+                    "ativo": boolean,"criado_em": string,"id": string,"nome": string,"papel": string,"whatsapp": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ativo"?: boolean,"criado_em"?: string,"id": string,"nome": string,"papel": string,"whatsapp"?: string | null
+                  }
+                  Update: {
+                    "ativo"?: boolean,"criado_em"?: string,"id"?: string,"nome"?: string,"papel"?: string,"whatsapp"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"uso_ia": {
+                  Row: {
+                    "dia": string,"leituras": number,"perfil_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "dia": string,"leituras"?: number,"perfil_id": string
+                  }
+                  Update: {
+                    "dia"?: string,"leituras"?: number,"perfil_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "uso_ia_perfil_id_fkey"
+      columns: ["perfil_id"]
+isOneToOne: false
+      referencedRelation: "perfis"
+      referencedColumns: ["id"]
+    }
+                  ]
+                }
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "consumir_cota":
+{ Args: { "p_limite": number }; Returns: number
+                           },
+"devolver_cota":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        }
+}
+
+type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+  ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never = never
+> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+  ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+  : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never = never
+> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+  ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+  : never
+
+export const Constants = {
+  "public": {
+          Enums: {
+            
+          }
+        }
+} as const

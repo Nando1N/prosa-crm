@@ -23,7 +23,7 @@ A ordem segue uma regra: **publicar cedo**. O app vai para a Vercel no fim do di
 ## Dia 27 · o diferencial
 
 - [ ] **T08** (P0) `src/ia`: prompt, esquema, validação com Zod, checagem de prova, cota e falhas (RN-14, RN-18 a RN-20). _Bloqueio: chave do Gemini._
-- [ ] **T09** (P0) `motor/mudancas.ts`: o que entra sozinho e o que espera (RN-08, RN-12, RN-15), com um teste por linha da tabela.
+- [x] **T09** (P0) `motor/mudancas.ts`: o que entra sozinho e o que espera (RN-08, RN-12, RN-15), com um teste por linha da tabela.
 - [ ] **T10** (P0) Nova conversa e tela da leitura: colar, ler, confirmar, recusar e desfazer (RN-16, RN-17).
 - [ ] **T11** (P0) Tela Hoje com motivo, mensagem pronta e botão do WhatsApp (RN-10, RN-21).
 - [ ] **T12** (P0) Painel do time do gestor (RN-23) e transferência de cliente (RN-02).
