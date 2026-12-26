@@ -366,6 +366,22 @@ async function criarCliente(e: Exemplo, ids: Record<Pessoa, string>) {
     `cliente ${e.nome}`,
   );
 
+  // Quem já entra fechado ou perdido ganha o evento da mudança de etapa, no dia da última conversa,
+  // como se o consultor tivesse mudado pela ficha. É o que o painel do time conta (RN-23).
+  if (e.etapa === "fechado" || e.etapa === "perdido") {
+    const fim = e.conversa?.at(-1);
+    await ou(
+      banco.from("eventos").insert({
+        cliente_id: cliente.id,
+        autor_id: ids[e.de],
+        tipo: "etapa",
+        detalhe: { de: "negociando", para: e.etapa, motivo_perda: e.perda ?? null },
+        em: fim ? instante(fim[0], fim[1]) : instante(e.criado, "18:00"),
+      }),
+      `evento de ${e.nome}`,
+    );
+  }
+
   if (!e.conversa?.length) return;
   const texto = textoDaConversa(e.conversa, e.nome, consultor);
   const ultima = e.conversa.at(-1)!;

@@ -43,7 +43,7 @@ function quando(instante: string) {
   return new Date(instante).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 }
 
-function textoDoEvento(e: Evento): string {
+function textoDoEvento(e: Evento, nomes: Record<string, string>): string {
   const d = (e.detalhe ?? {}) as Record<string, string | null>;
   switch (e.tipo) {
     case "criado":
@@ -55,8 +55,11 @@ function textoDoEvento(e: Evento): string {
     }
     case "reaberto":
       return `Reaberto: ${ROTULO_ETAPA[d.de as Etapa] ?? d.de} → ${ROTULO_ETAPA[d.para as Etapa] ?? d.para}`;
-    case "transferencia":
-      return "Passado para outro consultor";
+    case "transferencia": {
+      const de = (d.de && nomes[d.de]) || "outro consultor";
+      const para = (d.para && nomes[d.para]) || "outro consultor";
+      return `Passado de ${de} para ${para}`;
+    }
     case "temperatura":
       return `Temperatura escolhida à mão: ${d.de} → ${d.para}`;
     default:
@@ -73,12 +76,15 @@ export function LinhaDoTempo({
   eventos,
   leituras,
   lerDeNovo,
+  nomes = {},
 }: {
   clienteId: string;
   conversas: Conversa[];
   eventos: Evento[];
   leituras: Leitura[];
   lerDeNovo: (conversaId: string) => Promise<Retorno>;
+  /** Nome de cada pessoa pelo id, para a transferência. */
+  nomes?: Record<string, string>;
 }) {
   const itens: Item[] = [
     ...eventos.map((e) => ({
@@ -86,7 +92,7 @@ export function LinhaDoTempo({
       em: e.em,
       conteudo: (
         <p>
-          {textoDoEvento(e)}
+          {textoDoEvento(e, nomes)}
           {e.autor && <span className="suave"> · {e.autor.nome}</span>}
         </p>
       ),

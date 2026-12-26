@@ -753,3 +753,94 @@ fieldset.campo {
   margin: 0;
   accent-color: var(--destaque);
 }
+
+/* Time e Pessoas */
+.tabela-rolavel {
+  overflow-x: auto;
+}
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.tabela th,
+.tabela td {
+  padding: 0.55rem 0.6rem;
+  border-bottom: 1px solid var(--borda);
+  text-align: right;
+  white-space: nowrap;
+}
+.tabela th:first-child,
+.tabela td:first-child {
+  text-align: left;
+}
+.tabela thead th {
+  font-size: 0.8125rem;
+  color: var(--suave);
+  font-weight: 600;
+}
+.numero-alerta {
+  color: var(--alerta);
+  font-weight: 700;
+}
+.pessoa {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.pessoa p {
+  margin: 0.2rem 0 0;
+}
+
+/* Funil: colunas no monitor, uma embaixo da outra no celular, sem rolagem lateral. */
+.pagina.larga {
+  max-width: 96rem;
+}
+.funil {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+  align-items: start;
+}
+.coluna {
+  background: color-mix(in srgb, var(--superficie) 60%, var(--fundo));
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  padding: 0.75rem;
+  min-width: 0;
+}
+.coluna h2 {
+  font-size: 0.95rem;
+  margin: 0 0 0.6rem;
+}
+.coluna ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.cartao-funil {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.6rem 0.7rem;
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  color: inherit;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.cartao-funil:hover {
+  border-color: var(--destaque);
+}
+.cartao-funil .etiquetas {
+  justify-content: flex-start;
+}
+.confirmacao {
+  display: grid;
+  gap: 0.35rem;
+  max-width: 22rem;
+}
