@@ -85,4 +85,13 @@ Nunca entram em commit: `.env*` com valores, chaves, senhas dos acessos de teste
 
 ## Comandos
 
-Ainda não existem. Serão registrados aqui na T01.
+| Comando | O que faz |
+|---|---|
+| `npm ci` | instala exatamente o que está no `package-lock.json` |
+| `npm run dev` | abre o app em http://localhost:4360 |
+| `npm run lint` | ESLint |
+| `npm run tipos` | gera os tipos das rotas e roda o TypeScript sem emitir |
+| `npm test` | testes do motor (Vitest) |
+| `npm run build` | build de produção |
+
+O CI ([testes.yml](../../.github/workflows/testes.yml)) roda `lint`, `tipos`, `test` e `build` em todo PR e em todo push no `main`. PR só entra com ele verde.
