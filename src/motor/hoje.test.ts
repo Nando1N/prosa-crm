@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type ClienteDoDia, estaEsfriando } from "./esfriando";
-import { grupoDoCliente, montarHoje } from "./hoje";
+import { grupoDoCliente, mensagemDoDia, montarHoje } from "./hoje";
 
 const HOJE = "2026-12-26";
 
@@ -107,5 +107,19 @@ describe("RN-10: a ordem da tela Hoje", () => {
 
   it("sem clientes, não há grupos", () => {
     expect(montarHoje([], HOJE)).toEqual([]);
+  });
+});
+
+describe("RN-21: a mensagem pronta do WhatsApp", () => {
+  const marcos = { ...cliente({ id: "m", nome: "Marcos Lima", etapa: "cotacao_enviada" }), mensagemSugerida: null };
+
+  it("usa a mensagem da IA quando existe", () => {
+    expect(mensagemDoDia({ ...marcos, mensagemSugerida: " Oi, Marcos! Consegui o desconto. " }, "esfriando", "Rafael")).toBe("Oi, Marcos! Consegui o desconto.");
+  });
+
+  it("sem a da IA, combina com o motivo e usa só o primeiro nome", () => {
+    expect(mensagemDoDia(marcos, "esfriando", "Rafael Souza")).toBe("Oi, Marcos! Conseguiu olhar a cotação que te mandei? Se quiser, ajusto alguma coisa.");
+    expect(mensagemDoDia(marcos, "novos", "Rafael Souza")).toContain("Aqui é Rafael");
+    expect(mensagemDoDia(marcos, "atrasados", "Rafael")).toBe("Oi, Marcos! Combinamos de falar. Tem um minutinho agora?");
   });
 });

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
 import { linkWhatsApp } from "@/motor/telefone";
 
 /** RN-21: abre a conversa com a mensagem pronta numa aba nova e registra o contato. */
@@ -17,15 +17,16 @@ export function BotaoWhatsApp({
 }) {
   const [pendente, iniciar] = useTransition();
   const [aviso, setAviso] = useState("");
+  const idSemTelefone = useId();
   const link = telefone ? linkWhatsApp(telefone, mensagem) : null;
 
   if (!link) {
     return (
       <span className="botao-com-motivo">
-        <button type="button" className="botao claro" disabled aria-describedby="sem-telefone">
+        <button type="button" className="botao claro" disabled aria-describedby={idSemTelefone}>
           {rotulo}
         </button>
-        <small id="sem-telefone" className="suave">
+        <small id={idSemTelefone} className="suave">
           Sem telefone
         </small>
       </span>

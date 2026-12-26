@@ -93,3 +93,26 @@ export function montarHoje<C extends ClienteDoDia>(clientes: C[], hoje: Dia): Se
 export function diaDaUltimaConversa(cliente: ClienteDoDia): Dia {
   return diaEmSaoPaulo(cliente.ultimaConversaEm ?? cliente.criadoEm);
 }
+
+/**
+ * RN-21: a mensagem que vai pronta no botão do WhatsApp. A da IA vem primeiro;
+ * sem ela, uma mensagem curta que combina com o motivo do cliente estar no Hoje.
+ */
+export function mensagemDoDia(cliente: ClienteDoDia & { mensagemSugerida: string | null }, grupo: GrupoHoje | null, nomeDoConsultor: string): string {
+  if (cliente.mensagemSugerida?.trim()) return cliente.mensagemSugerida.trim();
+  const nome = cliente.nome.trim().split(/\s+/)[0] ?? "";
+  const eu = nomeDoConsultor.trim().split(/\s+/)[0] ?? "";
+  switch (grupo) {
+    case "novos":
+      return `Oi, ${nome}! Aqui é ${eu}, da proteção veicular. Vi seu contato e posso te passar uma cotação agora. Qual é o seu carro?`;
+    case "esfriando":
+      return cliente.etapa === "cotacao_enviada"
+        ? `Oi, ${nome}! Conseguiu olhar a cotação que te mandei? Se quiser, ajusto alguma coisa.`
+        : `Oi, ${nome}! Tudo bem? Passando para saber se ainda posso te ajudar com a proteção do seu carro.`;
+    case "atrasados":
+    case "para_hoje":
+      return `Oi, ${nome}! Combinamos de falar. Tem um minutinho agora?`;
+    default:
+      return `Oi, ${nome}! Tudo bem?`;
+  }
+}

@@ -11,7 +11,7 @@ Todas funcionam de 320 px a monitor largo, com teclado, em tema claro e escuro. 
 | Tela | Rota | Quem | O que faz | Histórias | Situação |
 |---|---|---|---|---|---|
 | Entrar | `/entrar` | todos | E-mail e senha | H01 | conferido no app |
-| Hoje | `/` | consultor | A fila do dia, em grupos: atrasados, para hoje, esfriando, novos, sem próximo passo. Cada cartão: nome, veículo, temperatura, motivo, mensagem pronta e botão do WhatsApp | H02, H08 | conferido no app |
+| Hoje | `/` | consultor | A fila do dia, em grupos: atrasados, para hoje, esfriando, novos, sem próximo passo. Cada cartão: nome, temperatura, etapa, motivo, mensagem pronta e botão do WhatsApp | H02, H08 | conferido no app |
 | Nova conversa | `/conversa` | consultor | Caixa para colar, botão de importar `.txt`, gravador de áudio, botão de conversa de exemplo. Escolhe o cliente ou deixa a IA sugerir um novo | H03, H09, H10, H11 | planejado; hoje a conversa é colada dentro da ficha do cliente |
 | Leitura | `/clientes/[id]/leituras/[leituraId]` | consultor | O que a IA entendeu: resumo, mensagem pronta, dúvidas, mudanças aplicadas (com Desfazer), as que esperam confirmação (Confirmar e Recusar) e as descartadas, cada uma com o trecho da conversa | H04, H05 | conferido no app com leituras de exemplo; a leitura real depende da chave do Gemini |
 | Clientes | `/clientes` | todos | Lista com busca e filtro por etapa e temperatura; gestor filtra por consultor | H21 | conferido no app |
