@@ -14,6 +14,7 @@ export function Formulario({
   classe = "",
   aoConcluir,
   avisarAoSair = false,
+  limparAoConcluir = false,
 }: {
   acao: Acao;
   children?: ReactNode;
@@ -22,6 +23,8 @@ export function Formulario({
   aoConcluir?: () => void;
   /** Pergunta antes de fechar a página com campos mudados e não salvos. */
   avisarAoSair?: boolean;
+  /** Esvazia os campos depois de dar certo (anotação, conversa colada). */
+  limparAoConcluir?: boolean;
 }) {
   const [retorno, enviar, enviando] = useActionState(acao, null);
   const form = useRef<HTMLFormElement>(null);
@@ -54,9 +57,12 @@ export function Formulario({
     concluir.current = aoConcluir;
   });
   useEffect(() => {
-    if (retorno?.ok) concluir.current?.();
+    if (retorno?.ok) {
+      concluir.current?.();
+      if (limparAoConcluir) form.current?.reset();
+    }
     if (retorno?.erro) sujo.current = true;
-  }, [retorno]);
+  }, [retorno, limparAoConcluir]);
 
   return (
     <form
