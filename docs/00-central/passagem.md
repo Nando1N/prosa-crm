@@ -6,44 +6,50 @@ atualizado: 2026-12-26
 
 # Passagem de turno
 
-> Escrita no fim de cada sessão, para a próxima continuar sem a conversa anterior. Substitua o conteúdo; o histórico fica no [diário](../06-execucao/diario/2026-12/2026-12-25.md).
+> Escrita no fim de cada sessão, para a próxima continuar sem a conversa anterior. Substitua o conteúdo; o histórico fica no [diário](../06-execucao/diario/2026-12/2026-12-26.md).
 
-## Última sessão: 26/12/2026, madrugada
+## Última sessão: 26/12/2026, madrugada (modo autônomo)
 
-**O que foi feito:**
+**O que foi feito** (tudo no `main`, PRs #14 a #22):
 
-- Repositório público criado: https://github.com/Nando1N/prosa-crm, com o `gh` logado pelo navegador.
-- **T01** (base do app e CI) e **T03** (leitor do WhatsApp e impressão digital) já estão no `main`, pelos PRs #3 e #4.
-- **T04** (datas, funil, esfriando e Hoje) está no PR #6, branch `5-hoje-e-esfriando`. Falta o CI ficar verde e o merge.
-- **Vercel:** projeto `prosa-crm` criado e ligado ao GitHub. Cada merge no `main` publica.
-- **Nome:** o produto se chama **Prosa** (confirmado). A identidade visual fica genérica até o dono decidir junto, no dia 26.
-- **Chrome:** a opção `claudeInChromeDefaultEnabled` estava desligada no `~/.claude.json` e foi ligada. As sessões novas devem receber as ferramentas do Claude in Chrome.
+- **Clientes** (T06): lista, ficha, cadastro, edição, etapa, anotação e histórico.
+- **Leitura da IA** (T08, T10, T13): `src/ia` (pedido, validação, chamada), `src/banco/leitura.ts` (o caminho da conversa), tela da leitura em `/clientes/[id]/leituras/[leituraId]`, confirmar, recusar, desfazer, ler de novo, `.txt` e conversa de exemplo.
+- **Hoje com WhatsApp** (T11): mensagem pronta e botão em cada cartão (`mensagemDoDia` no motor).
+- **Gestor** (T12, T15, T16): `/time`, transferência na ficha, `/funil`, `/pessoas`, filtro por consultor em Clientes. O gestor entra direto no Time.
+- **Testes de tela** (T17): `npm run e2e`.
+- **README** novo. Decisão [0008](../05-decisoes/adr/0008-acessos-de-demonstracao.md).
 
-**Testes:** 38 passando (`npm test`).
+**Testes e resultado:** `npm test` 99 passando; `npm run test:banco` 19 passando; `npm run e2e` 22 passando; lint e tipos limpos; CI verde em todos os PRs.
 
-## O `.env.local` (fora do Git)
+## Problemas em aberto
 
-| Chave | Situação |
-|---|---|
-| `VERCEL_OIDC_TOKEN` | criado pela Vercel |
-| `GEMINI_API_KEY` | ok, testada (o Google respondeu 200) |
-| `IA_LIMITE_DIARIO` | 15 |
-| `SUPABASE_ACCESS_TOKEN` | **conferir**: foi aberta uma caixa para o dono colar o token `sbp_` |
+1. **Gemini responde 402 em toda geração**: "prepayment credits are depleted". A chave lista os modelos, mas o projeto do Google dela está no faturamento pré-pago, sem crédito. **Nada foi gasto.** O dono precisa criar uma chave num projeto do AI Studio **sem faturamento** (nível gratuito) e trocar `GEMINI_API_KEY` no `.env.local` e na Vercel (produção e preview). Depois, rodar `npx tsx --env-file=.env.local scripts/gravar-resposta.ts onix` para conferir uma leitura real e guardar a resposta.
+2. **`prosa-crm.vercel.app` é de outra pessoa.** O nosso é `prosa-crm-seven.vercel.app`. Dá para criar um apelido melhor de graça (`npx vercel alias`), se o dono quiser.
+3. **Login em produção não foi testado pela sessão** (as regras de segurança não deixam a IA digitar senha num site publicado). A tela de entrar responde 200 e o banco é o mesmo do local, onde tudo foi conferido.
+
+## Decisões da sessão
+
+- Modelo `gemini-flash-latest` com reserva `gemini-flash-lite-latest`, trocáveis pelo `.env`.
+- Objeções e interesses da IA se somam aos da ficha ([leitura da IA](../02-regras/leitura-da-ia.md)).
+- Etapa perdido e motivo são confirmados juntos; etapa não se desfaz pela leitura, só pela caixa Mudar etapa.
+- Confirmação de ação perigosa na própria tela, sem `window.confirm`.
+- Os dois acessos da entrega não podem ser desativados; teto de 30 pessoas (decisão 0008).
 
 ## Próxima tarefa
 
-1. Merge do PR #6 com o CI verde.
-2. **Supabase:** criar o projeto pela Supabase CLI, usando o `SUPABASE_ACCESS_TOKEN` do `.env.local`, na conta do Trevo, região `sa-east-1`. Gerar a senha do banco e as chaves no `.env.local`. **Não** usar o MCP do Supabase do claude.ai, porque ele aponta para outra conta (a org "Financeiro Pessoal").
-3. Seguir o [backlog](../06-execucao/backlog.md): T02 (migrações e RLS), depois T05, T06 e T07, e publicar.
-4. Sem Supabase, adiantar T09 (`motor/mudancas.ts`) e T08 (prompt e validação da IA com respostas gravadas).
+1. **Dono:** chave do Gemini do nível gratuito (problema 1). Depois, conferir uma leitura real no app.
+2. **T18:** manual curto com imagens das telas e o texto das observações da entrega. As imagens podem sair do Playwright (`page.screenshot`).
+3. **T14** (áudio), se sobrar tempo e a IA funcionar.
+4. **Manhã do dia 28:** `npm run semear` (as datas são relativas ao dia) e **T19**, a lista de [antes de entregar](../03-tecnico/publicacao.md#antes-de-entregar), em aba anônima e no celular.
 
 ## Comandos
 
-Estão em [regras para quem programa](../04-padroes/regras-para-ia.md#comandos). O `gh` está em `C:\Program Files\GitHub CLI\gh.exe` e não entra no PATH do Bash. As CLIs da Supabase e da Vercel rodam por `npx -y supabase@latest` e `npx -y vercel@latest`.
+Estão em [regras para quem programa](../04-padroes/regras-para-ia.md#comandos). O `gh` está em `C:\Program Files\GitHub CLI\gh.exe` e não entra no PATH do Bash. Supabase CLI: `npx -y supabase@latest`, com `SUPABASE_ACCESS_TOKEN` do `.env.local`; `db push` precisa de `--password "$SUPABASE_DB_PASSWORD"`. Vercel CLI: `npx -y vercel@latest`.
 
 ## Cuidados
 
-- O `.env.local` nunca entra em commit.
+- O `.env.local` nunca entra em commit. As senhas dos acessos de demonstração ficam só nele e na página de entrega.
+- `npm run semear` apaga e recria só as contas `@prosa.test` e os clientes delas. Ele derruba a sessão de quem estiver logado com essas contas.
 - O projeto Supabase do Trevo **não pode** ser pausado nem alterado.
-- O login da Supabase CLI não funciona numa janela aberta pela sessão (ela herda o modo não interativo). Use o token.
-- A chave do Gemini apareceu numa saída desta sessão. Gerar outra depois da entrega.
+- Não usar o MCP do Supabase do claude.ai: ele aponta para outra conta.
+- A chave do Gemini e um token antigo do GitHub apareceram em saídas de sessões. Gerar outros depois da entrega.
