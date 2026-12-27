@@ -562,18 +562,29 @@ textarea:focus-visible {
   font-size: 1.05rem;
   margin-bottom: 0.6rem;
 }
-.ficha details summary {
+details.cartao h2 {
+  font-size: 1.05rem;
+}
+.ficha details summary,
+details.cartao > summary {
   cursor: pointer;
   list-style: none;
 }
-.ficha details summary h2 {
+.ficha details summary::-webkit-details-marker,
+details.cartao > summary::-webkit-details-marker {
+  display: none;
+}
+.ficha details summary h2,
+details.cartao > summary h2 {
   display: inline;
 }
-.ficha details summary::after {
+.ficha details summary::after,
+details.cartao > summary::after {
   content: " ▾";
   color: var(--suave);
 }
-.ficha details[open] summary {
+.ficha details[open] summary,
+details.cartao[open] > summary {
   margin-bottom: 0.75rem;
 }
 .cartao.destaque {
@@ -885,4 +896,14 @@ fieldset.campo {
     color: var(--suave);
     font-weight: 400;
   }
+}
+
+/* Áudio pronto para mandar (RN-22) */
+.audio-pronto {
+  display: grid;
+  gap: 0.4rem;
+}
+.audio-pronto audio {
+  width: 100%;
+  max-width: 28rem;
 }

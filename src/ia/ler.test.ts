@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { separarMudancas, type FichaAtual } from "@/motor/mudancas";
-import { type Chamar, ErroDoProvedor, lerComIa } from "./ler";
+import { type Chamar, ErroDoProvedor, lerComIa, transcreverComIa } from "./ler";
 import { conferirResposta, type MensagemDoPedido, montarPedido, textoDaConversa } from "./pedido";
 
 // Respostas escritas à mão seguindo o contrato de docs/03-tecnico/ia.md, mais
@@ -132,7 +132,7 @@ describe("lerComIa", () => {
     const lenta: Chamar = (_m, _p, sinal) =>
       new Promise((_, rejeitar) => sinal.addEventListener("abort", () => rejeitar(new Error("abortado"))));
     const r = await lerComIa(lenta, ["a", "b"], "texto", { tempoMaximoMs: 30 });
-    expect(r).toMatchObject({ ok: false, erro: "A IA demorou mais de 20 segundos." });
+    expect(r).toMatchObject({ ok: false, erro: expect.stringMatching(/^A IA demorou mais de \d+ segundos\.$/) });
   });
 });
 
@@ -176,5 +176,36 @@ describe("da resposta à ficha", () => {
     const comFecho = textoDaConversa([...novas, { enviadaEm: "2026-12-26T15:00:00-03:00", autor: "Marcos", lado: "cliente", texto: "Fechado, pode mandar o contrato" }]);
     const etapa = separarMudancas(r.resposta.mudancas, comFecho, ficha, contexto).find((m) => m.campo === "etapa");
     expect(etapa).toMatchObject({ decisao: "pendente", motivo: "A IA nunca fecha uma venda sozinha" });
+  });
+});
+
+describe("transcreverComIa (RN-22)", () => {
+  const audio = { base64: "AAAA", tipo: "audio/ogg" };
+
+  it("devolve a transcrição com os espaços arrumados", async () => {
+    const r = await transcreverComIa(provedor('{"transcricao":"  Oi,  aqui é a Juliana.\\n Moro em Ribeirão Preto. "}'), ["a"], audio);
+    expect(r).toMatchObject({ ok: true, resposta: "Oi, aqui é a Juliana. Moro em Ribeirão Preto." });
+  });
+
+  it("manda o áudio junto com as instruções de transcrição", async () => {
+    let visto: { audio?: unknown; instrucoes: string } | null = null;
+    const chamar: Chamar = async (_m, pedido) => {
+      visto = pedido;
+      return '{"transcricao":"ok"}';
+    };
+    await transcreverComIa(chamar, ["a"], audio);
+    expect(visto).toMatchObject({ audio, instrucoes: expect.stringContaining("transcreve") });
+  });
+
+  it("troca de modelo quando a cota acaba e tenta de novo se a resposta vier quebrada", async () => {
+    const chamar = provedor(new ErroDoProvedor("cota", 429), "isto não é json", '{"transcricao":"certo"}');
+    const r = await transcreverComIa(chamar, ["a", "b"], audio);
+    expect(r).toMatchObject({ ok: true, modelo: "b", resposta: "certo" });
+    expect(chamar.chamadas).toEqual(["a", "b", "b"]);
+  });
+
+  it("formato recusado vira explicação", async () => {
+    const r = await transcreverComIa(provedor(new ErroDoProvedor("formato", 400)), ["a"], audio);
+    expect(r).toMatchObject({ ok: false, erro: "A IA não aceitou este pedido. Se for um áudio, tente outro formato." });
   });
 });

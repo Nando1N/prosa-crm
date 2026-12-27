@@ -1,4 +1,12 @@
-import { conferirResposta, ESQUEMA_JSON, INSTRUCOES, type RespostaDaIa } from "./pedido";
+import {
+  conferirResposta,
+  conferirTranscricao,
+  ESQUEMA_JSON,
+  ESQUEMA_TRANSCRICAO,
+  INSTRUCOES,
+  INSTRUCOES_TRANSCRICAO,
+  type RespostaDaIa,
+} from "./pedido";
 
 /**
  * Lê uma conversa com a IA, com tempo máximo, troca de modelo quando a cota
@@ -28,29 +36,38 @@ export type Leitura =
   | { ok: true; modelo: string; resposta: RespostaDaIa; cru: string }
   | { ok: false; modelo: string; erro: string; cru: string | null };
 
+export type Transcricao = { ok: true; modelo: string; resposta: string; cru: string } | { ok: false; modelo: string; erro: string; cru: string | null };
+
+/** Áudio de até 2 minutos demora mais para a IA ouvir do que um texto para ler. */
+export const TEMPO_MAXIMO_AUDIO_MS = 45_000;
+
 function statusDe(e: unknown): number | null {
   if (e instanceof ErroDoProvedor) return e.status;
   const s = (e as { status?: unknown })?.status;
   return typeof s === "number" ? s : null;
 }
 
-function explicar(e: unknown, estourou: boolean): string {
-  if (estourou) return "A IA demorou mais de 20 segundos.";
+function explicar(e: unknown, estourou: boolean, limite: number): string {
+  if (estourou) return `A IA demorou mais de ${Math.max(1, Math.round(limite / 1000))} segundos.`;
   const status = statusDe(e);
   if (status === 429) return "A cota gratuita da IA acabou por agora.";
   if (status !== null && status >= 500) return "A IA está fora do ar agora.";
   if (status === 402) return "A chave da IA está sem crédito no Google. É preciso uma chave do nível gratuito.";
   if (status === 401 || status === 403) return "A chave da IA foi recusada.";
+  if (status === 400) return "A IA não aceitou este pedido. Se for um áudio, tente outro formato.";
   return "Não foi possível falar com a IA.";
 }
 
-export async function lerComIa(
+type Conferir<T> = (cru: string) => { ok: true; resposta: T } | { ok: false; erro: string };
+
+/** Chama a IA com tempo máximo, troca de modelo e uma nova tentativa se a resposta vier quebrada. */
+async function pedirComReserva<T>(
   chamar: Chamar,
   modelos: string[],
-  texto: string,
-  opcoes: { tempoMaximoMs?: number; audio?: Pedido["audio"] } = {},
-): Promise<Leitura> {
-  const limite = opcoes.tempoMaximoMs ?? TEMPO_MAXIMO_MS;
+  pedido: Pedido,
+  conferir: Conferir<T>,
+  limite: number,
+): Promise<{ ok: true; modelo: string; resposta: T; cru: string } | { ok: false; modelo: string; erro: string; cru: string | null }> {
   const controle = new AbortController();
   let estourou = false;
   const relogio = setTimeout(() => {
@@ -58,7 +75,6 @@ export async function lerComIa(
     controle.abort();
   }, limite);
 
-  const pedido: Pedido = { instrucoes: INSTRUCOES, texto, esquema: ESQUEMA_JSON, audio: opcoes.audio };
   let modelo = modelos[0] ?? "";
   let ultimoCru: string | null = null;
   let ultimoErro = "Nenhum modelo configurado.";
@@ -72,7 +88,7 @@ export async function lerComIa(
         try {
           cru = await chamar(m, pedido, controle.signal);
         } catch (e) {
-          ultimoErro = explicar(e, estourou);
+          ultimoErro = explicar(e, estourou, limite);
           const status = statusDe(e);
           // Cota acabou ou modelo indisponível: tenta o próximo modelo, se houver.
           const trocar = !estourou && (status === 429 || status === 404 || (status !== null && status >= 500));
@@ -80,10 +96,10 @@ export async function lerComIa(
           return { ok: false, modelo, erro: ultimoErro, cru: ultimoCru };
         }
         ultimoCru = cru;
-        const conferida = conferirResposta(cru);
+        const conferida = conferir(cru);
         if (conferida.ok) return { ok: true, modelo, resposta: conferida.resposta, cru };
         ultimoErro = conferida.erro;
-        if (estourou) return { ok: false, modelo, erro: explicar(null, true), cru };
+        if (estourou) return { ok: false, modelo, erro: explicar(null, true, limite), cru };
         if (tentativa === 1) return { ok: false, modelo, erro: ultimoErro, cru };
       }
     }
@@ -91,4 +107,25 @@ export async function lerComIa(
   } finally {
     clearTimeout(relogio);
   }
+}
+
+export async function lerComIa(
+  chamar: Chamar,
+  modelos: string[],
+  texto: string,
+  opcoes: { tempoMaximoMs?: number } = {},
+): Promise<Leitura> {
+  const pedido: Pedido = { instrucoes: INSTRUCOES, texto, esquema: ESQUEMA_JSON };
+  return pedirComReserva(chamar, modelos, pedido, conferirResposta, opcoes.tempoMaximoMs ?? TEMPO_MAXIMO_MS);
+}
+
+/** RN-22: transcreve um áudio. O arquivo só passa pela memória do servidor. */
+export async function transcreverComIa(
+  chamar: Chamar,
+  modelos: string[],
+  audio: NonNullable<Pedido["audio"]>,
+  opcoes: { tempoMaximoMs?: number } = {},
+): Promise<Transcricao> {
+  const pedido: Pedido = { instrucoes: INSTRUCOES_TRANSCRICAO, texto: "Transcreva este áudio.", esquema: ESQUEMA_TRANSCRICAO, audio };
+  return pedirComReserva(chamar, modelos, pedido, conferirTranscricao, opcoes.tempoMaximoMs ?? TEMPO_MAXIMO_AUDIO_MS);
 }

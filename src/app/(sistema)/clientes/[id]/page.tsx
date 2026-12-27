@@ -15,11 +15,15 @@ import { grupoDoCliente, mensagemDoDia, motivoDoCliente } from "@/motor/hoje";
 import { formatarTelefone } from "@/motor/telefone";
 import { BotaoDeAcao } from "@/componentes/botao-de-acao";
 import { NovaConversa } from "@/componentes/nova-conversa";
+import { NovoAudio } from "@/componentes/novo-audio";
 import { valorLegivel } from "@/componentes/valor-legivel";
 import { ROTULO_CAMPO } from "@/componentes/linha-do-tempo";
 import { conversaDeExemplo } from "@/motor/exemplo";
 import { anotar, mudarEtapa, registrarContato, salvarFicha, transferirCliente } from "../acoes";
-import { confirmarMudanca, lerDeNovo, recusarMudanca, trazerConversa } from "../leitura-acoes";
+import { confirmarMudanca, lerDeNovo, recusarMudanca, trazerAudio, trazerConversa } from "../leitura-acoes";
+
+/** A leitura pela IA, e mais ainda a transcrição de um áudio, pode levar quase um minuto. */
+export const maxDuration = 60;
 
 export async function generateMetadata({ params }: PageProps<"/clientes/[id]">) {
   const { id } = await params;
@@ -167,6 +171,11 @@ export default async function FichaDoCliente({ params }: PageProps<"/clientes/[i
               exemplo={conversaDeExemplo(cliente.nome, cliente.consultor?.nome ?? perfil.nome)}
               restantes={textoRestantes}
             />
+          </section>
+
+          <section className="cartao" aria-labelledby="titulo-audio">
+            <h2 id="titulo-audio">Áudio</h2>
+            <NovoAudio acao={trazerAudio.bind(null, id)} />
           </section>
 
           <section className="cartao" aria-labelledby="titulo-historico">

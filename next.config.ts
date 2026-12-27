@@ -13,6 +13,10 @@ const CABECALHOS = {
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   devIndicators: false,
+  experimental: {
+    // O áudio de até 2 minutos (RN-22) passa do 1 MB padrão. A Vercel aceita até 4,5 MB por pedido.
+    serverActions: { bodySizeLimit: "4.5mb" },
+  },
   headers: async () => [
     { source: "/:caminho*", headers: Object.entries(CABECALHOS).map(([key, value]) => ({ key, value })) },
   ],
