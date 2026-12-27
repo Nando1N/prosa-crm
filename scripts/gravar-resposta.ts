@@ -18,7 +18,7 @@ const ficha = { nome: "Marcos", telefone: "+5511900000999", cidade: null, uf: nu
 
 async function principal() {
   const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY! });
-  const modelo = process.env.GEMINI_MODELO || "gemini-flash-latest";
+  const modelo = process.env.GEMINI_MODELO || "gemini-3.5-flash-lite";
   const inicio = Date.now();
   const r = await ai.models.generateContent({
     model: modelo,

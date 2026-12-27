@@ -1,18 +1,18 @@
 ---
 tags: [tecnico, ia]
 status: vivo
-atualizado: 2026-12-26
+atualizado: 2026-12-27
 ---
 
 # IA: contrato técnico
 
-Situação: **pronto e testado com respostas escritas à mão; a chamada real ao Gemini ainda não respondeu** (veja Limites). As regras de produto estão em [leitura da IA](../02-regras/leitura-da-ia.md). A escolha está na [decisão 0003](../05-decisoes/adr/0003-gemini-gratuito-com-revisao.md).
+Situação: **pronto e conferido com o Gemini de verdade** em 27/12 (resposta gravada em `src/ia/__respostas__/gravada-onix.json`, 2,2 s). As regras de produto estão em [leitura da IA](../02-regras/leitura-da-ia.md). A escolha está na [decisão 0003](../05-decisoes/adr/0003-gemini-gratuito-com-revisao.md).
 
 ## Provedor
 
 - **Gemini, nível gratuito**, pela chave do Google AI Studio, sem cartão cadastrado.
-- **Modelo:** `gemini-flash-latest`, com `gemini-flash-lite-latest` de reserva quando o primeiro devolve 429, 404 ou 5xx. Os dois mudam pelo `.env` (`GEMINI_MODELO`, `GEMINI_MODELO_RESERVA`). A lista de modelos foi conferida com a chave em 26/12.
-- **Limites (26/12, madrugada):** a chave do `.env.local` lista os modelos, mas toda geração responde **402: "prepayment credits are depleted"**. O projeto do Google dessa chave está no faturamento pré-pago, sem crédito, e não no nível gratuito. Nenhum gasto foi feito. **Para a leitura real funcionar, é preciso uma chave criada num projeto do AI Studio sem faturamento** (nível gratuito). Até lá, o app salva as conversas como Não lida (RN-19) e diz o motivo na tela.
+- **Modelo:** `gemini-3.5-flash-lite`, com `gemini-3.1-flash-lite` de reserva quando o primeiro devolve 429, 404 ou 5xx. Os dois mudam pelo `.env` (`GEMINI_MODELO`, `GEMINI_MODELO_RESERVA`). Conferido em 27/12: chaves novas não têm os apelidos `-latest` (404), o `gemini-2.5-flash` não aceita usuários novos e o `gemini-3.5-flash` devolveu 503 (alta demanda).
+- **Limites:** a primeira chave (26/12) respondia 402, porque o projeto dela tinha faturamento pré-pago. A chave atual é de um projeto **sem faturamento**, no nível gratuito. Se a cota acabar, o app salva a conversa como Não lida (RN-19) e diz o motivo na tela.
 - **No gratuito, o Google pode usar o conteúdo para melhorar os produtos.** Só aceitável porque todos os dados são fictícios. Para uso real, nível pago.
 - Antes de escrever o código, ler a documentação atual do SDK oficial (`@google/genai`). Não confiar na memória.
 
