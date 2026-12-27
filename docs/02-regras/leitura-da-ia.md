@@ -83,3 +83,5 @@ flowchart LR
 - **Regra:** áudio de até 2 minutos, gravado no navegador, vai para a IA, que devolve a transcrição e a leitura. Fica guardada só a transcrição.
 - **Por quê:** áudio ocupa espaço e é dado sensível; o texto basta.
 - **Aceite:** depois da leitura, não há arquivo de áudio no banco nem no armazenamento.
+- **Como é:** a IA primeiro transcreve; a transcrição vira uma mensagem (de quem fala: o consultor contando como foi, ou o cliente) e segue a mesma leitura da conversa colada, com a regra do trecho (RN-14). Transcrever e ler contam **duas** leituras do dia. Se a IA falhar, nada é salvo e a cota volta: o áudio não pode ficar Não lido, porque não é guardado.
+- **Situação:** pronto; testado no banco (`leitura.banco.test.ts`) e com o Gemini de verdade, gravando no navegador e mandando arquivo (`e2e/leitura-real.spec.ts`).

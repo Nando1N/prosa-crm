@@ -1,6 +1,6 @@
 # Prosa
 
-**O CRM que se preenche sozinho.** Feito para consultores de proteção veicular, que vendem pelo WhatsApp e não têm tempo de preencher planilha. O consultor cola a conversa (ou importa o `.txt` exportado do WhatsApp) e a IA atualiza a ficha do cliente: veículo, cidade, objeções, temperatura, próximo passo e mensagem pronta. A tela **Hoje** diz quem chamar, por quê, e abre o WhatsApp com a mensagem escrita.
+**O CRM que se preenche sozinho.** Feito para consultores de proteção veicular, que vendem pelo WhatsApp e não têm tempo de preencher planilha. O consultor cola a conversa, importa o arquivo exportado do WhatsApp (`.txt` ou `.zip`) ou manda um áudio, e a IA atualiza a ficha do cliente: veículo, cidade, objeções, temperatura, próximo passo e mensagem pronta. A tela **Hoje** diz quem chamar, por quê, e abre o WhatsApp com a mensagem escrita.
 
 **Link:** https://prosa-crm-seven.vercel.app · **Manual com imagens:** [docs/manual/manual.md](docs/manual/manual.md)
 
@@ -12,7 +12,8 @@
 
 - **Hoje:** a fila do dia em grupos (atrasados, para hoje, esfriando, novos, sem próximo passo), com o motivo de cada cliente, a mensagem pronta e o botão do WhatsApp. Abrir o WhatsApp registra o contato no histórico.
 - **Ficha do cliente:** o que se sabe, o próximo passo, o histórico completo, mudar etapa (perdido exige motivo), anotar uma ligação, editar a ficha.
-- **Trazer conversa do WhatsApp:** colar, importar o `.txt` ou usar a conversa de exemplo. O app separa as mensagens (formatos de Android, iPhone e WhatsApp Web), pergunta quem é o consultor e manda **só as mensagens novas** para a IA.
+- **Trazer conversa do WhatsApp:** pelo menu **Conversa** ou pela ficha. Colar, importar o `.txt` ou o `.zip` exportado (com ou sem mídia; fotos e áudios do `.zip` não saem do aparelho), ou usar a conversa de exemplo. O app separa as mensagens (formatos de Android, iPhone e WhatsApp Web), acha quem é o consultor, **sugere de qual cliente é a conversa** pelo nome ou número de quem falou (ou cadastra o cliente novo) e manda **só as mensagens novas** para a IA.
+- **Áudio:** gravar no navegador (até 2 minutos) ou mandar o áudio que o cliente enviou no WhatsApp. A IA transcreve e lê. Fica guardado só o texto, nunca o arquivo.
 - **Leitura da IA:** cada mudança vem com o trecho da conversa que a prova. O que é seguro entra sozinho e pode ser desfeito. O que é sensível espera um toque: etapa, telefone, motivo de perda, ou um campo que já tinha outro valor. A IA nunca fecha nem perde uma venda sozinha.
 - **Clientes e Funil:** busca, filtro por etapa e colunas do funil.
 
@@ -26,7 +27,7 @@ Os acessos de teste (um gestor e um consultor) estão na página de entrega. Ele
 
 ## Sobre a IA
 
-- Gemini, no nível gratuito, chamado **só no servidor**. A chave nunca chega ao navegador.
+- Gemini (`gemini-3.5-flash-lite`, com outro modelo de reserva quando o primeiro está ocupado), no nível gratuito, chamado **só no servidor**. A chave nunca chega ao navegador.
 - **Quem decide o que entra na ficha é o código, não a IA** (`src/motor/mudancas.ts`). Ele confere se o trecho de prova existe na conversa, se o campo é permitido, se o valor faz sentido e se a ficha já tinha outro valor.
 - **Sem a IA, o CRM continua funcionando.** Se ela falhar, demorar mais de 20 segundos ou a cota acabar, a conversa fica salva como **Não lida**, com o botão **Ler de novo**, e a tela diz o motivo.
 - Limite de leituras por pessoa por dia, contado no banco (`IA_LIMITE_DIARIO`).
@@ -51,9 +52,10 @@ Sem `GEMINI_API_KEY`, tudo funciona e as conversas ficam como Não lida.
 
 | Comando | O que confere |
 |---|---|
-| `npm test` | 99 testes do motor: leitor do WhatsApp, impressão digital, Hoje, esfriando, telefone, ficha, painel do time, o que a IA pode aplicar e a validação da resposta da IA (com respostas escritas à mão, nunca a API de verdade) |
-| `npm run test:banco` | 19 testes contra o Supabase, com usuários temporários apagados no fim: um consultor não vê o cliente do outro, desativado perde o acesso, só o gestor transfere, e o caminho inteiro de uma conversa |
-| `npm run e2e` | Playwright: toda tela dos dois perfis em 320, 390 e 1280 px, nos temas claro e escuro, sem rolagem lateral e sem falha grave de acessibilidade (axe) |
+| `npm test` | 121 testes do motor: leitor do WhatsApp, `.zip` exportado, impressão digital, sugestão do cliente, Hoje, esfriando, telefone, ficha, painel do time, o que a IA pode aplicar, a validação da resposta e da transcrição (com respostas escritas à mão e uma gravada do Gemini) |
+| `npm run test:banco` | 23 testes contra o Supabase, com usuários temporários apagados no fim: um consultor não vê o cliente do outro, desativado perde o acesso, só o gestor transfere, e o caminho inteiro de uma conversa e de um áudio |
+| `npm run e2e` | Playwright: toda tela dos dois perfis em 320, 390 e 1280 px, nos temas claro e escuro, sem rolagem lateral e sem falha grave de acessibilidade (axe), mais o `.zip` e a sugestão do cliente |
+| `IA_REAL=1 npm run e2e -- leitura-real --project=claro` | O caminho inteiro com o **Gemini de verdade**: conversa colada, áudio enviado, áudio gravado no navegador e conversa trazida pelo menu. Gasta 6 leituras da cota |
 | `npm run lint` e `npm run tipos` | ESLint e TypeScript estrito |
 
 O CI do GitHub roda lint, tipos, testes do motor e build em todo PR.
