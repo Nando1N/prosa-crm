@@ -5,7 +5,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { ErroDoProvedor, type Chamar } from "@/ia/ler";
 import { diaEmSaoPaulo, hojeEmSaoPaulo, somarDias } from "@/motor/datas";
-import { guardarConversa, type Leitor, lerConversa } from "./leitura";
+import { guardarAudio, guardarConversa, type Leitor, lerConversa } from "./leitura";
 import type { Database } from "./tipos";
 
 /**
@@ -175,6 +175,62 @@ describe("RN-19: sem IA, a conversa fica salva como Não lida", () => {
     const l = leitor([], { limite: 0 });
     const r = await guardarConversa(consultor, { perfilId, clienteId, texto: CONVERSA, origem: "colada", consultor: "Teste" }, l);
     expect(r.tipo === "salva" && r.leitura.tipo).toBe("nao_lida");
+    expect(l.chamadas).toBe(0);
+  });
+});
+
+describe("RN-22: o áudio vira texto e o arquivo não é guardado", () => {
+  const FALA = "Bom dia! Quanto fica a proteção pra um Onix 2019? Achei meio salgado essa adesão. Moro em Campinas, tem rastreador incluso? Me chama sexta que eu vejo com minha esposa.";
+  const audio = { base64: Buffer.from("áudio de mentira").toString("base64"), tipo: "audio/ogg" };
+
+  it("transcreve, guarda só o texto e lê como uma conversa", async () => {
+    const clienteId = await novoCliente("Marcos do áudio");
+    const antes = await usadasHoje();
+    const l = leitor([JSON.stringify({ transcricao: FALA }), RESPOSTA]);
+    const r = await guardarAudio(consultor, { perfilId, clienteId, audio, quemFala: "cliente", nomeDoConsultor: "Teste" }, l);
+    if (r.tipo !== "salva" || r.leitura.tipo !== "lida") throw new Error(JSON.stringify(r));
+    expect(l.chamadas).toBe(2);
+    // Transcrever e ler contam duas leituras do dia.
+    expect(await usadasHoje()).toBe(antes + 2);
+
+    const { data: conversa } = await consultor.from("conversas").select("origem, texto, situacao").eq("id", r.conversaId).single();
+    expect(conversa).toEqual({ origem: "audio", texto: FALA, situacao: "lida" });
+    const { data: mensagens } = await consultor.from("mensagens").select("autor_nome, lado, texto").eq("conversa_id", r.conversaId);
+    expect(mensagens).toEqual([{ autor_nome: "Marcos do áudio", lado: "cliente", texto: FALA }]);
+    // Nada do arquivo no banco: nem na conversa, nem nas mensagens.
+    expect(JSON.stringify({ conversa, mensagens })).not.toContain(audio.base64);
+
+    const { data: cliente } = await consultor.from("clientes").select("cidade, veiculo_ano").eq("id", clienteId).single();
+    expect(cliente).toEqual({ cidade: "Campinas", veiculo_ano: 2019 });
+  });
+
+  it("quando a transcrição falha, não salva nada e devolve a cota", async () => {
+    const clienteId = await novoCliente("Áudio que falhou");
+    const antes = await usadasHoje();
+    const r = await guardarAudio(
+      consultor,
+      { perfilId, clienteId, audio, quemFala: "consultor", nomeDoConsultor: "Teste" },
+      leitor([new ErroDoProvedor("formato", 400)]),
+    );
+    expect(r).toEqual({ tipo: "erro", erro: "O áudio não foi transcrito. A IA não aceitou este pedido. Se for um áudio, tente outro formato." });
+    expect(await usadasHoje()).toBe(antes);
+    const { count } = await consultor.from("conversas").select("id", { count: "exact", head: true }).eq("cliente_id", clienteId);
+    expect(count).toBe(0);
+  });
+
+  it("áudio sem fala é recusado sem salvar nada", async () => {
+    const clienteId = await novoCliente("Áudio mudo");
+    const r = await guardarAudio(consultor, { perfilId, clienteId, audio, quemFala: "consultor", nomeDoConsultor: "Teste" }, leitor(['{"transcricao":"  "}']));
+    expect(r.tipo).toBe("erro");
+    const { count } = await consultor.from("conversas").select("id", { count: "exact", head: true }).eq("cliente_id", clienteId);
+    expect(count).toBe(0);
+  });
+
+  it("sem IA ligada, o áudio é recusado na hora, porque não pode ser guardado", async () => {
+    const clienteId = await novoCliente("Áudio sem IA");
+    const l = leitor([], { ligada: false });
+    const r = await guardarAudio(consultor, { perfilId, clienteId, audio, quemFala: "consultor", nomeDoConsultor: "Teste" }, l);
+    expect(r.tipo).toBe("erro");
     expect(l.chamadas).toBe(0);
   });
 });

@@ -1,6 +1,6 @@
 import "server-only";
 import { chamarGemini, iaConfigurada, modelosDaIa } from "@/ia/gemini";
-import { type Chamar, lerComIa } from "@/ia/ler";
+import { type Chamar, lerComIa, transcreverComIa } from "@/ia/ler";
 import { type MensagemDoPedido, montarPedido, textoDaConversa } from "@/ia/pedido";
 import { diaEmSaoPaulo, hojeEmSaoPaulo } from "@/motor/datas";
 import type { Etapa } from "@/motor/funil";
@@ -102,6 +102,78 @@ export async function guardarConversa(banco: Banco, entrada: {
   if (erroMensagens) {
     console.error("Erro ao gravar mensagens:", erroMensagens.message);
     return { tipo: "erro", erro: "A conversa foi salva, mas as mensagens não. Tente colar de novo." };
+  }
+
+  return { tipo: "salva", conversaId: conversa.id, leitura: await lerConversa(banco, conversa.id, leitor) };
+}
+
+/** Formatos de áudio que o Gemini ouve. O WhatsApp manda .opus (ogg); o navegador grava webm, ogg ou mp4. */
+export const TIPOS_DE_AUDIO = ["audio/ogg", "audio/opus", "audio/webm", "audio/mp4", "audio/mpeg", "audio/aac", "audio/wav", "audio/x-wav", "audio/flac", "audio/x-m4a", "audio/m4a"] as const;
+/** Cerca de 2 minutos em qualquer desses formatos (RN-22). */
+export const TAMANHO_MAXIMO_AUDIO = 4 * 1024 * 1024;
+
+/**
+ * RN-22: o áudio vira texto e o arquivo não é guardado. A IA transcreve, a
+ * transcrição vira uma mensagem e segue o caminho de qualquer conversa.
+ * O arquivo só passa pela memória do servidor; nada vai para o banco.
+ */
+export async function guardarAudio(banco: Banco, entrada: {
+  perfilId: string;
+  clienteId: string;
+  audio: { base64: string; tipo: string };
+  /** Quem fala no áudio: o consultor contando como foi, ou o próprio cliente. */
+  quemFala: "consultor" | "cliente";
+  nomeDoConsultor: string;
+}, leitor: Leitor = leitorDeVerdade()): Promise<ResultadoDaConversa> {
+  const { data: cliente } = await banco
+    .from("clientes")
+    .select("id, nome, consultor:perfis!clientes_consultor_id_fkey(nome)")
+    .eq("id", entrada.clienteId)
+    .maybeSingle();
+  if (!cliente) return { tipo: "erro", erro: "Cliente não encontrado." };
+  // Sem IA não há transcrição, e o áudio não é guardado: melhor dizer agora.
+  if (!leitor.ligada) return { tipo: "erro", erro: "A leitura automática está desligada neste ambiente, então o áudio não pode ser transcrito." };
+
+  const { data: restantes, error: erroCota } = await banco.rpc("consumir_cota", { p_limite: leitor.limite });
+  if (erroCota) return { tipo: "erro", erro: "Não foi possível conferir o limite de leituras." };
+  if (restantes < 0) return { tipo: "erro", erro: `Você já usou as ${leitor.limite} leituras de hoje. Tente o áudio amanhã ou escreva uma anotação.` };
+
+  const transcricao = await transcreverComIa(leitor.chamar, leitor.modelos, entrada.audio);
+  if (!transcricao.ok) {
+    await banco.rpc("devolver_cota");
+    return { tipo: "erro", erro: `O áudio não foi transcrito. ${transcricao.erro}` };
+  }
+  if (transcricao.resposta.length === 0) {
+    await banco.rpc("devolver_cota");
+    return { tipo: "erro", erro: "Não ouvi fala neste áudio. Tente gravar de novo, mais perto do microfone." };
+  }
+
+  // O consultor do cliente, e não quem enviou: o gestor também pode trazer um áudio.
+  const nomeDoConsultor = cliente.consultor?.nome ?? entrada.nomeDoConsultor;
+  const autor = (entrada.quemFala === "consultor" ? nomeDoConsultor : cliente.nome).slice(0, 120);
+  const mensagem = { enviadaEm: new Date().toISOString(), autor, texto: transcricao.resposta, tipo: "texto" as const };
+  const [comImpressao] = imprimir(entrada.clienteId, [mensagem]);
+
+  const { data: conversa, error: erroConversa } = await banco
+    .from("conversas")
+    .insert({ cliente_id: entrada.clienteId, autor_id: entrada.perfilId, origem: "audio", texto: transcricao.resposta, situacao: "nao_lida" })
+    .select("id")
+    .single();
+  if (erroConversa || !conversa) return { tipo: "erro", erro: "A transcrição ficou pronta, mas não foi possível salvá-la. Tente de novo." };
+
+  const { error: erroMensagem } = await banco.from("mensagens").insert({
+    conversa_id: conversa.id,
+    cliente_id: entrada.clienteId,
+    enviada_em: mensagem.enviadaEm,
+    autor_nome: autor,
+    lado: entrada.quemFala,
+    texto: mensagem.texto,
+    tipo: "texto",
+    impressao: comImpressao!.impressao,
+  });
+  if (erroMensagem) {
+    console.error("Erro ao gravar a transcrição:", erroMensagem.message);
+    return { tipo: "erro", erro: "A transcrição foi salva, mas não entrou no histórico. Tente de novo." };
   }
 
   return { tipo: "salva", conversaId: conversa.id, leitura: await lerConversa(banco, conversa.id, leitor) };

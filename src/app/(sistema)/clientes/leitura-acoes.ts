@@ -2,12 +2,14 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { guardarConversa, lerConversa } from "@/banco/leitura";
+import { guardarAudio, guardarConversa, lerConversa, TAMANHO_MAXIMO_AUDIO, TIPOS_DE_AUDIO } from "@/banco/leitura";
 import { exigirPerfil } from "@/banco/sessao";
 import { bancoDoUsuario } from "@/banco/servidor";
 import type { Json, TablesUpdate } from "@/banco/tipos";
 import type { Retorno } from "@/componentes/formulario";
 import { mesmoValor, type ValorDeCampo } from "@/motor/mudancas";
+import { normalizarTelefone } from "@/motor/telefone";
+import { separarMensagens } from "@/motor/whatsapp";
 
 const TAMANHO_MAXIMO = 30_000;
 /** Campos que a ficha nunca deixa vazios. */
@@ -37,6 +39,86 @@ export async function trazerConversa(clienteId: string, _: Retorno, dados: FormD
   atualizarTelas(clienteId);
   if (r.leitura.tipo === "lida") redirect(`/clientes/${clienteId}/leituras/${r.leitura.leituraId}`);
   return { aviso: `Conversa salva no histórico como Não lida. ${r.leitura.motivo}` };
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Trazer conversa pelo menu, sem abrir a ficha antes: a conversa vai para o
+ * cliente escolhido, ou cria o cliente com o nome e o número de quem falou.
+ */
+export async function trazerConversaDoMenu(_: Retorno, dados: FormData): Promise<Retorno> {
+  const perfil = await exigirPerfil();
+  const texto = String(dados.get("conversa") ?? "");
+  const origem = dados.get("origem") === "arquivo" ? "arquivo" : "colada";
+  const consultor = String(dados.get("consultor") ?? "").trim() || null;
+  const escolha = String(dados.get("cliente") ?? "");
+  if (!texto.trim()) return { erro: "Cole a conversa ou escolha o arquivo exportado.", campo: "conversa" };
+  if (texto.length > TAMANHO_MAXIMO) return { erro: "A conversa passou de 30 mil caracteres. Cole só a parte mais recente.", campo: "conversa" };
+  // Antes de criar um cliente, confere se há mesmo uma conversa.
+  if (separarMensagens(texto).mensagens.length === 0) {
+    return { erro: "Não encontrei mensagens do WhatsApp neste texto. Cole a conversa com data e hora.", campo: "conversa" };
+  }
+
+  const banco = await bancoDoUsuario();
+  let clienteId = escolha;
+  let criado = false;
+  if (escolha === "novo") {
+    if (perfil.papel !== "consultor") return { erro: "Escolha um cliente da lista. Quem cadastra cliente é o consultor.", campo: "cliente" };
+    const nome = String(dados.get("nome_novo") ?? "").trim().slice(0, 80);
+    if (!nome) return { erro: "Diga o nome do cliente novo.", campo: "nome_novo" };
+    const telefoneDigitado = String(dados.get("telefone_novo") ?? "").trim();
+    const telefone = telefoneDigitado ? normalizarTelefone(telefoneDigitado) : null;
+    if (telefoneDigitado && !telefone) return { erro: "Este WhatsApp não parece um número do Brasil com DDD.", campo: "telefone_novo" };
+    const { data, error } = await banco.from("clientes").insert({ nome, telefone, consultor_id: perfil.id, etapa: "novo" }).select("id").single();
+    if (error?.code === "23505") return { erro: "Este número já é cliente. Escolha o cliente na lista ou fale com o gestor.", campo: "telefone_novo" };
+    if (error || !data) return { erro: "Não foi possível cadastrar o cliente agora. Tente de novo." };
+    clienteId = data.id;
+    criado = true;
+  } else if (!UUID.test(escolha)) {
+    return { erro: "Escolha de qual cliente é a conversa.", campo: "cliente" };
+  }
+
+  const r = await guardarConversa(banco, { perfilId: perfil.id, clienteId, texto, origem, consultor });
+  if (r.tipo === "erro") {
+    if (criado) redirect(`/clientes/${clienteId}`);
+    return { erro: r.erro, campo: "conversa" };
+  }
+  if (r.tipo === "nada_novo") return { aviso: "Nada novo nesta conversa. Todas as mensagens já estavam no histórico desse cliente." };
+
+  atualizarTelas(clienteId);
+  if (r.leitura.tipo === "lida") redirect(`/clientes/${clienteId}/leituras/${r.leitura.leituraId}`);
+  // Não lida: a ficha mostra a conversa no histórico, com o botão Ler de novo.
+  redirect(`/clientes/${clienteId}`);
+}
+
+/** O tipo do áudio pelo arquivo; o .opus do WhatsApp às vezes chega sem tipo. */
+function tipoDoAudio(arquivo: File): string | null {
+  const tipo = arquivo.type.split(";")[0]!.trim().toLowerCase();
+  if ((TIPOS_DE_AUDIO as readonly string[]).includes(tipo)) return tipo === "audio/opus" ? "audio/ogg" : tipo;
+  const extensao = arquivo.name.toLowerCase().split(".").pop();
+  const porExtensao: Record<string, string> = { opus: "audio/ogg", ogg: "audio/ogg", oga: "audio/ogg", webm: "audio/webm", m4a: "audio/mp4", mp4: "audio/mp4", mp3: "audio/mpeg", aac: "audio/aac", wav: "audio/wav", flac: "audio/flac" };
+  return (extensao && porExtensao[extensao]) || null;
+}
+
+/** Áudio gravado no navegador ou enviado do WhatsApp (RN-22). */
+export async function trazerAudio(clienteId: string, _: Retorno, dados: FormData): Promise<Retorno> {
+  const perfil = await exigirPerfil();
+  const arquivo = dados.get("audio");
+  if (!(arquivo instanceof File) || arquivo.size === 0) return { erro: "Grave um áudio ou escolha o arquivo.", campo: "audio" };
+  if (arquivo.size > TAMANHO_MAXIMO_AUDIO) return { erro: "O áudio passou de 4 MB. Mande um de até 2 minutos.", campo: "audio" };
+  const tipo = tipoDoAudio(arquivo);
+  if (!tipo) return { erro: "Este arquivo não parece um áudio. Use o áudio do WhatsApp (.opus) ou grave aqui.", campo: "audio" };
+  const quemFala = dados.get("quem_fala") === "cliente" ? "cliente" : "consultor";
+
+  const base64 = Buffer.from(await arquivo.arrayBuffer()).toString("base64");
+  const r = await guardarAudio(await bancoDoUsuario(), { perfilId: perfil.id, clienteId, audio: { base64, tipo }, quemFala, nomeDoConsultor: perfil.nome });
+  if (r.tipo === "erro") return { erro: r.erro, campo: "audio" };
+  if (r.tipo === "nada_novo") return { aviso: "Este áudio já estava no histórico." };
+
+  atualizarTelas(clienteId);
+  if (r.leitura.tipo === "lida") redirect(`/clientes/${clienteId}/leituras/${r.leitura.leituraId}`);
+  return { aviso: `O áudio foi transcrito e está no histórico como Não lida. ${r.leitura.motivo}` };
 }
 
 /** "Ler de novo" uma conversa que ficou Não lida (RN-19). */

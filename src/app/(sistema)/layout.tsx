@@ -4,6 +4,7 @@ import { sair } from "../entrar/acoes";
 
 const DO_CONSULTOR: ItemDoMenu[] = [
   { href: "/", rotulo: "Hoje" },
+  { href: "/conversa", rotulo: "Conversa" },
   { href: "/clientes", rotulo: "Clientes" },
   { href: "/funil", rotulo: "Funil" },
 ];

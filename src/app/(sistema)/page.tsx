@@ -27,10 +27,15 @@ export default async function Hoje() {
   return (
     <div className="pagina">
       <header className="cabecalho">
-        <h1>Hoje</h1>
-        <p className="suave">
-          {dataPorExtenso} · {total === 0 ? "ninguém para chamar" : total === 1 ? "1 cliente para cuidar" : `${total} clientes para cuidar`}
-        </p>
+        <div>
+          <h1>Hoje</h1>
+          <p className="suave">
+            {dataPorExtenso} · {total === 0 ? "ninguém para chamar" : total === 1 ? "1 cliente para cuidar" : `${total} clientes para cuidar`}
+          </p>
+        </div>
+        <Link className="botao" href="/conversa">
+          Trazer conversa
+        </Link>
       </header>
       {secoes.length === 0 && (
         <p className="vazio cartao">Nada pendente. Quando um cliente precisar de você, ele aparece aqui, com o motivo.</p>

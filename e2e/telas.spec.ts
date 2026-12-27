@@ -9,7 +9,7 @@ import { expect, type Page, test } from "@playwright/test";
 const LARGURAS = [320, 390, 1280] as const;
 
 const PERFIS = {
-  consultor: { email: process.env.SEED_CONSULTOR_EMAIL, senha: process.env.SEED_CONSULTOR_SENHA, telas: ["/", "/clientes", "/funil", "/clientes/novo"] },
+  consultor: { email: process.env.SEED_CONSULTOR_EMAIL, senha: process.env.SEED_CONSULTOR_SENHA, telas: ["/", "/conversa", "/clientes", "/funil", "/clientes/novo"] },
   gestor: { email: process.env.SEED_GESTOR_EMAIL, senha: process.env.SEED_GESTOR_SENHA, telas: ["/time", "/clientes", "/funil", "/pessoas"] },
 } as const;
 

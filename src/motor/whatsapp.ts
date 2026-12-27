@@ -169,3 +169,17 @@ function eAvisoDeCriptografia(texto: string): boolean {
 export function listarAutores(mensagens: MensagemSeparada[]): string[] {
   return [...new Set(mensagens.map((m) => m.autor))];
 }
+
+/**
+ * Uma conversa exportada pode ter meses de mensagens. Fica só o final, até
+ * `maximo` caracteres, começando numa linha que abre uma mensagem. O que ficou
+ * de fora já foi lido antes ou é antigo demais para mudar a ficha (RN-17).
+ */
+export function recortarRecentes(conversa: string, maximo: number): { texto: string; cortou: boolean } {
+  const limpo = conversa.replace(/\r\n?/g, "\n");
+  if (limpo.length <= maximo) return { texto: limpo, cortou: false };
+  const linhas = limpo.slice(limpo.length - maximo).split("\n");
+  // A primeira linha quase sempre veio cortada no meio: começa na próxima mensagem.
+  const inicio = linhas.findIndex((l, i) => i > 0 && lerCabecalho(l.replace(INVISIVEIS, "").trimEnd()) !== null);
+  return { texto: inicio < 0 ? "" : linhas.slice(inicio).join("\n"), cortou: true };
+}

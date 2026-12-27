@@ -67,7 +67,7 @@ A chamada usa saída em JSON com esquema. O mesmo esquema existe em Zod, que é 
 | Falha | O que acontece |
 |---|---|
 | Sem chave, cota do Google, erro 429 ou 5xx | Conversa salva como **Não lida** (RN-19) |
-| Mais de 20 s | Cancela e salva como **Não lida** |
+| Mais de 20 s (45 s no áudio) | Cancela e salva como **Não lida**; no áudio, nada é salvo e a cota volta |
 | JSON inválido ou fora do esquema | Uma nova tentativa; se falhar, **Não lida**, com a resposta crua guardada em `leituras.erro` |
 | Trecho que não existe na conversa | Só aquela mudança é descartada |
 
@@ -76,20 +76,25 @@ A chamada usa saída em JSON com esquema. O mesmo esquema existe em Zod, que é 
 | Arquivo | O que faz |
 |---|---|
 | `src/ia/pedido.ts` | Instruções fixas, esquema JSON, `montarPedido`, `textoDaConversa` e `conferirResposta` (Zod). Puro. |
-| `src/ia/ler.ts` | `lerComIa`: 20 s de limite, troca de modelo, uma nova tentativa para resposta quebrada, mensagens de falha em português. Não conhece o Gemini. |
+| `src/ia/ler.ts` | `lerComIa` e `transcreverComIa`: tempo máximo, troca de modelo, uma nova tentativa para resposta quebrada, mensagens de falha em português. Não conhece o Gemini. |
 | `src/ia/gemini.ts` | A chamada real (`@google/genai`), só no servidor. |
-| `src/banco/leitura.ts` | `guardarConversa` e `lerConversa`: separar, impressão digital, salvar, cota, ler, `separarMudancas`, aplicar e registrar. Recebe o banco de quem pede e o leitor. |
-| `src/app/(sistema)/clientes/leitura-acoes.ts` | Ações: trazer conversa, Ler de novo, Confirmar, Recusar e Desfazer. |
+| `src/banco/leitura.ts` | `guardarConversa`, `guardarAudio` e `lerConversa`: separar, impressão digital, salvar, cota, ler, `separarMudancas`, aplicar e registrar. Recebe o banco de quem pede e o leitor. |
+| `src/app/(sistema)/clientes/leitura-acoes.ts` | Ações: trazer conversa (pela ficha e pelo menu), trazer áudio, Ler de novo, Confirmar, Recusar e Desfazer. |
 | `scripts/gravar-resposta.ts` | Uma chamada real, à mão, que grava a resposta em `src/ia/__respostas__/gravada-*.json`. |
 
 O trecho de prova é conferido contra o texto das mensagens novas (`textoDaConversa`), nunca contra as já lidas.
 
 ## Áudio
 
-O navegador grava com `MediaRecorder` (até 2 minutos) e envia para a ação do servidor, que manda o áudio para o Gemini em uma chamada só, pedindo a transcrição e a leitura. O áudio não é guardado (RN-22).
+Duas chamadas, de propósito:
+
+1. **Transcrever** (`transcreverComIa`, 45 s de limite): o áudio vai em `inlineData` com instruções só de transcrição e o esquema `{ transcricao }`.
+2. **Ler**: a transcrição vira uma mensagem e segue `lerConversa`, igual à conversa colada. Assim a regra do trecho (RN-14) confere a leitura contra o que foi dito.
+
+O navegador grava com `MediaRecorder` (ogg, webm ou mp4, o que ele souber; 32 kbps; para sozinho em 2 minutos), ou a pessoa escolhe o áudio do WhatsApp (`.opus`, `.ogg`, `.m4a`, `.mp3`, `.wav`). O arquivo vai na ação do servidor (até 4 MB; `serverActions.bodySizeLimit` em 4,5 MB, o teto da Vercel), passa só pela memória e não é guardado (RN-22). Conferido em 27/12 com o Gemini: `.wav` enviado e `webm` gravado no Chrome.
 
 ## Testes
 
-- `src/ia/ler.test.ts` (16 testes) usa respostas **escritas à mão** seguindo este contrato, em `src/ia/__respostas__`: válida, embrulhada em bloco de código, quebrada, fora do esquema, com trecho falso e fechando venda. Nenhuma delas veio do Gemini, porque a chave respondeu 402.
-- `src/banco/leitura.banco.test.ts` (6 testes, `npm run test:banco`) faz o caminho inteiro contra o Supabase com um consultor temporário: salvar, ler, aplicar, deixar a etapa pendente, não reler (RN-17), falha devolvendo a cota (RN-19), Ler de novo, IA desligada e limite do dia.
-- **Nenhum teste automático chama a API de verdade.** A chamada real é conferida à mão, poucas vezes, por causa da cota.
+- `src/ia/ler.test.ts` (21 testes): respostas **escritas à mão** seguindo este contrato, em `src/ia/__respostas__` (válida, embrulhada em bloco de código, quebrada, fora do esquema, com trecho falso, fechando venda), mais **uma gravada do Gemini de verdade** (`gravada-onix.json`), e a transcrição (formato, troca de modelo, nova tentativa, formato recusado).
+- `src/banco/leitura.banco.test.ts` (10 testes, `npm run test:banco`): o caminho inteiro contra o Supabase com um consultor temporário: salvar, ler, aplicar, etapa pendente, não reler (RN-17), falha devolvendo a cota (RN-19), Ler de novo, IA desligada, limite do dia e o áudio (só o texto fica, duas leituras, falha sem salvar nada).
+- `e2e/leitura-real.spec.ts` (`IA_REAL=1 npm run e2e -- leitura-real --project=claro`): **chama o Gemini de verdade** pelo navegador: conversa colada, áudio enviado, áudio gravado (o Chrome usa `e2e/arquivos/audio-cliente.wav`, voz sintética com dados fictícios, como microfone) e Trazer conversa pelo menu criando o cliente. Gasta 6 leituras da cota; fora do CI.

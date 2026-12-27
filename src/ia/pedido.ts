@@ -97,6 +97,37 @@ export function conferirResposta(texto: string): { ok: true; resposta: RespostaD
   return { ok: true, resposta: lido.data };
 }
 
+// RN-22: o áudio vira texto primeiro. A transcrição passa pela mesma leitura
+// da conversa colada, então a regra do trecho (RN-14) vale para ela também.
+export const INSTRUCOES_TRANSCRICAO = `Você transcreve áudios de WhatsApp em português do Brasil.
+Escreva exatamente o que foi falado, sem resumir, sem corrigir o jeito de falar e sem inventar nada.
+Números e anos podem ser escritos com algarismos (por exemplo, 2020).
+Se não houver fala no áudio, devolva a transcrição vazia.`;
+
+export const ESQUEMA_TRANSCRICAO = {
+  type: "object",
+  properties: { transcricao: { type: "string" } },
+  required: ["transcricao"],
+} as const;
+
+const esquemaTranscricao = z.object({ transcricao: z.string().max(8000) });
+
+export function conferirTranscricao(texto: string): { ok: true; resposta: string } | { ok: false; erro: string } {
+  const limpo = texto
+    .trim()
+    .replace(/^```(?:json)?\s*/i, "")
+    .replace(/\s*```$/, "");
+  let bruto: unknown;
+  try {
+    bruto = JSON.parse(limpo);
+  } catch {
+    return { ok: false, erro: "A resposta da IA não é um JSON." };
+  }
+  const lido = esquemaTranscricao.safeParse(bruto);
+  if (!lido.success) return { ok: false, erro: "A transcrição da IA está fora do esquema." };
+  return { ok: true, resposta: lido.data.transcricao.replace(/\s+/g, " ").trim() };
+}
+
 export type MensagemDoPedido = { enviadaEm: string; autor: string; lado: "cliente" | "consultor" | null; texto: string };
 
 export type Pedido = {
