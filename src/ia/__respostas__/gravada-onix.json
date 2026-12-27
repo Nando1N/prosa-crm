@@ -1,0 +1,79 @@
+{
+  "resumo": "Marcos cotou a proteção para um Onix 2019, achou a adesão cara e pediu para o consultor retornar na sexta-feira.",
+  "mudancas": [
+    {
+      "campo": "etapa",
+      "valor": "negociando",
+      "trecho": "Achei meio salgado essa adesão",
+      "confianca": "alta"
+    },
+    {
+      "campo": "temperatura",
+      "valor": "morno",
+      "trecho": "Me chama sexta que eu vejo com minha esposa.",
+      "confianca": "media"
+    },
+    {
+      "campo": "cidade",
+      "valor": "Campinas",
+      "trecho": "Moro em Campinas, tem rastreador incluso?",
+      "confianca": "alta"
+    },
+    {
+      "campo": "uf",
+      "valor": "SP",
+      "trecho": "Moro em Campinas, tem rastreador incluso?",
+      "confianca": "media"
+    },
+    {
+      "campo": "veiculo_marca",
+      "valor": "Chevrolet",
+      "trecho": "quanto fica a proteção pra um Onix 2019?",
+      "confianca": "baixa"
+    },
+    {
+      "campo": "veiculo_modelo",
+      "valor": "Onix",
+      "trecho": "quanto fica a proteção pra um Onix 2019?",
+      "confianca": "alta"
+    },
+    {
+      "campo": "veiculo_ano",
+      "valor": 2019,
+      "trecho": "quanto fica a proteção pra um Onix 2019?",
+      "confianca": "alta"
+    },
+    {
+      "campo": "objecoes",
+      "valor": [
+        "acha a adesão cara"
+      ],
+      "trecho": "Achei meio salgado essa adesão",
+      "confianca": "alta"
+    },
+    {
+      "campo": "interesses",
+      "valor": [
+        "rastreador incluso"
+      ],
+      "trecho": "tem rastreador incluso?",
+      "confianca": "alta"
+    },
+    {
+      "campo": "proximo_passo",
+      "valor": "Chamar o cliente para negociar a adesão e falar com a esposa",
+      "trecho": "Me chama sexta que eu vejo com minha esposa.",
+      "confianca": "alta"
+    },
+    {
+      "campo": "proximo_contato_em",
+      "valor": "2027-01-01",
+      "trecho": "Me chama sexta que eu vejo com minha esposa.",
+      "confianca": "alta"
+    }
+  ],
+  "mensagem_sugerida": "Olá Marcos, bom dia! Passando para retomarmos nossa conversa sobre a proteção do Onix. Conseguiu conversar com sua esposa?",
+  "duvidas": [
+    "Qual o valor de adesão que caberia no orçamento dele?"
+  ]
+}

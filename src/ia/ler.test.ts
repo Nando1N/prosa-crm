@@ -5,7 +5,8 @@ import { separarMudancas, type FichaAtual } from "@/motor/mudancas";
 import { type Chamar, ErroDoProvedor, lerComIa } from "./ler";
 import { conferirResposta, type MensagemDoPedido, montarPedido, textoDaConversa } from "./pedido";
 
-// Respostas escritas à mão seguindo o contrato de docs/03-tecnico/ia.md.
+// Respostas escritas à mão seguindo o contrato de docs/03-tecnico/ia.md, mais
+// uma gravada do Gemini de verdade (gravada-*.json).
 // Nenhum teste chama a API de verdade.
 const resposta = (nome: string) => readFileSync(join(__dirname, "__respostas__", `${nome}.json`), "utf8");
 
@@ -148,6 +149,18 @@ describe("da resposta à ficha", () => {
     expect(por("temperatura")?.decisao).toBe("aplicar");
     expect(por("proximo_contato_em")).toMatchObject({ decisao: "aplicar", valorNovo: "2027-01-01" });
     expect(por("etapa")?.decisao).toBe("pendente");
+  });
+
+  it("a resposta gravada do Gemini de verdade passa pelas mesmas regras", () => {
+    // Gravada em 27/12 com scripts/gravar-resposta.ts (gemini-3.5-flash-lite).
+    const r = conferirResposta(resposta("gravada-onix"));
+    if (!r.ok) throw new Error(r.erro);
+    const separadas = separarMudancas(r.resposta.mudancas, conversa, ficha, contexto);
+    const por = (campo: string) => separadas.find((m) => m.campo === campo);
+    expect(por("cidade")).toMatchObject({ decisao: "aplicar", valorNovo: "Campinas" });
+    expect(por("veiculo_ano")).toMatchObject({ decisao: "aplicar", valorNovo: 2019 });
+    expect(por("etapa")?.decisao).toBe("pendente");
+    expect(separadas.filter((m) => m.decisao === "descartar").length).toBeLessThan(separadas.length);
   });
 
   it("trecho inventado é descartado, mesmo com confiança alta (RN-14)", () => {

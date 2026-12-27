@@ -4,8 +4,8 @@ import { type Chamar, ErroDoProvedor } from "./ler";
 
 /** Modelos em ordem de preferência. O segundo entra quando a cota do primeiro acaba. */
 export function modelosDaIa(): string[] {
-  const principal = process.env.GEMINI_MODELO || "gemini-flash-latest";
-  const reserva = process.env.GEMINI_MODELO_RESERVA || "gemini-flash-lite-latest";
+  const principal = process.env.GEMINI_MODELO || "gemini-3.5-flash-lite";
+  const reserva = process.env.GEMINI_MODELO_RESERVA || "gemini-3.1-flash-lite";
   return principal === reserva ? [principal] : [principal, reserva];
 }
 
