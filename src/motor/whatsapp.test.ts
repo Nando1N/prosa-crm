@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { listarAutores, separarMensagens } from "./whatsapp";
+import { listarAutores, recortarRecentes, separarMensagens } from "./whatsapp";
 
 const exemplo = (nome: string) => readFileSync(new URL(`./__exemplos__/${nome}`, import.meta.url), "utf8");
 
@@ -97,5 +97,24 @@ describe("separarMensagens: casos de borda", () => {
 
   it("devolve vazio para texto vazio", () => {
     expect(separarMensagens("")).toEqual({ mensagens: [], linhasSoltas: 0 });
+  });
+});
+
+describe("recortarRecentes", () => {
+  const linha = (i: number) => `${String((i % 28) + 1).padStart(2, "0")}/11/2026 10:${String(i % 60).padStart(2, "0")} - Marcos: mensagem número ${i}\ncom uma segunda linha`;
+  const longa = Array.from({ length: 2000 }, (_, i) => linha(i)).join("\n");
+
+  it("conversa curta passa inteira", () => {
+    expect(recortarRecentes("26/12/2026 14:02 - Marcos: oi", 30000)).toEqual({ texto: "26/12/2026 14:02 - Marcos: oi", cortou: false });
+  });
+
+  it("conversa longa fica com o final, começando numa mensagem inteira", () => {
+    const r = recortarRecentes(longa, 30000);
+    expect(r.cortou).toBe(true);
+    expect(r.texto.length).toBeLessThanOrEqual(30000);
+    expect(r.texto.endsWith("mensagem número 1999\ncom uma segunda linha")).toBe(true);
+    const { mensagens, linhasSoltas } = separarMensagens(r.texto);
+    expect(linhasSoltas).toBe(0);
+    expect(mensagens[0]?.texto).toMatch(/^mensagem número \d+\ncom uma segunda linha$/);
   });
 });
