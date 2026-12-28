@@ -34,11 +34,55 @@ A ordem segue uma regra: **publicar cedo**. O app vai para a Vercel no fim do di
 - [x] **T15** (P1) Funil em colunas.
 - [x] **T16** (P1) Pessoas: criar e desativar consultores (RN-03).
 
+## Dia 28 · Prosa 2
+
+O plano está em [Prosa 2](../01-produto/prosa-2.md). Ordem por impacto; cada bloco termina com testes passando e PR no `main`, para que, se o tempo acabar, o que entrou já esteja publicado. **Regra de contingência:** se a Meta travar, seguir para o próximo bloco; nada do resto depende dela.
+
+### Bloco 1 · Visual e navegação (manhã cedo)
+
+- [ ] **T22** (P0) Identidade nova ([0010](../05-decisoes/adr/0010-visual-mobile-first.md)): variáveis de cor, Geist e Inter pelo `next/font`, Lucide, cartões, botões, chips, esqueleto de carregamento. Contraste AA conferido pelo axe.
+- [ ] **T23** (P0) Barra de navegação embaixo no celular, com o **+** no meio e a folha de opções (Print, Falar, Colar ou importar, Cliente novo); menu lateral no computador. Menus do consultor e do gestor como no plano.
+- [ ] **T24** (P0) Hoje refeito: saudação, três números, Radar pessoal e fila por prioridade.
+- [ ] **T25** (P1) Ficha refeita em abas (Resumo, Veículo, Negócio, Conversa, Histórico), com a próxima ação no topo.
+
+### Bloco 2 · Alimentar sem digitar
+
+- [ ] **T26** (P0) **Print da conversa:** uma ou várias imagens → Gemini lê os balões no formato de conversa → acha o cliente pelo topo do print (`sugerirCliente`) → mesma leitura. Testes com prints fictícios gerados pelo próprio projeto.
+- [ ] **T27** (P0) **Fale com o Prosa:** microfone global; transcrever, achar o cliente pela fala (ou propor um novo), ler. Reaproveita `transcreverComIa` e `guardarAudio`.
+- [ ] **T28** (P1) **Campos novos** que a IA captura (grupos Cliente, Veículo, Negócio, Inteligência do plano): migração, tipos, esquema da IA, `separarMudancas` (sensíveis esperam), ficha e semente. "Não informado" ≠ "não".
+
+### Bloco 3 · WhatsApp oficial (com o dono, assim que ele acordar)
+
+- [ ] **T29** (P0) Configurar o app na Meta, número de teste, usuário do sistema e webhook, seguindo o [passo a passo](../03-tecnico/whatsapp-oficial.md#passo-a-passo-da-configuração-dia-28-com-o-dono). Precisa do dono (conta e códigos). Nenhum cartão.
+- [ ] **T30** (P0) Rota `/api/whatsapp`: desafio, assinatura, sem repetição pelo `wamid`, cliente pelo telefone ou lead novo distribuído, mensagem gravada, leitura pela IA. Migração (`origem` whatsapp, `wamid`, janela de 24 h). Testes com payloads da documentação.
+- [ ] **T31** (P0) Áudio e foto que chegam pelo WhatsApp: baixar a mídia e transcrever ou ler.
+- [ ] **T32** (P1) Caixa de conversa na ficha e **Responder pelo Prosa** (texto livre na janela de 24 horas; "digitando" e lido). Fora da janela, avisar e oferecer o `wa.me`.
+- [ ] **T33** (P1) Página `/privacidade` (pedida pela Meta para o modo Live) e aviso de LGPD.
+
+### Bloco 4 · Metas, painéis e Radar
+
+- [ ] **T34** (P0) Eventos que faltam (proposta enviada, retorno feito, primeira resposta) e funções puras dos indicadores, com testes de datas fixas ([0011](../05-decisoes/adr/0011-metas-paineis-e-radar.md)).
+- [ ] **T35** (P0) Tabela `metas` com RLS (gestor edita, consultor vê as dele) e a tela Metas.
+- [ ] **T36** (P0) Painel do gestor: números, meta do time, leads × vendas por dia, funil, motivos de perda, previsão. Gráficos simples em SVG próprio, sem biblioteca pesada.
+- [ ] **T37** (P0) Tela **Eu** (meu desempenho) do consultor.
+- [ ] **T38** (P1) **Radar Prosa** (alertas do plano), no painel do gestor e o pessoal no Hoje.
+- [ ] **T39** (P1) Semente com 60 a 90 dias de história (eventos, vendas, perdas, metas) para os gráficos fazerem sentido.
+
+### Bloco 5 · App instalável
+
+- [ ] **T40** (P1) PWA: manifest, ícones, instalar; **alvo de compartilhamento** no Android (imagens, áudio, texto, `.txt` e `.zip`), caindo na tela certa.
+
+### Bloco 6 · Entregar (até umas 20h)
+
+- [ ] **T41** (P0) Testes de tela atualizados (todas as telas novas, 320, 390 e 1280 px, claro e escuro, axe); `leitura-real` com print e voz; teste do webhook.
+- [ ] **T42** (P0) Manual novo com imagens (`FOTOS=1`), README, observações (WhatsApp oficial e o limite do número de teste, o que ficou fora e por quê), vídeo curto da mensagem chegando.
+- [ ] **T19** (P0) Semear de novo e a lista de antes de entregar no app publicado, em aba anônima e no celular. Entregar.
+
 ## Dia 28 · conferir e entregar
 
 - [x] **T17** (P0) Testes de tela com Playwright e axe, em 390 px e 1280 px, nos dois temas.
 - [x] **T18** (P0) README com como rodar, manual curto com imagens das telas e o texto das observações da entrega. _Manual em `docs/manual/manual.md`; observações em rascunho, revisar no dia 28._
-- [ ] **T19** (P0) A lista de [antes de entregar](../03-tecnico/publicacao.md#antes-de-entregar) no app publicado, numa aba anônima e no celular. Entregar pela página do teste, à tarde.
+- [ ] **T19** (P0) A lista de [antes de entregar](../03-tecnico/publicacao.md#antes-de-entregar) no app publicado, numa aba anônima e no celular. Entregar pela página do teste. _Agora no fim do Bloco 6 do Prosa 2._
 
 ## Ideias para depois (P2)
 

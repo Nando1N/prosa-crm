@@ -6,6 +6,8 @@ atualizado: 2026-12-27
 
 # Telas
 
+> As telas do dia 28 (barra embaixo com **+**, Hoje refeito, ficha em abas, Eu, Painel, Radar, Metas) estão planejadas em [Prosa 2](prosa-2.md#telas). Esta tabela descreve o que existe hoje.
+
 Todas funcionam de 320 px a monitor largo, com teclado, em tema claro e escuro. A situação de cada uma segue o [mapa](../000-inicio.md#situação-de-cada-coisa).
 
 | Tela | Rota | Quem | O que faz | Histórias | Situação |
