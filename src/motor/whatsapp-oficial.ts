@@ -1,0 +1,121 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
+import { normalizarTelefone } from "./telefone";
+
+/**
+ * RN-25: o que chega pela API oficial do WhatsApp (Cloud API da Meta).
+ * Funções puras: conferir a assinatura, tirar as mensagens do aviso, achar o
+ * telefone brasileiro e escolher o consultor de um lead novo.
+ */
+
+/** A Meta assina o corpo cru com o segredo do app: `X-Hub-Signature-256: sha256=<hex>`. */
+export function assinaturaValida(corpo: string, cabecalho: string | null, segredo: string): boolean {
+  if (!cabecalho || !segredo || !cabecalho.startsWith("sha256=")) return false;
+  const recebida = Buffer.from(cabecalho.slice(7), "hex");
+  const esperada = createHmac("sha256", segredo).update(corpo, "utf8").digest();
+  return recebida.length === esperada.length && timingSafeEqual(recebida, esperada);
+}
+
+/** O desafio do cadastro do webhook: devolve o `hub.challenge` se o token bater. */
+export function responderDesafio(params: URLSearchParams, tokenEsperado: string): string | null {
+  if (!tokenEsperado) return null;
+  if (params.get("hub.mode") !== "subscribe") return null;
+  if (params.get("hub.verify_token") !== tokenEsperado) return null;
+  return params.get("hub.challenge");
+}
+
+export type MensagemRecebida = {
+  wamid: string;
+  /** O número como o WhatsApp o conhece, só dígitos (wa_id). */
+  waId: string;
+  /** O nome do perfil do WhatsApp, quando vem. */
+  nomeDoPerfil: string | null;
+  /** O número oficial que recebeu (phone_number_id). */
+  numeroId: string;
+  enviadaEm: string;
+  tipo: "texto" | "audio" | "imagem" | "outro";
+  texto: string | null;
+  midia: { id: string; mime: string } | null;
+};
+
+type Objeto = Record<string, unknown>;
+const objeto = (v: unknown): Objeto | null => (v && typeof v === "object" && !Array.isArray(v) ? (v as Objeto) : null);
+const lista = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
+const texto = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v : null);
+
+/** Tira do aviso do webhook as mensagens que chegaram. Status de entrega e o resto ficam de fora. */
+export function extrairMensagens(aviso: unknown): MensagemRecebida[] {
+  const raiz = objeto(aviso);
+  if (raiz?.object !== "whatsapp_business_account") return [];
+  const saida: MensagemRecebida[] = [];
+  for (const entrada of lista(raiz.entry)) {
+    for (const mudanca of lista(objeto(entrada)?.changes)) {
+      const m = objeto(mudanca);
+      if (m?.field !== "messages") continue;
+      const valor = objeto(m.value);
+      const numeroId = texto(objeto(valor?.metadata)?.phone_number_id);
+      if (!valor || !numeroId) continue;
+      const nomes = new Map<string, string>();
+      for (const contato of lista(valor.contacts)) {
+        const c = objeto(contato);
+        const id = texto(c?.wa_id);
+        const nome = texto(objeto(c?.profile)?.name);
+        if (id && nome) nomes.set(id, nome.trim().slice(0, 80));
+      }
+      for (const bruta of lista(valor.messages)) {
+        const msg = objeto(bruta);
+        const wamid = texto(msg?.id);
+        const waId = texto(msg?.from);
+        const instante = Number(msg?.timestamp);
+        if (!msg || !wamid || !waId || !/^\d{8,15}$/.test(waId) || !Number.isFinite(instante)) continue;
+        const base = { wamid, waId, nomeDoPerfil: nomes.get(waId) ?? null, numeroId, enviadaEm: new Date(instante * 1000).toISOString() };
+        if (msg.type === "text") {
+          saida.push({ ...base, tipo: "texto", texto: texto(objeto(msg.text)?.body), midia: null });
+        } else if (msg.type === "audio" || msg.type === "image") {
+          const corpo = objeto(msg[msg.type]);
+          const id = texto(corpo?.id);
+          const mime = texto(corpo?.mime_type) ?? (msg.type === "audio" ? "audio/ogg" : "image/jpeg");
+          saida.push({
+            ...base,
+            tipo: msg.type === "audio" ? "audio" : "imagem",
+            texto: msg.type === "image" ? texto(corpo?.caption) : null,
+            midia: id ? { id, mime: mime.split(";")[0]!.trim() } : null,
+          });
+        } else {
+          saida.push({ ...base, tipo: "outro", texto: null, midia: null });
+        }
+      }
+    }
+  }
+  return saida;
+}
+
+/**
+ * O telefone do cliente a partir do wa_id. No Brasil, contas antigas vêm sem o
+ * 9 do celular (55 11 8765-4321): o 9 volta para casar com a ficha. Fora do
+ * Brasil, null: o cliente fica só com o wa_id.
+ */
+export function telefoneDoWhatsapp(waId: string): string | null {
+  const digitos = waId.replace(/\D/g, "");
+  if (digitos.startsWith("55") && digitos.length === 12 && "6789".includes(digitos[4] ?? "")) {
+    return normalizarTelefone(`${digitos.slice(0, 4)}9${digitos.slice(4)}`);
+  }
+  return digitos.startsWith("55") ? normalizarTelefone(digitos) : null;
+}
+
+/** Lead novo vai para o consultor ativo com menos clientes abertos; no empate, pelo nome. */
+export function escolherConsultor<C extends { id: string; nome: string; abertos: number }>(consultores: C[]): C | null {
+  return [...consultores].sort((a, b) => a.abertos - b.abertos || a.nome.localeCompare(b.nome, "pt-BR"))[0] ?? null;
+}
+
+/** Até quando dá para responder com texto livre: 24 horas depois da mensagem do cliente. */
+export function fimDaJanela(enviadaEm: string): string {
+  return new Date(new Date(enviadaEm).getTime() + 24 * 60 * 60 * 1000).toISOString();
+}
+
+/** O texto que fica no histórico para o que não é texto. */
+export function textoDaMensagem(m: MensagemRecebida): string {
+  if (m.tipo === "texto") return m.texto ?? "";
+  if (m.tipo === "imagem") return m.texto ? `[foto] ${m.texto}` : "[foto]";
+  if (m.tipo === "audio") return "[áudio]";
+  return "[mensagem que o Prosa ainda não lê]";
+}

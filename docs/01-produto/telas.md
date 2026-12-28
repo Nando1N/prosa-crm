@@ -20,6 +20,7 @@ Todas funcionam de 320 px a monitor largo, com teclado, em tema claro e escuro. 
 | Cliente | `/clientes/[id]` | todos | Esperando sua confirmação (Confirmar e Recusar) sempre no topo; depois, abas **Resumo** (Agora, mensagem pronta, O que se sabe), **Conversa** e **Histórico**. A aba fica no endereço (`#conversa`) e troca com as setas; cliente sem conversa abre em Conversa. Na Conversa: Trazer conversa do WhatsApp (colar, `.txt`, `.zip`, conversa de exemplo, quem é o consultor), Áudio (gravar até 2 minutos ou mandar o áudio do WhatsApp, e dizer quem fala), histórico com Ler de novo, etapa, anotação e edição | H05, H06, H07, H10 | conferido no app; áudio conferido com o Gemini de verdade |
 | Funil | `/funil` | todos | Colunas por etapa; no celular, uma embaixo da outra. Fechados e perdidos dos últimos 30 dias | H12 | conferido no app |
 | Time | `/time` | gestor | Painel por consultor (ativos, atrasados, esfriando, fechados no mês, conversas em 7 dias) e Precisa de atenção. É a página inicial do gestor | H20, H22 | conferido no app |
+| Política de privacidade | `/privacidade` | todos, sem login | O que o Prosa guarda, para quê, com quem divide (Supabase, Vercel, Gemini, Meta) e como pedir para apagar. A Meta pede esta página | — | conferido no app |
 | Pessoas | `/pessoas` | gestor | Criar consultor (senha provisória mostrada uma vez), desativar e reativar | H23 | conferido no app |
 
 ## Navegação

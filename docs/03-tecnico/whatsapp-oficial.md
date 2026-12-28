@@ -6,7 +6,7 @@ atualizado: 2026-12-27
 
 # WhatsApp pela API oficial da Meta
 
-Situação: **planejado** ([decisão 0009](../05-decisoes/adr/0009-whatsapp-api-oficial.md)). Pesquisa feita em 27/12/2026 na documentação da Meta e em guias de terceiros; as fontes estão no fim. Onde a documentação não diz, está escrito "não confirmado", e a configuração do dia 28 confirma.
+Situação: **webhook pronto no código; app criado na Meta em 28/12** ([decisão 0009](../05-decisoes/adr/0009-whatsapp-api-oficial.md)). Pesquisa feita em 27/12/2026 na documentação da Meta e em guias de terceiros; as fontes estão no fim. Onde a documentação não diz, está escrito "não confirmado", e a configuração do dia 28 confirma.
 
 ## O que dá para fazer, e se precisa de aprovação
 
@@ -72,6 +72,13 @@ O dono entra com a conta dele e digita os códigos; a IA abre as páginas e pree
 6. **WhatsApp → Configuração → Webhook**: URL `https://prosa-crm-seven.vercel.app/api/whatsapp`, o token de verificação, **Verificar e salvar**, e assinar o campo `messages`.
 7. Mandar mensagem do celular do dono para o número de teste e ver a ficha se preencher.
 8. Se não chegar: conferir o modo do app (Dev ou Live), a assinatura do app na conta (`subscribed_apps`) e os registros da Vercel.
+
+## O que já foi configurado (28/12)
+
+- App **Prosa CRM** criado no Meta for Developers, caso de uso "Conectar-se com clientes pelo WhatsApp", em modo de desenvolvimento. O dono escolheu ligar ao portfólio empresarial que ele já tem verificado.
+- **Número de teste novo: +1 555 651 8696.** O portfólio já tinha um número de produção de outro projeto do dono; ele **não** é usado pelo Prosa, para não misturar as conversas de lá.
+- Os IDs (app, número, conta) estão só no `.env.local`. O token de verificação do webhook foi gerado ao acaso e também só está lá.
+- Falta: cadastrar o celular do dono como destinatário (código no WhatsApp), o segredo do app, o token do usuário do sistema, as variáveis na Vercel e o cadastro do webhook.
 
 ## Riscos
 

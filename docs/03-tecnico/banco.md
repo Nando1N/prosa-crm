@@ -24,13 +24,14 @@ erDiagram
 | Tabela | Campos principais | Observações |
 |---|---|---|
 | `perfis` | `id` (= `auth.users.id`), `nome`, `papel` (`gestor`, `consultor`), `whatsapp`, `ativo` | |
-| `clientes` | `id`, `consultor_id`, `nome`, `telefone` (único, RN-04), `cidade`, `uf`, `veiculo_marca`, `veiculo_modelo`, `veiculo_ano`, `etapa`, `motivo_perda`, `motivo_perda_texto`, `temperatura`, `temperatura_manual_em`, `resumo`, `objecoes` (text[]), `interesses` (text[]), `proximo_passo`, `proximo_contato_em` (date), `mensagem_sugerida`, `ultima_conversa_em`, `criado_em`, `atualizado_em` | `check` da etapa e do motivo (RN-05, RN-06) |
-| `conversas` | `id`, `cliente_id`, `autor_id`, `origem` (`colada`, `arquivo`, `audio`, `anotacao`, `contato_whatsapp`), `texto`, `situacao` (`lida`, `nao_lida`, `sem_novidade`), `criada_em` | O texto colado ou a transcrição |
-| `mensagens` | `id`, `conversa_id`, `cliente_id`, `enviada_em`, `autor_nome`, `lado` (`cliente`, `consultor`), `texto`, `tipo` (`texto`, `midia`, `apagada`), `impressao` | `unique (cliente_id, impressao)` (RN-17) |
+| `clientes` | `id`, `consultor_id`, `nome`, `telefone` (único, RN-04), `whatsapp_id` (único, o wa_id), `whatsapp_janela_ate`, `cidade`, `uf`, `veiculo_marca`, `veiculo_modelo`, `veiculo_ano`, `etapa`, `motivo_perda`, `motivo_perda_texto`, `temperatura`, `temperatura_manual_em`, `resumo`, `objecoes` (text[]), `interesses` (text[]), `proximo_passo`, `proximo_contato_em` (date), `mensagem_sugerida`, `ultima_conversa_em`, `criado_em`, `atualizado_em` | `check` da etapa e do motivo (RN-05, RN-06) |
+| `conversas` | `id`, `cliente_id`, `autor_id`, `origem` (`colada`, `arquivo`, `audio`, `anotacao`, `contato_whatsapp`, `whatsapp`), `texto`, `situacao` (`lida`, `nao_lida`, `sem_novidade`), `criada_em` | O texto colado ou a transcrição |
+| `mensagens` | `id`, `conversa_id`, `cliente_id`, `enviada_em`, `autor_nome`, `lado` (`cliente`, `consultor`), `texto`, `tipo` (`texto`, `midia`, `apagada`), `impressao`, `wamid` | `unique (cliente_id, impressao)` (RN-17); `wamid` único (RN-25) |
 | `leituras` | `id`, `conversa_id`, `cliente_id`, `modelo`, `resumo`, `mensagem_sugerida`, `duvidas` (text[]), `resposta` (jsonb), `erro`, `criada_em` | A resposta crua, para depurar |
 | `mudancas` | `id`, `leitura_id`, `cliente_id`, `campo`, `valor_anterior` (jsonb), `valor_novo` (jsonb), `trecho`, `situacao` (`aplicada`, `pendente`, `recusada`, `desfeita`, `descartada`), `motivo`, `decidida_por`, `decidida_em` | RN-14 a RN-16 |
 | `eventos` | `id`, `cliente_id`, `autor_id`, `tipo`, `detalhe` (jsonb), `em` | Etapa, transferência, reabertura, edição à mão |
 | `uso_ia` | `perfil_id`, `dia` (date), `leituras` | `primary key (perfil_id, dia)` (RN-18) |
+| `whatsapp_eventos` | `id`, `recebido_em`, `corpo` (jsonb) | O aviso cru da Meta, para depurar. RLS ligada e sem política: só a chave do servidor |
 
 ## Funções e gatilhos
 
@@ -44,6 +45,7 @@ erDiagram
 | gatilhos `atualizar_ultima_conversa` | Mensagem nova, contato pelo WhatsApp, anotação ou áudio atualizam `ultima_conversa_em` (RN-13, RN-21) |
 | `consumir_cota(limite)` | Soma uma leitura do dia de São Paulo e devolve quantas restam, ou `-1` (RN-18) |
 | `devolver_cota()` | Desfaz uma leitura quando a IA falha (RN-19) |
+| `consumir_cota_de(perfil, limite)` e `devolver_cota_de(perfil)` | O mesmo, para a cota de um consultor dado. Só a chave do servidor executa: é o webhook do WhatsApp, que não tem sessão (RN-25) |
 
 **Mudança em relação ao desenho:** `aplicar_leitura` e `decidir_mudanca` não viraram funções do banco. O servidor aplica a leitura com o login de quem pede, então a RLS continua valendo, e a regra fica em `src/motor/mudancas.ts`, que é testável sem banco ([decisão 0006](../05-decisoes/adr/0006-regras-em-funcoes-puras.md)).
 

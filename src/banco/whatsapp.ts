@@ -1,0 +1,190 @@
+import "server-only";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { transcreverComIa } from "@/ia/ler";
+import { ETAPAS_ATIVAS } from "@/motor/funil";
+import { imprimir } from "@/motor/impressao";
+import { formatarTelefone } from "@/motor/telefone";
+import { escolherConsultor, fimDaJanela, type MensagemRecebida, telefoneDoWhatsapp, textoDaMensagem } from "@/motor/whatsapp-oficial";
+import { type Cota, type Leitor, leitorDeVerdade, lerConversa, type ResultadoDaLeitura, TAMANHO_MAXIMO_AUDIO } from "./leitura";
+import type { Database } from "./tipos";
+
+/**
+ * RN-25: a mensagem que chega pelo número oficial vira conversa, e a IA lê.
+ * O webhook não tem sessão de usuário, então este é o único lugar que grava
+ * com o banco do servidor. As regras que a RLS faria estão aqui, e testadas:
+ * só o número oficial do Prosa, cada wamid uma vez, cliente achado pelo
+ * telefone ou criado para o consultor com menos clientes abertos.
+ */
+
+type BancoDoServidor = SupabaseClient<Database>;
+
+/** Baixa a mídia da Meta pelo id. Os testes trocam por um arquivo local. */
+export type BaixarMidia = (id: string) => Promise<{ base64: string; tipo: string } | null>;
+
+export type ResultadoDoWhatsapp =
+  | { tipo: "ignorada"; wamid: string; motivo: string }
+  | { tipo: "recebida"; wamid: string; clienteId: string; clienteNovo: boolean; conversaId: string; leitura: ResultadoDaLeitura | null };
+
+/** RN-18: a leitura do webhook conta na cota do consultor dono do cliente. */
+export function cotaDoConsultor(banco: BancoDoServidor, perfilId: string): Cota {
+  return {
+    consumir: async (limite) => {
+      const { data, error } = await banco.rpc("consumir_cota_de", { p_perfil: perfilId, p_limite: limite });
+      return error ? null : data;
+    },
+    devolver: async () => {
+      await banco.rpc("devolver_cota_de", { p_perfil: perfilId });
+    },
+  };
+}
+
+type Cliente = { id: string; nome: string; consultor_id: string; whatsapp_id: string | null };
+
+async function acharOuCriarCliente(banco: BancoDoServidor, m: MensagemRecebida): Promise<{ cliente: Cliente; novo: boolean } | null> {
+  const campos = "id, nome, consultor_id, whatsapp_id";
+  const telefone = telefoneDoWhatsapp(m.waId);
+
+  const { data: peloId } = await banco.from("clientes").select(campos).eq("whatsapp_id", m.waId).maybeSingle();
+  if (peloId) return { cliente: peloId, novo: false };
+
+  if (telefone) {
+    const { data: peloTelefone } = await banco.from("clientes").select(campos).eq("telefone", telefone).maybeSingle();
+    if (peloTelefone) {
+      await banco.from("clientes").update({ whatsapp_id: m.waId }).eq("id", peloTelefone.id);
+      return { cliente: { ...peloTelefone, whatsapp_id: m.waId }, novo: false };
+    }
+  }
+
+  // Lead novo: o consultor ativo com menos clientes abertos.
+  const [{ data: consultores }, { data: abertos }] = await Promise.all([
+    banco.from("perfis").select("id, nome").eq("papel", "consultor").eq("ativo", true),
+    banco.from("clientes").select("consultor_id").in("etapa", [...ETAPAS_ATIVAS]),
+  ]);
+  const contagem = new Map<string, number>();
+  for (const c of abertos ?? []) contagem.set(c.consultor_id, (contagem.get(c.consultor_id) ?? 0) + 1);
+  let dono = escolherConsultor((consultores ?? []).map((c) => ({ ...c, abertos: contagem.get(c.id) ?? 0 })))?.id;
+  if (!dono) {
+    // Sem consultor ativo, o gestor recebe: o lead não se perde.
+    const { data: gestor } = await banco.from("perfis").select("id").eq("papel", "gestor").eq("ativo", true).order("criado_em").limit(1).maybeSingle();
+    dono = gestor?.id;
+  }
+  if (!dono) return null;
+
+  const nome = (m.nomeDoPerfil ?? (telefone ? formatarTelefone(telefone) : `WhatsApp +${m.waId}`)).slice(0, 80);
+  const { data: criado, error } = await banco
+    .from("clientes")
+    .insert({ consultor_id: dono, nome, telefone, whatsapp_id: m.waId })
+    .select(campos)
+    .single();
+  if (error || !criado) {
+    console.error("WhatsApp: não foi possível criar o cliente:", error?.message);
+    return null;
+  }
+  return { cliente: criado, novo: true };
+}
+
+/** Áudio do cliente: baixa, transcreve e devolve o texto, gastando uma leitura do consultor. */
+async function transcrever(m: MensagemRecebida, baixar: BaixarMidia, leitor: Leitor, cota: Cota): Promise<string | null> {
+  if (!m.midia || !leitor.ligada) return null;
+  const restantes = await cota.consumir(leitor.limite);
+  if (restantes === null || restantes < 0) return null;
+  const arquivo = await baixar(m.midia.id).catch(() => null);
+  if (!arquivo || (arquivo.base64.length * 3) / 4 > TAMANHO_MAXIMO_AUDIO) {
+    await cota.devolver();
+    return null;
+  }
+  const transcricao = await transcreverComIa(leitor.chamar, leitor.modelos, arquivo);
+  if (!transcricao.ok || !transcricao.resposta) {
+    await cota.devolver();
+    return null;
+  }
+  return transcricao.resposta;
+}
+
+export async function receberDoWhatsapp(
+  banco: BancoDoServidor,
+  mensagens: MensagemRecebida[],
+  opcoes: { numeroId: string; baixar: BaixarMidia; leitor?: Leitor },
+): Promise<ResultadoDoWhatsapp[]> {
+  const leitor = opcoes.leitor ?? leitorDeVerdade();
+  const resultados: ResultadoDoWhatsapp[] = [];
+
+  for (const m of mensagens) {
+    if (m.numeroId !== opcoes.numeroId) {
+      resultados.push({ tipo: "ignorada", wamid: m.wamid, motivo: "outro número" });
+      continue;
+    }
+    // A Meta reenvia o mesmo aviso: cada wamid entra uma vez só.
+    const { data: jaTem } = await banco.from("mensagens").select("id").eq("wamid", m.wamid).maybeSingle();
+    if (jaTem) {
+      resultados.push({ tipo: "ignorada", wamid: m.wamid, motivo: "repetida" });
+      continue;
+    }
+
+    const achado = await acharOuCriarCliente(banco, m);
+    if (!achado) {
+      resultados.push({ tipo: "ignorada", wamid: m.wamid, motivo: "sem cliente" });
+      continue;
+    }
+    const { cliente, novo } = achado;
+    const cota = cotaDoConsultor(banco, cliente.consultor_id);
+
+    const transcrito = m.tipo === "audio" ? await transcrever(m, opcoes.baixar, leitor, cota) : null;
+    const ehTexto = (m.tipo === "texto" && !!m.texto) || transcrito !== null;
+    const texto = transcrito ?? (m.tipo === "audio" && m.midia ? "[áudio que não foi transcrito]" : textoDaMensagem(m));
+    const autor = cliente.nome.slice(0, 120);
+    const [comImpressao] = imprimir(cliente.id, [{ enviadaEm: m.enviadaEm, autor, texto, tipo: ehTexto ? "texto" : "midia" }]);
+
+    const { data: conversa, error: erroConversa } = await banco
+      .from("conversas")
+      .insert({ cliente_id: cliente.id, autor_id: cliente.consultor_id, origem: "whatsapp", texto: texto.slice(0, 30000), situacao: "nao_lida" })
+      .select("id")
+      .single();
+    if (erroConversa || !conversa) {
+      console.error("WhatsApp: não foi possível salvar a conversa:", erroConversa?.message);
+      resultados.push({ tipo: "ignorada", wamid: m.wamid, motivo: "erro ao salvar" });
+      continue;
+    }
+
+    const { error: erroMensagem } = await banco.from("mensagens").insert({
+      conversa_id: conversa.id,
+      cliente_id: cliente.id,
+      enviada_em: m.enviadaEm,
+      autor_nome: autor,
+      lado: "cliente",
+      texto,
+      tipo: ehTexto ? "texto" : "midia",
+      impressao: comImpressao!.impressao,
+      wamid: m.wamid,
+    });
+    if (erroMensagem) {
+      // Duas entregas ao mesmo tempo: a outra já gravou. Desfaz esta conversa.
+      await banco.from("conversas").delete().eq("id", conversa.id);
+      resultados.push({ tipo: "ignorada", wamid: m.wamid, motivo: erroMensagem.code === "23505" ? "repetida" : "erro ao salvar" });
+      continue;
+    }
+
+    await banco.from("clientes").update({ whatsapp_janela_ate: fimDaJanela(m.enviadaEm) }).eq("id", cliente.id);
+
+    const leitura = ehTexto ? await lerConversa(banco, conversa.id, { ...leitor, cota }) : null;
+    resultados.push({ tipo: "recebida", wamid: m.wamid, clienteId: cliente.id, clienteNovo: novo, conversaId: conversa.id, leitura });
+  }
+  return resultados;
+}
+
+const GRAPH = "https://graph.facebook.com/v25.0";
+
+/** A mídia na Meta: GET /<id> dá uma URL que vale 5 minutos; baixa com o mesmo token. */
+export function baixarDaMeta(token: string): BaixarMidia {
+  return async (id) => {
+    const info = await fetch(`${GRAPH}/${encodeURIComponent(id)}`, { headers: { Authorization: `Bearer ${token}` } });
+    if (!info.ok) return null;
+    const { url, mime_type } = (await info.json()) as { url?: string; mime_type?: string };
+    if (!url) return null;
+    const arquivo = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+    if (!arquivo.ok) return null;
+    const bytes = Buffer.from(await arquivo.arrayBuffer());
+    if (bytes.length > TAMANHO_MAXIMO_AUDIO) return null;
+    return { base64: bytes.toString("base64"), tipo: (mime_type ?? "audio/ogg").split(";")[0]!.trim() };
+  };
+}

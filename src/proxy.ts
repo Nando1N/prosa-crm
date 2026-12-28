@@ -23,5 +23,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/|icon|favicon|robots.txt|exemplos/).*)"],
+  matcher: ["/((?!_next/|icon|favicon|robots.txt|exemplos/|api/whatsapp|privacidade).*)"],
 };

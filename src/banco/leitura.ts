@@ -19,7 +19,27 @@ import type { Database, Json, TablesUpdate } from "./tipos";
 type Banco = SupabaseClient<Database>;
 
 /** Quem lê. Os testes trocam a IA por uma resposta escrita à mão. */
-export type Leitor = { chamar: Chamar; modelos: string[]; ligada: boolean; limite: number };
+export type Leitor = { chamar: Chamar; modelos: string[]; ligada: boolean; limite: number; cota?: Cota };
+
+/**
+ * RN-18: de quem é a leitura que se gasta. Por padrão, de quem está logado; o
+ * webhook do WhatsApp, que não tem sessão, passa a cota do consultor do cliente.
+ */
+export type Cota = { consumir: (limite: number) => Promise<number | null>; devolver: () => Promise<void> };
+
+function cotaDe(banco: Banco, leitor: Leitor): Cota {
+  return (
+    leitor.cota ?? {
+      consumir: async (limite) => {
+        const { data, error } = await banco.rpc("consumir_cota", { p_limite: limite });
+        return error ? null : data;
+      },
+      devolver: async () => {
+        await banco.rpc("devolver_cota");
+      },
+    }
+  );
+}
 
 export function leitorDeVerdade(): Leitor {
   return { chamar: chamarGemini, modelos: modelosDaIa(), ligada: iaConfigurada(), limite: limiteDiario() };
@@ -134,17 +154,18 @@ export async function guardarAudio(banco: Banco, entrada: {
   // Sem IA não há transcrição, e o áudio não é guardado: melhor dizer agora.
   if (!leitor.ligada) return { tipo: "erro", erro: "A leitura automática está desligada neste ambiente, então o áudio não pode ser transcrito." };
 
-  const { data: restantes, error: erroCota } = await banco.rpc("consumir_cota", { p_limite: leitor.limite });
-  if (erroCota) return { tipo: "erro", erro: "Não foi possível conferir o limite de leituras." };
+  const cota = cotaDe(banco, leitor);
+  const restantes = await cota.consumir(leitor.limite);
+  if (restantes === null) return { tipo: "erro", erro: "Não foi possível conferir o limite de leituras." };
   if (restantes < 0) return { tipo: "erro", erro: `Você já usou as ${leitor.limite} leituras de hoje. Tente o áudio amanhã ou escreva uma anotação.` };
 
   const transcricao = await transcreverComIa(leitor.chamar, leitor.modelos, entrada.audio);
   if (!transcricao.ok) {
-    await banco.rpc("devolver_cota");
+    await cota.devolver();
     return { tipo: "erro", erro: `O áudio não foi transcrito. ${transcricao.erro}` };
   }
   if (transcricao.resposta.length === 0) {
-    await banco.rpc("devolver_cota");
+    await cota.devolver();
     return { tipo: "erro", erro: "Não ouvi fala neste áudio. Tente gravar de novo, mais perto do microfone." };
   }
 
@@ -196,8 +217,9 @@ export async function lerConversa(banco: Banco, conversaId: string, leitor: Leit
   if (!leitor.ligada) return { tipo: "nao_lida", motivo: "A leitura automática está desligada neste ambiente." };
 
   // RN-18: o limite do dia é contado no banco, por pessoa.
-  const { data: restantes, error: erroCota } = await banco.rpc("consumir_cota", { p_limite: leitor.limite });
-  if (erroCota) return { tipo: "nao_lida", motivo: "Não foi possível conferir o limite de leituras." };
+  const cota = cotaDe(banco, leitor);
+  const restantes = await cota.consumir(leitor.limite);
+  if (restantes === null) return { tipo: "nao_lida", motivo: "Não foi possível conferir o limite de leituras." };
   if (restantes < 0) return { tipo: "nao_lida", motivo: `Você já usou as ${leitor.limite} leituras de hoje. A conversa ficou salva para ler amanhã.` };
 
   const primeira = doTexto[0]!;
@@ -227,7 +249,7 @@ export async function lerConversa(banco: Banco, conversaId: string, leitor: Leit
   );
 
   if (!leitura.ok) {
-    await banco.rpc("devolver_cota");
+    await cota.devolver();
     await banco.from("leituras").insert({
       conversa_id: conversaId,
       cliente_id: conversa.cliente_id,

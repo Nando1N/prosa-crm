@@ -34,6 +34,7 @@ Situação de todas: **planejado**.
 | RN-20 | Datas como "sexta" viram data de verdade, com conferência | [leitura da IA](leitura-da-ia.md) |
 | RN-21 | A mensagem pronta abre no WhatsApp e registra o contato | [Hoje e esfriando](hoje-e-esfriando.md) |
 | RN-22 | O áudio vira texto e o arquivo não é guardado | [leitura da IA](leitura-da-ia.md) |
+| RN-25 | A mensagem que chega pelo WhatsApp oficial vira conversa lida | [leitura da IA](leitura-da-ia.md) |
 | RN-23 | O painel do gestor | [permissões](permissoes.md) |
 | RN-24 | O Radar pessoal e os números do Hoje | [Hoje e esfriando](hoje-e-esfriando.md) |
 

@@ -11,14 +11,14 @@ export type Database = {
           Tables: {
             "clientes": {
                   Row: {
-                    "atualizado_em": string,"cidade": string | null,"consultor_id": string,"criado_em": string,"etapa": string,"id": string,"interesses": (string)[],"mensagem_sugerida": string | null,"motivo_perda": string | null,"motivo_perda_texto": string | null,"nome": string,"objecoes": (string)[],"proximo_contato_em": string | null,"proximo_passo": string | null,"resumo": string | null,"telefone": string | null,"temperatura": string,"temperatura_manual_em": string | null,"uf": string | null,"ultima_conversa_em": string | null,"veiculo_ano": number | null,"veiculo_marca": string | null,"veiculo_modelo": string | null
+                    "atualizado_em": string,"cidade": string | null,"consultor_id": string,"criado_em": string,"etapa": string,"id": string,"interesses": (string)[],"mensagem_sugerida": string | null,"motivo_perda": string | null,"motivo_perda_texto": string | null,"nome": string,"objecoes": (string)[],"proximo_contato_em": string | null,"proximo_passo": string | null,"resumo": string | null,"telefone": string | null,"temperatura": string,"temperatura_manual_em": string | null,"uf": string | null,"ultima_conversa_em": string | null,"veiculo_ano": number | null,"veiculo_marca": string | null,"veiculo_modelo": string | null,"whatsapp_id": string | null,"whatsapp_janela_ate": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "atualizado_em"?: string,"cidade"?: string | null,"consultor_id": string,"criado_em"?: string,"etapa"?: string,"id"?: string,"interesses"?: (string)[],"mensagem_sugerida"?: string | null,"motivo_perda"?: string | null,"motivo_perda_texto"?: string | null,"nome": string,"objecoes"?: (string)[],"proximo_contato_em"?: string | null,"proximo_passo"?: string | null,"resumo"?: string | null,"telefone"?: string | null,"temperatura"?: string,"temperatura_manual_em"?: string | null,"uf"?: string | null,"ultima_conversa_em"?: string | null,"veiculo_ano"?: number | null,"veiculo_marca"?: string | null,"veiculo_modelo"?: string | null
+                    "atualizado_em"?: string,"cidade"?: string | null,"consultor_id": string,"criado_em"?: string,"etapa"?: string,"id"?: string,"interesses"?: (string)[],"mensagem_sugerida"?: string | null,"motivo_perda"?: string | null,"motivo_perda_texto"?: string | null,"nome": string,"objecoes"?: (string)[],"proximo_contato_em"?: string | null,"proximo_passo"?: string | null,"resumo"?: string | null,"telefone"?: string | null,"temperatura"?: string,"temperatura_manual_em"?: string | null,"uf"?: string | null,"ultima_conversa_em"?: string | null,"veiculo_ano"?: number | null,"veiculo_marca"?: string | null,"veiculo_modelo"?: string | null,"whatsapp_id"?: string | null,"whatsapp_janela_ate"?: string | null
                   }
                   Update: {
-                    "atualizado_em"?: string,"cidade"?: string | null,"consultor_id"?: string,"criado_em"?: string,"etapa"?: string,"id"?: string,"interesses"?: (string)[],"mensagem_sugerida"?: string | null,"motivo_perda"?: string | null,"motivo_perda_texto"?: string | null,"nome"?: string,"objecoes"?: (string)[],"proximo_contato_em"?: string | null,"proximo_passo"?: string | null,"resumo"?: string | null,"telefone"?: string | null,"temperatura"?: string,"temperatura_manual_em"?: string | null,"uf"?: string | null,"ultima_conversa_em"?: string | null,"veiculo_ano"?: number | null,"veiculo_marca"?: string | null,"veiculo_modelo"?: string | null
+                    "atualizado_em"?: string,"cidade"?: string | null,"consultor_id"?: string,"criado_em"?: string,"etapa"?: string,"id"?: string,"interesses"?: (string)[],"mensagem_sugerida"?: string | null,"motivo_perda"?: string | null,"motivo_perda_texto"?: string | null,"nome"?: string,"objecoes"?: (string)[],"proximo_contato_em"?: string | null,"proximo_passo"?: string | null,"resumo"?: string | null,"telefone"?: string | null,"temperatura"?: string,"temperatura_manual_em"?: string | null,"uf"?: string | null,"ultima_conversa_em"?: string | null,"veiculo_ano"?: number | null,"veiculo_marca"?: string | null,"veiculo_modelo"?: string | null,"whatsapp_id"?: string | null,"whatsapp_janela_ate"?: string | null
                   }
                   Relationships: [
                     {
@@ -109,14 +109,14 @@ isOneToOne: false
                   ]
                 },"mensagens": {
                   Row: {
-                    "autor_nome": string,"cliente_id": string,"conversa_id": string,"enviada_em": string,"id": string,"impressao": string,"lado": string | null,"texto": string,"tipo": string
+                    "autor_nome": string,"cliente_id": string,"conversa_id": string,"enviada_em": string,"id": string,"impressao": string,"lado": string | null,"texto": string,"tipo": string,"wamid": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "autor_nome": string,"cliente_id": string,"conversa_id": string,"enviada_em": string,"id"?: string,"impressao": string,"lado"?: string | null,"texto": string,"tipo"?: string
+                    "autor_nome": string,"cliente_id": string,"conversa_id": string,"enviada_em": string,"id"?: string,"impressao": string,"lado"?: string | null,"texto": string,"tipo"?: string,"wamid"?: string | null
                   }
                   Update: {
-                    "autor_nome"?: string,"cliente_id"?: string,"conversa_id"?: string,"enviada_em"?: string,"id"?: string,"impressao"?: string,"lado"?: string | null,"texto"?: string,"tipo"?: string
+                    "autor_nome"?: string,"cliente_id"?: string,"conversa_id"?: string,"enviada_em"?: string,"id"?: string,"impressao"?: string,"lado"?: string | null,"texto"?: string,"tipo"?: string,"wamid"?: string | null
                   }
                   Relationships: [
                     {
@@ -199,6 +199,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"whatsapp_eventos": {
+                  Row: {
+                    "corpo": NonNullable<Json>,"id": string,"recebido_em": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "corpo": NonNullable<Json>,"id"?: string,"recebido_em"?: string
+                  }
+                  Update: {
+                    "corpo"?: NonNullable<Json>,"id"?: string,"recebido_em"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 }
           }
           Views: {
@@ -208,8 +222,14 @@ isOneToOne: false
             "consumir_cota":
 { Args: { "p_limite": number }; Returns: number
                            },
+"consumir_cota_de":
+{ Args: { "p_limite": number,"p_perfil": string }; Returns: number
+                           },
 "devolver_cota":
 { Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"devolver_cota_de":
+{ Args: { "p_perfil": string }; Returns: undefined
                            }
           }
           Enums: {
