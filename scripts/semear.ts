@@ -11,6 +11,7 @@ import { randomBytes } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "../src/banco/tipos";
 import { hojeEmSaoPaulo, somarDias } from "../src/motor/datas";
+import { comApresentacao, textoDePassagemComFipe } from "../src/motor/assistente";
 import { imprimir } from "../src/motor/impressao";
 import { separarMensagens } from "../src/motor/whatsapp";
 
@@ -643,7 +644,7 @@ async function criarLeadDoWhatsapp(ids: Record<Pessoa, string>) {
         veiculo_ano: 2019,
         etapa: "conversando",
         temperatura: "quente",
-        resumo: "Chegou pelo WhatsApp do Prosa querendo cotar um Onix 2019 em Campinas. O assistente passou para o Diego cotar.",
+        resumo: "Chegou pelo WhatsApp do Prosa querendo cotar um Chevrolet Onix 2019 e mora em Campinas/SP. O assistente anotou os dados e passou para o especialista cotar.",
         proximo_passo: "Mandar a cotação do Onix 2019",
         proximo_contato_em: dia(0),
         atendimento: "consultor",
@@ -663,9 +664,24 @@ async function criarLeadDoWhatsapp(ids: Record<Pessoa, string>) {
   );
   const falas: { min: number; lado: "cliente" | "consultor"; texto: string; automatica: boolean }[] = [
     { min: 0, lado: "cliente", texto: "Boa noite! Quanto fica a proteção pra um Onix?", automatica: false },
-    { min: 1, lado: "consultor", texto: "Oi! Aqui é o assistente de Diego, da proteção veicular. Dá sim! Pra adiantar a sua cotação, me conta o ano do Onix e em que cidade você mora?", automatica: true },
+    {
+      min: 1,
+      lado: "consultor",
+      texto: comApresentacao("Para adiantar a sua cotação, me conta:\n• o ano do Onix\n• a cidade onde você mora", true, "Marcos", new Date(quando(1))),
+      automatica: true,
+    },
     { min: 3, lado: "cliente", texto: "2019, moro em Campinas", automatica: false },
-    { min: 4, lado: "consultor", texto: "Anotei tudo! Pela tabela FIPE de dezembro de 2026, o seu Onix 2019 vale de R$ 52.300 a R$ 61.900, conforme a versão. Diego já te manda a cotação certinha.", automatica: true },
+    {
+      min: 4,
+      lado: "consultor",
+      texto: textoDePassagemComFipe(
+        { nome: "Marcos Vieira", veiculoMarca: "Chevrolet", veiculoModelo: "Onix", veiculoAno: 2019, cidade: "Campinas", uf: "SP" },
+        { minimo: 52300, maximo: 61900, referencia: "dezembro de 2026", tipo: "carro" },
+        "Marcos",
+        new Date(quando(4)),
+      ),
+      automatica: true,
+    },
   ];
   for (const [i, f] of falas.entries()) {
     const conversa = await ou(
