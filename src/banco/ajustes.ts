@@ -3,6 +3,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { iaConfigurada } from "@/ia/gemini";
 import { type Dia, hojeEmSaoPaulo } from "@/motor/datas";
 import type { LinhaDaTabela } from "@/motor/fipe";
+import type { CorDoMarcador, Marcador } from "@/motor/marcadores";
+import { emPaginas } from "./em-paginas";
 import { assistenteLigadoNaEquipe } from "./envio";
 import { limiteDiario } from "./leitura";
 import { bancoDoServidor } from "./servidor";
@@ -23,6 +25,18 @@ export async function gravarTabelaDePrecos(banco: SupabaseClient<Database>, tabe
   if (error || data.length !== tabela.length) return false;
   const sairam = await banco.from("tabela_precos").delete().not("ate_valor", "in", `(${tabela.map((f) => f.ate_valor).join(",")})`);
   return !sairam.error;
+}
+
+/** RN-41: os marcadores do time, com quantos clientes levam cada um. A RLS conta só os clientes que quem pede vê. */
+export async function carregarMarcadores(banco: SupabaseClient<Database>): Promise<(Marcador & { clientes: number })[]> {
+  const [marcadores, usos] = await Promise.all([
+    banco.from("marcadores").select("id, nome, cor").order("nome"),
+    emPaginas((de, ate) => banco.from("clientes_marcadores").select("marcador_id").order("cliente_id").order("marcador_id").range(de, ate)),
+  ]);
+  if (marcadores.error) throw new Error("Não foi possível carregar os marcadores.");
+  const usados = new Map<string, number>();
+  for (const u of usos) usados.set(u.marcador_id, (usados.get(u.marcador_id) ?? 0) + 1);
+  return marcadores.data.map((m) => ({ id: m.id, nome: m.nome, cor: m.cor as CorDoMarcador, clientes: usados.get(m.id) ?? 0 }));
 }
 
 export type SituacaoDasLigacoes = {

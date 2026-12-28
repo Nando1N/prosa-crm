@@ -62,10 +62,10 @@ Quem vê e quem muda o quê. Tudo aqui é garantido **no banco** (RLS), além do
 
 ## RN-36 · Ajustes
 
-- **Regra:** só o gestor abre Ajustes. Ele edita as faixas da tabela de preços que a cotação usa (RN-28): valor de carro único por faixa, mensalidade acima de zero, adesão a partir de zero, de 1 a 20 faixas.
+- **Regra:** só o gestor abre Ajustes. Ele edita as faixas da tabela de preços que a cotação usa (RN-28): valor de carro único por faixa, mensalidade acima de zero, adesão a partir de zero, de 1 a 20 faixas. A **simulação** ao lado faz a mesma conta da ficha (`linhaDaTabela`, em `src/motor/fipe.ts`) com a tabela salva, sem gravar nada. Ele também cuida dos **marcadores do time** (RN-41): cria, muda nome e cor e apaga, até 20; nome repetido (sem olhar maiúsculas) é recusado; apagar tira o marcador dos clientes, e a tela diz quantos antes de confirmar. As ações conferem o gestor no servidor e a RLS de `marcadores` repete a regra.
 - **Comportamento:** as faixas novas entram antes de as antigas saírem, para a cotação nunca ficar sem tabela. A RLS confere de novo.
 - **Ligações:** a tela só afirma o que o sistema sabe: se o WhatsApp e a IA estão configurados, quando chegou o último aviso da Meta e quantas leituras cada um usou hoje.
-- **Testes:** `src/motor/tabela-de-precos.test.ts` e `e2e/pessoas.spec.ts`.
+- **Testes:** `src/motor/tabela-de-precos.test.ts`, `e2e/pessoas.spec.ts` e `e2e/ajustes.spec.ts`.
 
 ## RN-38 · Conversas com o Prosa
 
