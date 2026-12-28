@@ -7,6 +7,7 @@ import {
   INSTRUCOES_TRANSCRICAO,
   type RespostaDaIa,
 } from "./pedido";
+import { ERRO_DE_COTA_DO_GOOGLE } from "@/motor/cota";
 
 /**
  * Lê uma conversa com a IA, com tempo máximo, troca de modelo quando a cota
@@ -50,7 +51,7 @@ function statusDe(e: unknown): number | null {
 function explicar(e: unknown, estourou: boolean, limite: number): string {
   if (estourou) return `A IA demorou mais de ${Math.max(1, Math.round(limite / 1000))} segundos.`;
   const status = statusDe(e);
-  if (status === 429) return "A cota gratuita da IA acabou por agora.";
+  if (status === 429) return ERRO_DE_COTA_DO_GOOGLE;
   if (status !== null && status >= 500) return "A IA está fora do ar agora.";
   if (status === 402) return "A chave da IA está sem crédito no Google. É preciso uma chave do nível gratuito.";
   if (status === 401 || status === 403) return "A chave da IA foi recusada.";

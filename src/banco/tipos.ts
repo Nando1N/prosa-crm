@@ -278,6 +278,11 @@ isOneToOne: false
                            },
 "devolver_cota_de":
 { Args: { "p_perfil": string }; Returns: undefined
+                           },
+"situacao_da_ia":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "ultima_falha_de_cota": string,"ultimo_sucesso": string,"usadas": number
+            }[]
                            }
           }
           Enums: {

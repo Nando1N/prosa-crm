@@ -221,3 +221,37 @@ describe("RN-30: metas", () => {
     expect(repetida.error).not.toBeNull();
   });
 });
+
+describe("RN-31: situação da IA para o aviso de cota", () => {
+  it("visitante sem login não consulta", async () => {
+    const { error } = await anonimo.rpc("situacao_da_ia");
+    expect(error).not.toBeNull();
+  });
+
+  it("conta as leituras de quem pede e vê a falha de cota do Google de qualquer pessoa, sem dado de cliente", async () => {
+    // Outros testes deste arquivo já podem ter gastado leituras: parte do que existe.
+    const antes = (await consultorA.rpc("situacao_da_ia")).data?.[0]?.usadas ?? 0;
+    const limite = antes + 2;
+    expect((await consultorA.rpc("consumir_cota", { p_limite: limite })).data).toBe(1);
+    expect((await consultorA.rpc("consumir_cota", { p_limite: limite })).data).toBe(0);
+    expect((await consultorA.rpc("consumir_cota", { p_limite: limite })).data).toBe(-1);
+    expect((await consultorA.rpc("situacao_da_ia")).data?.[0]?.usadas).toBe(limite);
+    const deBAntes = (await consultorB.rpc("situacao_da_ia")).data?.[0]?.usadas ?? 0;
+    expect(deBAntes).toBeLessThan(limite);
+
+    // Uma leitura que falhou por cota, gravada como a leitura grava (ERRO_DE_COTA_DO_GOOGLE).
+    const { ERRO_DE_COTA_DO_GOOGLE } = await import("@/motor/cota");
+    const doA = await novoCliente(consultorA, ids.a);
+    const conversa = await consultorA.from("conversas").insert({ cliente_id: doA.id, autor_id: ids.a, origem: "anotacao", texto: "oi" }).select().single();
+    const falha = await consultorA.from("leituras").insert({ conversa_id: conversa.data!.id, cliente_id: doA.id, modelo: "teste", erro: ERRO_DE_COTA_DO_GOOGLE }).select("criada_em").single();
+    expect(falha.error).toBeNull();
+    try {
+      const deB = (await consultorB.rpc("situacao_da_ia")).data?.[0];
+      expect(deB?.ultima_falha_de_cota && new Date(deB.ultima_falha_de_cota).getTime()).toBe(new Date(falha.data!.criada_em).getTime());
+      expect(Object.keys(deB ?? {}).sort()).toEqual(["ultima_falha_de_cota", "ultimo_sucesso", "usadas"]);
+    } finally {
+      // Não deixa o aviso aceso para quem estiver usando o app agora.
+      await servidor.from("clientes").delete().eq("id", doA.id);
+    }
+  });
+});
