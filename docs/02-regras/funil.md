@@ -29,7 +29,7 @@ stateDiagram-v2
 - **Regra:** `novo`, `conversando`, `cotacao_enviada`, `negociando`, `fechado`, `perdido`. Na tela: Novo, Conversando, Cotação enviada, Negociando, Fechado, Perdido.
 - **Por quê:** é o caminho da venda de proteção veicular: primeiro contato, entender o veículo, mandar a cotação, negociar adesão e mensalidade, fechar.
 - **Comportamento:** qualquer etapa ativa pode ir para qualquer outra ativa (o consultor corrige o que quiser). Ativas são as quatro primeiras.
-- **Na tela:** no computador, arrastar o cartão; em qualquer tela, o botão Mover do cartão (também por teclado). Entre etapas ativas muda na hora, com Desfazer. Soltar em Fechado ou Perdido abre a confirmação, com o motivo quando for perda. Cliente decidido não se arrasta: reabre pela ficha (RN-07). No celular aparece uma etapa por vez.
+- **Na tela:** arrastar o cartão com o mouse, ou segurando o dedo e soltando numa etapa; em qualquer tela, o botão Mover do cartão (também por teclado). Entre etapas ativas muda na hora, com Desfazer. Soltar em Fechado ou Perdido abre a confirmação, com o motivo quando for perda. O lugar em que o cartão foi solto vale até recarregar: a ordem da coluna continua sendo a do sistema. Cliente decidido não se arrasta: reabre pela ficha (RN-07). No celular aparece uma etapa por vez.
 - **Aceite:** o banco recusa qualquer valor fora da lista.
 
 ## RN-06 · Perdido exige motivo

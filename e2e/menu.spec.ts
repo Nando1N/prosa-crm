@@ -80,6 +80,31 @@ test("os atalhos fazem o que a ajuda diz, e não atravessam uma janela aberta", 
   await page.waitForURL(/\/clientes\/novo$/);
 });
 
+test("o menu recolhe, solta e muda de largura, e o aparelho lembra", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 850 });
+  await entrar(page, "gestor");
+  const menu = page.getByRole("navigation", { name: "Principal" });
+  const largura = async () => Math.round((await menu.boundingBox())!.width);
+  await page.getByRole("button", { name: "Recolher o menu" }).click();
+  await expect.poll(largura).toBe(72);
+  await page.reload();
+  await expect.poll(largura).toBe(72);
+  await page.getByRole("button", { name: "Abrir o menu" }).click();
+  await page.getByRole("button", { name: /^Soltar o menu/ }).click();
+  await page.mouse.move(800, 500);
+  await expect.poll(largura).toBe(72);
+  await menu.hover();
+  await expect.poll(largura).toBe(248);
+  await page.getByRole("button", { name: "Fixar o menu aberto" }).click();
+  const borda = page.getByRole("separator", { name: "Largura do menu" });
+  await borda.press("Home");
+  await expect.poll(largura).toBe(224);
+  await borda.press("End");
+  await expect.poll(largura).toBe(360);
+  await borda.dblclick();
+  await expect.poll(largura).toBe(248);
+});
+
 test("no celular, o que não cabe na barra está na conta", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   await entrar(page, "gestor");
@@ -95,8 +120,11 @@ test("o Pergunte responde, e uma queda da rede não leva a conversa", async ({ p
   await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Pergunte" }).click();
   await page.waitForURL(/\/pergunte$/);
   const falas = page.locator(".chat-fala.do-prosa");
+  await expect(falas.first()).toBeVisible();
+  // A conversa guardada volta com a tela: conta a partir dela.
+  const antes = await falas.count();
   await page.getByRole("button", { name: "Quem está esfriando?" }).click();
-  await expect(falas).toHaveCount(2);
+  await expect(falas).toHaveCount(antes + 1);
   await expect(page.getByText("Pensando")).toBeHidden();
   // O campo segue acima da barra de baixo, sem precisar rolar.
   const campo = (await page.locator(".chat-envio").boundingBox())!;
@@ -105,6 +133,6 @@ test("o Pergunte responde, e uma queda da rede não leva a conversa", async ({ p
   await page.getByLabel("Sua pergunta").fill("Meus atrasados");
   await page.keyboard.press("Enter");
   await expect(falas.last()).toContainText("Não deu para responder agora");
-  await expect(falas).toHaveCount(3);
+  await expect(falas).toHaveCount(antes + 2);
   await expect(page.getByLabel("Sua pergunta")).toHaveValue("Meus atrasados");
 });

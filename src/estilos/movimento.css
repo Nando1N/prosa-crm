@@ -57,6 +57,74 @@
   animation: chegar 200ms var(--curva);
 }
 
+/* As linhas de uma lista entram em fila; da nona em diante, juntas. */
+:is(.lista-clientes, .lista-hoje, .funil, .indicadores, .numeros-painel, .lista-de-avisos, .linha-do-tempo) > * {
+  animation: chegar 260ms var(--curva) backwards;
+  animation-delay: 224ms;
+
+  &:nth-child(1) {
+    animation-delay: 0ms;
+  }
+  &:nth-child(2) {
+    animation-delay: 28ms;
+  }
+  &:nth-child(3) {
+    animation-delay: 56ms;
+  }
+  &:nth-child(4) {
+    animation-delay: 84ms;
+  }
+  &:nth-child(5) {
+    animation-delay: 112ms;
+  }
+  &:nth-child(6) {
+    animation-delay: 140ms;
+  }
+  &:nth-child(7) {
+    animation-delay: 168ms;
+  }
+  &:nth-child(8) {
+    animation-delay: 196ms;
+  }
+}
+/* O que se toca responde: sobe com o mouse e afunda no toque. */
+@media (hover: hover) {
+  :is(.indicador, .opcao-mais, .aviso-do-menu, .cartao-funil[data-movel]):hover {
+    translate: 0 -2px;
+  }
+}
+:is(.indicador, .opcao-mais, .aviso-do-menu, .cartao-funil) {
+  transition: translate var(--rapido) var(--curva), border-color var(--rapido) var(--curva), background var(--rapido) var(--curva);
+}
+:is(.navegacao a, .botao-mais, .botao-do-menu, .botao-de-linha, .escolha-botao, .aba, .indicador):active {
+  scale: 0.97;
+}
+.navegacao a > .icone,
+.abrir-ajuda > .icone {
+  transition: scale var(--rapido) var(--curva);
+}
+:is(.navegacao a, .abrir-ajuda):hover > .icone {
+  scale: 1.12;
+}
+.menu-de-acoes:popover-open {
+  animation: brotar 140ms var(--curva);
+}
+@keyframes brotar {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+/* O número que mudou dá um pulinho. */
+.salto {
+  animation: salto 320ms var(--curva);
+}
+@keyframes salto {
+  40% {
+    transform: scale(1.3);
+  }
+}
+
 /* Quem prefere menos movimento não recebe nenhum; o texto continua dizendo o que acontece. */
 @media (prefers-reduced-motion: reduce) {
   *,
