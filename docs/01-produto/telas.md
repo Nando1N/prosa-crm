@@ -6,14 +6,14 @@ atualizado: 2026-12-27
 
 # Telas
 
-> As próximas telas do dia 28 (Hoje refeito, ficha em abas, Eu, Painel, Radar, Metas) estão planejadas em [Prosa 2](prosa-2.md#telas). Esta tabela descreve o que existe hoje.
+> As próximas telas do dia 28 ( ficha em abas, Eu, Painel, Radar, Metas) estão planejadas em [Prosa 2](prosa-2.md#telas). Esta tabela descreve o que existe hoje.
 
 Todas funcionam de 320 px a monitor largo, com teclado, em tema claro e escuro. A situação de cada uma segue o [mapa](../000-inicio.md#situação-de-cada-coisa).
 
 | Tela | Rota | Quem | O que faz | Histórias | Situação |
 |---|---|---|---|---|---|
 | Entrar | `/entrar` | todos | E-mail e senha | H01 | conferido no app |
-| Hoje | `/` | consultor | A fila do dia, em grupos: atrasados, para hoje, esfriando, novos, sem próximo passo. Cada cartão: nome, temperatura, etapa, motivo, mensagem pronta e botão do WhatsApp. Botão Trazer conversa no topo | H02, H08 | conferido no app |
+| Hoje | `/` | consultor | Saudação, três números (para cuidar hoje, quentes, fechados no mês) e o Radar com o porquê e os clientes (RN-24). Depois, a fila do dia, em grupos: atrasados, para hoje, esfriando, novos, sem próximo passo. Cada cartão: nome, temperatura, etapa, motivo, mensagem pronta e botão do WhatsApp. Botão Trazer conversa no topo | H02, H08 | conferido no app |
 | Trazer conversa | `/conversa` | consultor | Colar, importar `.txt` ou `.zip` (com ou sem mídia), conversa de exemplo. Sugere o cliente pelo nome ou número de quem falou, ou cadastra um novo com esses dados | H03, H09, H11 | conferido com o Gemini de verdade (teste `leitura-real`) |
 | Leitura | `/clientes/[id]/leituras/[leituraId]` | consultor | O que a IA entendeu: resumo, mensagem pronta, dúvidas, mudanças aplicadas (com Desfazer), as que esperam confirmação (Confirmar e Recusar) e as descartadas, cada uma com o trecho da conversa | H04, H05 | conferido com o Gemini de verdade |
 | Clientes | `/clientes` | todos | Lista com busca e filtro por etapa e temperatura; gestor filtra por consultor | H21 | conferido no app |

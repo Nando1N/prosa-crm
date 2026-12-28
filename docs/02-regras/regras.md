@@ -35,6 +35,7 @@ Situação de todas: **planejado**.
 | RN-21 | A mensagem pronta abre no WhatsApp e registra o contato | [Hoje e esfriando](hoje-e-esfriando.md) |
 | RN-22 | O áudio vira texto e o arquivo não é guardado | [leitura da IA](leitura-da-ia.md) |
 | RN-23 | O painel do gestor | [permissões](permissoes.md) |
+| RN-24 | O Radar pessoal e os números do Hoje | [Hoje e esfriando](hoje-e-esfriando.md) |
 
 ## Onde a regra vive no código
 

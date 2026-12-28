@@ -42,7 +42,7 @@ O plano está em [Prosa 2](../01-produto/prosa-2.md). Ordem por impacto; cada bl
 
 - [x] **T22** (P0) Identidade nova ([0010](../05-decisoes/adr/0010-visual-mobile-first.md)): variáveis de cor, Geist e Inter pelo `next/font`, Lucide, cartões, botões, chips, esqueleto de carregamento. Contraste AA conferido pelo axe.
 - [x] **T23** (P0) Barra de navegação embaixo no celular, com o **+** no meio e a folha de opções (Print, Falar, Colar ou importar, Cliente novo); menu lateral no computador. Menus do consultor e do gestor como no plano. *Feito com Trazer conversa e Cliente novo na folha; Print e Falar entram com T26 e T27.*
-- [ ] **T24** (P0) Hoje refeito: saudação, três números, Radar pessoal e fila por prioridade.
+- [x] **T24** (P0) Hoje refeito: saudação, três números, Radar pessoal e fila por prioridade.
 - [ ] **T25** (P1) Ficha refeita em abas (Resumo, Veículo, Negócio, Conversa, Histórico), com a próxima ação no topo.
 
 ### Bloco 2 · Alimentar sem digitar
