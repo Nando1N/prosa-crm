@@ -112,7 +112,7 @@ describe("RN-26: o assistente responde", () => {
     expect(l.chamadas).toBe(0);
     expect(enviar.enviadas).toHaveLength(1);
     expect(enviar.enviadas[0]!.para).toBe(c.whatsapp_id);
-    expect(enviar.enviadas[0]!.texto).toMatch(/^(Bom dia|Boa tarde|Boa noite)! 😊\nAqui é o assistente virtual de A, da proteção veicular\.\n\n[\s\S]*cotação[\s\S]*responder SAIR\.$/);
+    expect(enviar.enviadas[0]!.texto).toMatch(/^(Bom dia|Boa tarde|Boa noite)! 😊\nAqui é o assistente virtual do Prosa, de proteção veicular para carros, motos e caminhões\.\n\n[\s\S]*🕘 Atendimento[\s\S]*cotação[\s\S]*responder SAIR\.$/);
     const [s] = await saidas(c.id);
     expect(s).toMatchObject({ autor_nome: "Assistente", automatica: true, envio: "enviada" });
     expect(s!.wamid).toMatch(/^wamid\.saida-/);
@@ -163,6 +163,19 @@ describe("RN-26: o assistente responde", () => {
     expect(l.chamadas).toBe(0);
     expect(enviar.enviadas[0]!.texto).toContain("🚗 Corolla 2022");
     expect(enviar.enviadas[0]!.texto.replace(/\u00a0/g, " ")).toContain("📊 Tabela FIPE (dezembro de 2026): de R$ 112.000 a R$ 129.077");
+    expect((await atendimento(c.id)).atendimento).toBe("consultor");
+  });
+
+  it("SAIR é confirmado uma vez mesmo com o consultor atendendo (LGPD), e não de novo", async () => {
+    const c = await novoCliente({ atendimento: "consultor" });
+    const enviar = meta();
+    const opcoes = { leitor: leitor([]), cota, enviar, digitando: semDigitar, ligadoNaEquipe: true };
+    const r = await assistenteResponde(servidor, { clienteId: c.id, wamid: "wamid.sair", texto: "SAIR" }, opcoes);
+    expect(r).toMatchObject({ tipo: "respondeu", passou: true });
+    expect(enviar.enviadas[0]!.texto).toContain("não vou mais te mandar mensagens automáticas");
+    const de_novo = await assistenteResponde(servidor, { clienteId: c.id, wamid: "wamid.sair2", texto: "para de me mandar mensagem" }, opcoes);
+    expect(de_novo.tipo).toBe("calado");
+    expect(enviar.enviadas).toHaveLength(1);
     expect((await atendimento(c.id)).atendimento).toBe("consultor");
   });
 
@@ -436,7 +449,7 @@ describe("RN-26: o assistente entende a conversa", () => {
     const msg = (n: number, texto: string) => ({ wamid: `wamid.bolo${n}-${sufixo}`, waId: numero, nomeDoPerfil: "Doces da Ana", numeroId: "100000000000001", enviadaEm: new Date().toISOString(), tipo: "texto" as const, texto, midia: null });
     const [r1] = await receberDoWhatsapp(servidor, [msg(1, "Quero encomendar um bolo de 2kg de chocolate pra sábado")], opcoes);
     expect(r1).toMatchObject({ tipo: "ignorada", motivo: "triagem: fora_do_assunto, respondeu" });
-    expect(enviar.enviadas[0]!.texto).toContain("não era para a gente");
+    expect(enviar.enviadas[0]!.texto).toContain("Esse pedido eu não consigo atender");
     const [r2] = await receberDoWhatsapp(servidor, [msg(2, "e de morango, tem?")], opcoes);
     expect(r2).toMatchObject({ tipo: "ignorada", motivo: "triagem: fora_do_assunto, calado" });
     expect(enviar.enviadas).toHaveLength(1);

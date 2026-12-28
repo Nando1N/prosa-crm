@@ -5,7 +5,7 @@
  * educada e não é cadastrado; spam e golpe ficam sem resposta.
  * A regra vem antes da IA: o que ela decide não gasta cota.
  */
-import { pedeParaSair, RODAPE_DA_PRIMEIRA, saudacaoDaHora, TEXTO_SAIU } from "./assistente";
+import { apresentacao, pedeParaSair, RODAPE_DA_PRIMEIRA, saudacaoDaHora, TEXTO_SAIU } from "./assistente";
 
 export type Assunto = "protecao" | "cumprimento" | "fora_do_assunto" | "nao_atendido" | "ofensa" | "spam" | "golpe" | "sair";
 
@@ -138,17 +138,24 @@ export function primeiroNomeDoContato(nomeDoPerfil: string | null | undefined): 
   return primeiro.charAt(0).toLocaleUpperCase("pt-BR") + primeiro.slice(1).toLocaleLowerCase("pt-BR");
 }
 
-/** Os textos que a triagem manda. Escritos pelo código, nunca pela IA. */
-export function textoDaTriagem(tipo: "apresentacao" | "fora_do_assunto" | "nao_atendido" | "saiu", nome: string | null, agora: Date): string {
-  const oi = `${saudacaoDaHora(agora)}${nome ? `, ${nome}` : ""}! 😊`;
+/**
+ * Os textos que a triagem manda. Escritos pelo código, nunca pela IA. A
+ * apresentação sai uma vez só: na segunda resposta, vai direto ao ponto.
+ */
+export function textoDaTriagem(
+  tipo: "apresentacao" | "fora_do_assunto" | "nao_atendido" | "saiu",
+  nome: string | null,
+  agora: Date,
+  jaSeApresentou = false,
+): string {
+  if (tipo === "saiu") return TEXTO_SAIU;
   if (tipo === "apresentacao") {
-    return `${oi}\nAqui é o assistente virtual do Prosa, de proteção veicular para carros, motos e caminhões.\n\nPosso adiantar a sua cotação? Me conta:\n• o veículo (marca, modelo e ano)\n• a cidade onde você mora\n\n${RODAPE_DA_PRIMEIRA}`;
+    return `${apresentacao(nome, agora)}\n\nPosso adiantar a sua cotação? Me conta:\n• o veículo (marca, modelo e ano)\n• a cidade onde você mora\n\n${RODAPE_DA_PRIMEIRA}`;
   }
+  const oi = `${saudacaoDaHora(agora)}${nome ? `, ${nome}` : ""}! 😊\nAqui é o assistente virtual do Prosa, de proteção veicular para carros, motos e caminhões.\n\n`;
+  const comeco = jaSeApresentou ? "" : oi;
   if (tipo === "fora_do_assunto") {
-    return `${oi}\nAqui é o assistente virtual do Prosa, de proteção veicular para carros, motos e caminhões.\n\nAcho que esta mensagem não era para a gente, então não consigo ajudar com esse pedido. Se um dia quiser proteger o seu veículo, é só chamar por aqui.`;
+    return `${comeco}Esse pedido eu não consigo atender: aqui a gente cuida só da proteção de veículos. 🙂\n\nSe quiser proteger o seu carro, moto ou caminhão, é só me contar o modelo, o ano e a sua cidade.`;
   }
-  if (tipo === "nao_atendido") {
-    return `${oi}\nAqui é o assistente virtual do Prosa. Por enquanto, a proteção é só para carros, motos e caminhões, então não consigo ajudar com esse pedido.\n\nSe quiser proteger um desses, é só me contar o modelo e o ano.`;
-  }
-  return TEXTO_SAIU;
+  return `${comeco}Por enquanto, a proteção é só para carros, motos e caminhões, então esse eu não consigo atender. 🙂\n\nSe quiser proteger um desses, é só me contar o modelo, o ano e a sua cidade.`;
 }

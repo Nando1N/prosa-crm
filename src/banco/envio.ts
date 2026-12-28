@@ -22,8 +22,10 @@ import {
   regraAntesDaIa,
   saidaSegura,
   textoDeBarrada,
+  ESPECIALISTA,
+  pedeParaSair,
+  TEXTO_SAIU,
   textoDePassagemComFipe,
-  oConsultor,
   TAMANHO_MAXIMO_RESPOSTA,
 } from "@/motor/assistente";
 import { primeiroNomeDoContato } from "@/motor/triagem";
@@ -203,6 +205,16 @@ export async function assistenteResponde(
     banco.from("mensagens").select("wamid").eq("cliente_id", c.id).eq("lado", "cliente").not("wamid", "is", null).order("enviada_em", { ascending: false }).limit(1).maybeSingle(),
     banco.from("mudancas").select("campo, valor_novo").eq("cliente_id", c.id).eq("situacao", "pendente").in("campo", CAMPOS_DO_ASSISTENTE).order("criada_em", { ascending: false }),
   ]);
+  // LGPD: quem pede para sair recebe a confirmação uma vez, mesmo com o consultor atendendo.
+  if (pedeParaSair(entrada.texto)) {
+    const janelaAberta = !!c.whatsapp_janela_ate && new Date(c.whatsapp_janela_ate).getTime() > agora.getTime();
+    if (!janelaAberta) return { tipo: "calado", motivo: "Fora da janela de 24 horas." };
+    if (ultimaAutomatica?.texto === TEXTO_SAIU) return { tipo: "calado", motivo: "Já confirmou que não manda mais mensagens." };
+    const resultado = await opcoes.enviar(c.whatsapp_id, TEXTO_SAIU);
+    await guardarSaida(banco, { clienteId: c.id, autorId: c.consultor_id, autorNome: "Assistente", texto: TEXTO_SAIU, automatica: true, resultado });
+    await mudarAtendimento(banco, c.id, null, "consultor", "Pediu para não receber mensagens automáticas.");
+    return { tipo: "respondeu", texto: TEXTO_SAIU, enviada: resultado.ok, passou: true, motivo: "Pediu para não receber mensagens automáticas.", deIa: false };
+  }
   const pode = podeResponderSozinho({
     ligadoNaEquipe: opcoes.ligadoNaEquipe ?? assistenteLigadoNaEquipe(),
     atendimento: c.atendimento as "assistente" | "consultor",
@@ -225,7 +237,7 @@ export async function assistenteResponde(
   let passar: string | null = null;
   let deIa = false;
   const pronto = prontoParaCotar(ficha);
-  const regra = regraAntesDaIa(entrada.texto, ficha, consultor, agora);
+  const regra = regraAntesDaIa(entrada.texto, ficha, agora);
   if (regra) {
     texto = regra.texto;
     if (regra.tipo === "passar") passar = regra.motivo;
@@ -249,11 +261,11 @@ export async function assistenteResponde(
     // Com o veículo completo, o valor FIPE vem do código, do veículo que o cliente disse por último.
     const fipe = await fipeDoCarro(banco, ficha, chaveDoCarro(confirmada.veiculoMarca, confirmada.veiculoModelo, confirmada.veiculoAno), c, opcoes.fipe);
     // Na primeira mensagem o nome já vem na saudação: não repete.
-    const passagem = textoDePassagemComFipe(ficha, fipe, consultor, primeira ? null : nomeDoCliente);
+    const passagem = textoDePassagemComFipe(ficha, fipe, primeira ? null : nomeDoCliente, agora);
     texto = deIa && texto ? `${texto.trim()}\n\n${passagem}` : passagem;
   }
 
-  const final = comApresentacao(texto, consultor, primeira, nomeDoCliente, agora).slice(0, TAMANHO_MAXIMO_RESPOSTA + 600);
+  const final = comApresentacao(texto, primeira, nomeDoCliente, agora).slice(0, TAMANHO_MAXIMO_RESPOSTA + 600);
   // Nunca manda a mesma resposta duas vezes seguidas.
   if (ultimaAutomatica && ultimaAutomatica.envio !== "falhou" && ultimaAutomatica.texto === final) {
     if (passar) await mudarAtendimento(banco, c.id, null, "consultor", passar);
@@ -307,7 +319,7 @@ async function pensarComIa(banco: BancoDoServidor, clienteId: string, consultor:
     .filter(Boolean)
     .join("; ");
 
-  const r = await responderComIa(leitor.chamar, leitor.modelos, { consultor: oConsultor(consultor), ficha: mascararDados(fichaEmTexto), falta: oQueFalta(ficha), conversa });
+  const r = await responderComIa(leitor.chamar, leitor.modelos, { consultor: ESPECIALISTA, ficha: mascararDados(fichaEmTexto), falta: oQueFalta(ficha), conversa });
   if (!r.ok) {
     await cota.devolver();
     return null;
@@ -315,7 +327,7 @@ async function pensarComIa(banco: BancoDoServidor, clienteId: string, consultor:
   const segura = saidaSegura(r.resposta.resposta);
   if (!segura.ok) {
     // A IA escreveu valor, link ou promessa: nada sai, e o consultor assume.
-    return { texto: textoDeBarrada(consultor), passar: `A resposta da IA foi barrada (${segura.motivo.toLowerCase()})` };
+    return { texto: textoDeBarrada(), passar: `A resposta da IA foi barrada (${segura.motivo.toLowerCase()})` };
   }
   return { texto: segura.texto, passar: r.resposta.passar_para_consultor ? r.resposta.motivo || "A IA pediu o consultor." : null };
 }
