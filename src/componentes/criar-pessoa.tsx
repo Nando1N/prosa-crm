@@ -3,6 +3,7 @@
 import { startTransition, useActionState, useEffect, useRef } from "react";
 import type { RetornoPessoa } from "@/app/(sistema)/pessoas/acoes";
 import { Campo } from "./formulario";
+import { Pontos } from "./marca";
 
 /** Cria o acesso e mostra a senha provisória uma vez só, para o gestor passar ao consultor. */
 export function CriarPessoa({ acao }: { acao: (anterior: RetornoPessoa, dados: FormData) => Promise<RetornoPessoa> }) {
@@ -56,7 +57,7 @@ export function CriarPessoa({ acao }: { acao: (anterior: RetornoPessoa, dados: F
       )}
       <div className="acoes">
         <button className="botao" disabled={enviando} aria-busy={enviando || undefined}>
-          {enviando ? "Um instante…" : "Criar acesso"}
+          {enviando ? <>Um instante<Pontos /></> : "Criar acesso"}
         </button>
       </div>
     </form>

@@ -69,7 +69,7 @@ export function ConversaWhatsapp({
         {comAssistente ? <BotaoDeAcao acao={assumir} rotulo="Assumir a conversa" /> : <BotaoDeAcao acao={ligarAssistente} rotulo="Ligar o assistente" />}
       </div>
 
-      <ol className="whatsapp-mensagens" aria-label="Mensagens do WhatsApp">
+      <ol className="whatsapp-mensagens" tabIndex={0} aria-label="Mensagens do WhatsApp">
         {mensagens.length === 0 && <li className="suave">Nenhuma mensagem ainda.</li>}
         {mensagens.map((m) => (
           <li key={m.id} className={`balao ${m.lado === "consultor" ? "do-prosa" : "do-cliente"} ${m.envio === "falhou" ? "nao-entregue" : ""}`}>
