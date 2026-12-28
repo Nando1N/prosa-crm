@@ -1,27 +1,37 @@
 # Prosa
 
-**O CRM que se preenche sozinho.** Feito para consultores de proteção veicular, que vendem pelo WhatsApp e não têm tempo de preencher planilha. O consultor cola a conversa, importa o arquivo exportado do WhatsApp (`.txt` ou `.zip`) ou manda um áudio, e a IA atualiza a ficha do cliente: veículo, cidade, objeções, temperatura, próximo passo e mensagem pronta. A tela **Hoje** diz quem chamar, por quê, e abre o WhatsApp com a mensagem escrita.
+**O CRM que se preenche sozinho.** Feito para consultores de proteção veicular, que vendem pelo WhatsApp e não têm tempo de preencher planilha.
 
-**Link:** https://prosa-crm-seven.vercel.app · **Manual com imagens:** [docs/manual/manual.md](docs/manual/manual.md)
+O cliente manda mensagem no **WhatsApp oficial do Prosa**. Um assistente responde na hora: se apresenta, diz o horário de atendimento, pergunta o que falta (veículo, ano, cidade), consulta a **tabela FIPE** e passa o lead para um especialista, já com a ficha preenchida. Quem não é cliente (bolo, emprego, spam, golpe) não vira lead. Dentro do CRM, a tela **Hoje** diz quem chamar, por quê, e abre o WhatsApp com a mensagem escrita.
+
+**Link:** https://prosa-crm-seven.vercel.app · **Manual com imagens:** [docs/manual/manual.md](docs/manual/manual.md) · **WhatsApp do Prosa:** +55 11 96335-9114
 
 > Prosa é uma marca fictícia, criada para um teste técnico. Pessoas, telefones, conversas e veículos dos dados de exemplo são inventados.
 
 ## O que dá para fazer
 
+**Quem escreve para o WhatsApp do Prosa**
+
+- Mande "oi" e depois o seu veículo e a sua cidade. Em segundos o lead aparece no CRM, com marca, modelo, ano, cidade, faixa FIPE, temperatura e resumo.
+- **Triagem antes de virar lead** (RN-37): pedido fora do assunto recebe uma resposta educada e não ocupa o consultor; spam, golpe e ofensa ficam sem resposta; quem pede uma pessoa, fala de batida ou reclama vai direto para o especialista.
+- **FIPE de carros, motos e caminhões**; barco, avião e outros tipos recebem um "não atendemos".
+- **Horário comercial** (segunda a sexta, 9h às 18h): fora dele, o assistente diz quando vem o retorno.
+- **SAIR** para as mensagens automáticas na hora, e a página de [privacidade](https://prosa-crm-seven.vercel.app/privacidade) explica o que é guardado.
+
 **Consultor**
 
-- **Hoje:** a fila do dia em grupos (atrasados, para hoje, esfriando, novos, sem próximo passo), com o motivo de cada cliente, a mensagem pronta e o botão do WhatsApp. Abrir o WhatsApp registra o contato no histórico.
-- **Ficha do cliente:** o que se sabe, o próximo passo, o histórico completo, mudar etapa (perdido exige motivo), anotar uma ligação, editar a ficha.
-- **Trazer conversa do WhatsApp:** pelo menu **Conversa** ou pela ficha. Colar, importar o `.txt` ou o `.zip` exportado (com ou sem mídia; fotos e áudios do `.zip` não saem do aparelho), ou usar a conversa de exemplo. O app separa as mensagens (formatos de Android, iPhone e WhatsApp Web), acha quem é o consultor, **sugere de qual cliente é a conversa** pelo nome ou número de quem falou (ou cadastra o cliente novo) e manda **só as mensagens novas** para a IA.
-- **Áudio:** gravar no navegador (até 2 minutos) ou mandar o áudio que o cliente enviou no WhatsApp. A IA transcreve e lê. Fica guardado só o texto, nunca o arquivo.
-- **Leitura da IA:** cada mudança vem com o trecho da conversa que a prova. O que é seguro entra sozinho e pode ser desfeito. O que é sensível espera um toque: etapa, telefone, motivo de perda, ou um campo que já tinha outro valor. A IA nunca fecha nem perde uma venda sozinha.
-- **Clientes e Funil:** busca, filtro por etapa e colunas do funil.
+- **Hoje:** saudação, três números do dia, o **Radar** pessoal e a fila em grupos (atrasados, para hoje, esfriando, novos, sem próximo passo), com o motivo de cada cliente, a mensagem pronta e o botão do WhatsApp.
+- **Ficha do cliente** em abas: **Resumo** (o que fazer agora, mensagem pronta, **valor FIPE e proposta pronta**, o que se sabe), **Conversa** (a conversa do WhatsApp do Prosa em balões, com **Assumir a conversa** e **Responder pelo Prosa**) e **Histórico**.
+- **Trazer conversa** de um WhatsApp pessoal: colar, importar o `.txt` ou o `.zip` exportado, ou mandar um **áudio**. O app sugere de qual cliente é a conversa e manda **só as mensagens novas** para a IA.
+- **Contar ao Prosa:** o consultor conta como foi a ligação e a IA propõe etapa, objeções e próximo passo.
+- **Leitura da IA com prova:** cada mudança traz o trecho da conversa que a justifica. Etapa, telefone e motivo de perda esperam um toque; tudo pode ser desfeito. A IA nunca fecha nem perde uma venda sozinha.
+- **Clientes, Funil** (arrastar entre etapas, com Desfazer) e **Meu desempenho** com a meta do mês.
 
 **Gestor**
 
-- **Time:** por consultor, ativos, atrasados, esfriando, fechados no mês e conversas trazidas nos últimos 7 dias, mais a lista dos clientes quentes que estão esfriando.
-- **Passar cliente** de um consultor para outro, com o registro no histórico.
-- **Pessoas:** criar consultor (com senha provisória) e desativar. O acesso cai na hora, mesmo com a sessão aberta.
+- **Painel:** período e consultor à escolha, seis números com a comparação com o período anterior, **Radar do time** (aviso, prova e ação), gráfico de leads e vendas, metas e previsão, desempenho do time, funil, perdas e objeções.
+- **Pessoas:** criar consultor, ver o painel de cada um, passar a carteira, gerar senha nova, desativar (o acesso cai na hora).
+- **Ajustes:** tabela de preços da cotação e a situação real do WhatsApp e da IA.
 
 Os acessos de teste (um gestor e um consultor) estão na página de entrega. Eles não ficam no repositório.
 
@@ -30,7 +40,7 @@ Os acessos de teste (um gestor e um consultor) estão na página de entrega. Ele
 - Gemini (`gemini-3.5-flash-lite`, com outro modelo de reserva quando o primeiro está ocupado), no nível gratuito, chamado **só no servidor**. A chave nunca chega ao navegador.
 - **Quem decide o que entra na ficha é o código, não a IA** (`src/motor/mudancas.ts`). Ele confere se o trecho de prova existe na conversa, se o campo é permitido, se o valor faz sentido e se a ficha já tinha outro valor.
 - **Sem a IA, o CRM continua funcionando.** Se ela falhar, demorar mais de 20 segundos ou a cota acabar, a conversa fica salva como **Não lida**, com o botão **Ler de novo**, e a tela diz o motivo.
-- Limite de leituras por pessoa por dia, contado no banco (`IA_LIMITE_DIARIO`).
+- Limite de leituras por pessoa por dia, contado no banco (`IA_LIMITE_DIARIO`, 40 na demonstração). Quando a cota da pessoa ou a do Google acaba, toda tela avisa que **não é falha do Prosa** e o que continua funcionando (RN-31).
 - Os dados de exemplo já vêm com leituras prontas, marcadas como "Leitura de exemplo".
 
 ## Como rodar
@@ -52,14 +62,14 @@ Sem `GEMINI_API_KEY`, tudo funciona e as conversas ficam como Não lida.
 
 O número da empresa recebe os leads pela API oficial da Meta (Cloud API). As variáveis `WHATSAPP_*` estão comentadas no `.env.example`; o passo a passo da Meta está em [whatsapp-oficial](docs/03-tecnico/whatsapp-oficial.md). O webhook é `/api/whatsapp`: ele confere a assinatura `X-Hub-Signature-256` e responde na hora, e depois grava a mensagem, a IA lê, a FIPE é consultada e o assistente responde. Sem as variáveis, o webhook recusa tudo e o resto do CRM funciona igual.
 
-O número de teste da Meta recebe de qualquer celular, mas **só envia para até 5 números cadastrados**. Por isso, os dados de exemplo trazem o lead **Marcos Vieira**, que mostra a conversa com o assistente sem precisar de celular.
+O número de demonstração (+55 11 96335-9114) é um número real, registrado na Cloud API, e responde a qualquer celular. Os dados de exemplo também trazem o lead **Marcos Vieira**, que mostra a conversa com o assistente sem precisar de celular.
 
 ## Testes
 
 | Comando | O que confere |
 |---|---|
-| `npm test` | 205 testes do motor: leitor do WhatsApp, `.zip`, impressão digital, Hoje, esfriando, Radar, ficha, o que a IA pode aplicar, o assistente do WhatsApp (regra antes da IA, filtro de valor e link, máscara de CPF, telefone e e-mail, histórico curto), FIPE e cotação, e os indicadores do painel com datas fixas |
-| `npm run test:banco` | 56 testes contra o Supabase, com usuários temporários apagados no fim: permissões (RLS) de clientes, metas e transferência; o caminho de uma conversa, de um áudio e do Contar ao Prosa; o webhook do WhatsApp; o assistente (mensagens seguidas, isolamento entre clientes, troca de carro, IA fora do ar) e a FIPE |
+| `npm test` | 351 testes do motor: leitor do WhatsApp, `.zip`, impressão digital, Hoje, esfriando, Radar, ficha, o que a IA pode aplicar, o assistente do WhatsApp (triagem de assunto, spam e golpe, horário, regra antes da IA, filtro de valor e link, máscara de CPF, telefone e e-mail, histórico curto), FIPE e cotação, e os indicadores do painel com datas fixas |
+| `npm run test:banco` | 61 testes contra o Supabase, com usuários temporários apagados no fim: permissões (RLS) de clientes, metas e transferência; o caminho de uma conversa, de um áudio e do Contar ao Prosa; o webhook do WhatsApp; a triagem do número novo, o SAIR, o aviso de cota, o assistente (mensagens seguidas, isolamento entre clientes, troca de carro, IA fora do ar) e a FIPE |
 | `npm run e2e` | Playwright: toda tela dos dois perfis em 320, 390 e 1280 px, nos temas claro e escuro, sem rolagem lateral e sem falha grave de acessibilidade (axe), mais o `.zip` e a sugestão do cliente |
 | `IA_REAL=1 npm run e2e -- leitura-real --project=claro` | O caminho inteiro com o **Gemini de verdade**: conversa colada, áudio enviado, áudio gravado no navegador e conversa trazida pelo menu |
 | `IA_REAL=1 npm run e2e -- whatsapp-real --project=claro` | O WhatsApp de ponta a ponta sem celular: aviso assinado como a Meta assina, lead novo, ficha preenchida pelo Gemini de verdade, FIPE de verdade e resposta do assistente (o número é inventado, então a Meta recusa o envio e a ficha mostra por quê) |
@@ -91,6 +101,6 @@ docs          a documentação completa (cofre do Obsidian)
 
 ## Documentação
 
-Tudo o que foi decidido, as regras de negócio (RN-01 a RN-23), o banco, as decisões e o diário estão em [docs/](docs/000-inicio.md). O que existe de fato está no [estado atual](docs/00-central/estado-atual.md).
+Tudo o que foi decidido, as regras de negócio (RN-01 a RN-37), o banco, as decisões e o diário estão em [docs/](docs/000-inicio.md). O que existe de fato está no [estado atual](docs/00-central/estado-atual.md).
 
 Feito com o [Claude Code](https://claude.com/claude-code) como coautor de todos os commits.

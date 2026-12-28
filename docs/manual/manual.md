@@ -1,83 +1,99 @@
 # Manual do Prosa
 
-O Prosa é um CRM para consultores de proteção veicular que vendem pelo WhatsApp. O consultor cola a conversa e a ficha do cliente se atualiza sozinha. Este manual mostra o caminho em cinco minutos.
+O Prosa é um CRM para consultores de proteção veicular que vendem pelo WhatsApp. O lead chega pelo WhatsApp do Prosa e a ficha se preenche sozinha. Este manual mostra o caminho em cinco minutos.
 
 **Abrir:** https://prosa-crm-seven.vercel.app. Os acessos de teste (gestor e consultor) estão na página de entrega. Todos os dados são fictícios.
 
 ![Tela de entrar](imagens/01-entrar.png)
 
+## 1. Comece pelo seu celular: o WhatsApp do Prosa
+
+Mande uma mensagem para **+55 11 96335-9114**:
+
+1. **"oi"**: o assistente se apresenta, explica como funciona, diz o horário de atendimento (segunda a sexta, das 9h às 18h) e pergunta o veículo e a cidade.
+2. **"tenho um HB20"**: ele pede o que falta, em lista: o ano e a cidade.
+3. **"2021, moro em Santos"**: ele confirma o veículo, a cidade e a faixa da tabela FIPE, e avisa que um especialista vai entrar em contato. Fora do horário, ele diz quando vem o retorno.
+4. **"SAIR"**: as mensagens automáticas param na hora.
+
+Em segundos o lead aparece no CRM, com marca, modelo, ano, cidade, faixa FIPE, temperatura e resumo.
+
+O assistente também separa quem não é cliente: "quero encomendar um bolo" recebe uma resposta educada e **não vira lead**; "tenho um barco" recebe "não atendemos"; spam, golpe e ofensa ficam sem resposta. Quem pede uma pessoa, fala de batida ou reclama vai direto para o especialista.
+
+Sem celular por perto? O cliente de exemplo **Marcos Vieira** mostra a mesma conversa dentro do CRM:
+
+![A conversa do WhatsApp do Prosa na ficha, no celular](imagens/05-whatsapp-celular.png)
+
+Na aba **Conversa**, as mensagens aparecem em balões, com o que foi do assistente, e a situação de cada envio (enviada, entregue, lida). O consultor pode **Assumir a conversa** (o assistente para) e **Responder pelo Prosa** dentro das 24 horas que a Meta permite.
+
 ## Consultor
 
-### 1. Hoje: quem chamar e por quê
+### 2. Hoje: quem chamar e por quê
 
-A primeira tela é a fila do dia, em grupos: **atrasados**, **para hoje**, **esfriando**, **novos** e **sem próximo passo**. Cada cartão diz o motivo ("atrasado há 2 dias", "3 dias sem conversa depois da cotação") e traz a mensagem pronta.
-
-O botão **WhatsApp** abre a conversa com a mensagem já escrita e registra o contato no histórico.
+A primeira tela tem a saudação, três números do dia e o **Radar**, que aponta o que merece atenção e por quê. Embaixo, a fila do dia em grupos: **atrasados**, **para hoje**, **esfriando**, **novos** e **sem próximo passo**. Cada cartão diz o motivo e traz a mensagem pronta. O botão **WhatsApp** abre a conversa com a mensagem escrita e registra o contato no histórico.
 
 ![Hoje no computador](imagens/02-hoje.png)
 
-No celular, a mesma tela, um cartão embaixo do outro:
+No celular, a barra de baixo leva às telas principais, e o **+** traz uma conversa ou um cliente novo:
 
 ![Hoje no celular](imagens/03-hoje-celular.png)
 
-### 2. A ficha do cliente
+### 3. A ficha do cliente
 
-Clique no nome do cliente. A ficha mostra o que fazer agora, a mensagem pronta, o que se sabe dele (objeções e interesses) e o histórico completo. Na lateral: **mudar etapa** (perdido pede o motivo), **anotar** uma ligação e **editar a ficha**.
+A ficha tem três abas: **Resumo**, **Conversa** e **Histórico**.
 
-Quando a IA sugeriu algo sensível, aparece **Esperando sua confirmação**, com o trecho da conversa que justifica a mudança. Na Fernanda Costa, a IA entendeu que ela fechou, mas **a IA nunca fecha uma venda sozinha**: o consultor confirma ou recusa.
+Quando a IA sugeriu algo sensível, aparece **Esperando sua confirmação** acima das abas, com o trecho da conversa que justifica a mudança. Na Fernanda Costa, a IA entendeu que ela fechou, mas **a IA nunca fecha uma venda sozinha**: o consultor confirma ou recusa.
 
 ![Ficha da cliente](imagens/04-ficha.png)
 
-### 3. Trazer a conversa do WhatsApp
+### 4. Valor FIPE e proposta pronta
 
-Na ficha, em **Trazer conversa do WhatsApp**:
+No Resumo, o cartão **Valor FIPE e cotação** mostra a faixa da tabela FIPE para o veículo do cliente e a mensagem de proposta, calculada com a tabela de preços que o gestor define em Ajustes. **Consultar de novo** atualiza o valor.
 
-1. Cole as mensagens, ou escolha o arquivo `.txt` que o WhatsApp exporta (na conversa: ⋮ ou o nome do contato, **Exportar conversa**, sem mídia). Para testar sem uma conversa real, use **Usar uma conversa de exemplo**.
-2. O Prosa separa as mensagens e pergunta **quem é você nesta conversa**. Ele já marca o nome que bate com o seu.
-3. Clique em **Salvar e ler**.
+![Valor FIPE e cotação](imagens/06-cotacao.png)
 
-![Trazer conversa](imagens/05-trazer-conversa.png)
+### 5. Trazer a conversa de um WhatsApp pessoal
 
-Colar a mesma conversa de novo responde **"Nada novo nesta conversa"**: só as mensagens novas vão para a IA.
+Na aba Conversa, em **Trazer conversa do WhatsApp**: cole as mensagens, escolha o `.txt` ou o `.zip` que o WhatsApp exporta, ou use **Usar uma conversa de exemplo**. O Prosa separa as mensagens, pergunta **quem é você nesta conversa** e, em **Salvar e ler**, manda **só as mensagens novas** para a IA. Também dá para gravar ou mandar um **áudio**, e **Contar ao Prosa** como foi uma ligação.
 
-Se a IA estiver fora do ar ou sem cota, a conversa fica salva no histórico como **Não lida**, com o motivo e o botão **Ler de novo**. O CRM continua funcionando.
+![Trazer conversa](imagens/07-trazer-conversa.png)
 
-### 4. O que a conversa disse
+Se a IA estiver fora do ar ou sem cota, a conversa fica salva como **Não lida**, com o motivo e o botão **Ler de novo**. Se a cota gratuita acabar, toda tela avisa que não é falha do Prosa. O CRM continua funcionando.
 
-Depois da leitura, a tela mostra:
+### 6. O que a conversa disse
 
-- **Resumo** e **mensagem pronta**.
-- **Esperando sua confirmação:** etapa, telefone, motivo de perda, ou um campo que já tinha outro valor. Botões **Confirmar** e **Recusar**.
-- **Já entrou na ficha:** o que é seguro (objeções, interesses, temperatura, próximo passo, veículo e cidade quando estavam vazios). Cada item tem **Desfazer**.
-- **Vale perguntar ao cliente:** o que ficou em aberto.
+Depois da leitura, a tela mostra o **resumo**, a **mensagem pronta**, o que **já entrou na ficha** (cada item com **Desfazer**), o que **espera sua confirmação** (etapa, telefone, motivo de perda, ou um campo que já tinha outro valor) e o que **vale perguntar ao cliente**. Toda mudança vem com o trecho da conversa que a prova; mudança sem prova é descartada.
 
-Toda mudança vem com o trecho da conversa que a prova. Mudança sem prova é descartada.
+![Leitura da conversa](imagens/08-leitura.png)
 
-![Leitura da conversa](imagens/06-leitura.png)
+### 7. Funil e Meu desempenho
 
-### 5. Funil
+No Funil, arraste o cliente de uma etapa para outra (ou use **Mover**). Fechar ou perder pede confirmação, e **Desfazer** volta atrás. No celular, uma etapa por vez.
 
-As seis etapas em colunas. Fechados e perdidos mostram os últimos 30 dias.
+![Funil](imagens/09-funil.png)
 
-![Funil](imagens/07-funil.png)
+Em **Meu desempenho**, o consultor vê os próprios números, o gráfico do período e a meta do mês.
+
+![Meu desempenho](imagens/10-desempenho.png)
 
 ## Gestor
 
-### 6. Time
+### 8. Painel
 
-O gestor entra direto no **Time**: para cada consultor, clientes ativos, atrasados, esfriando, fechados no mês e **conversas trazidas nos últimos 7 dias** (quem está usando o CRM). Embaixo, **Precisa de atenção**: os clientes quentes que estão esfriando, no time todo.
+O gestor entra no **Painel**. Escolha o período e o consultor: tudo se ajusta. Seis números com a diferença para o período anterior, o **Radar do time** (aviso, prova em número e ação), o gráfico de leads e vendas, as metas e a previsão do mês, o desempenho de cada consultor, o funil, as perdas e as objeções mais comuns.
 
-O nome do consultor abre a lista de clientes dele. Na ficha de qualquer cliente, o gestor pode **passar o cliente** para outro consultor; o histórico registra de quem para quem.
+![Painel do gestor](imagens/11-painel.png)
 
-![Time](imagens/08-time.png)
+### 9. Pessoas e Ajustes
 
-### 7. Pessoas
+Em **Pessoas**, crie um consultor (a senha provisória aparece uma vez), abra o painel de cada um, passe a carteira, gere senha nova ou desative. **Desativar corta o acesso na hora**, mesmo com a sessão aberta. Os dois acessos da entrega ficam sempre ativos.
 
-Criar um consultor (a senha provisória aparece uma vez, nenhum e-mail é enviado), desativar e reativar. **Desativar corta o acesso na hora**, mesmo com a sessão aberta. Os dois acessos da entrega ficam sempre ativos, para todo avaliador conseguir entrar.
+![Pessoas](imagens/12-pessoas.png)
 
-![Pessoas](imagens/09-pessoas.png)
+Em **Ajustes**, a tabela de preços da cotação e a situação real do WhatsApp e da IA.
+
+![Ajustes](imagens/13-ajustes.png)
 
 ## Para saber mais
 
 - [README](../../README.md): como rodar, testes e como é feito.
-- [Regras de negócio](../02-regras/regras.md): as 23 regras, uma por uma.
+- [Regras de negócio](../02-regras/regras.md): as 37 regras, uma por uma.
