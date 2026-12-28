@@ -2,6 +2,7 @@ import { CalendarClock, CircleDollarSign, Clock3, FileText, Percent, TrendingUp,
 import Link from "next/link";
 import { ROTULO_ETAPA, ROTULO_MOTIVO_PERDA, type MotivoPerda } from "@/motor/funil";
 import { textoDoTempo, type Atingimento, type Painel, type TipoDePeriodo } from "@/motor/paineis";
+import { Cartao } from "./base";
 
 const PERIODOS: { tipo: TipoDePeriodo; rotulo: string }[] = [
   { tipo: "mes", rotulo: "Este mês" },
@@ -134,14 +135,12 @@ export function NumerosDoPainel({ p, periodo }: { p: Painel; periodo: TipoDePeri
 export function GraficosDoPainel({ p }: { p: Painel }) {
   return (
     <div className="painel-grade">
-      <section className="cartao" aria-labelledby="titulo-semanas">
-        <h2 id="titulo-semanas">Por semana</h2>
+      <Cartao titulo="Por semana">
         <BarrasPorSemana titulo="Leads recebidos" id="grafico-leads" semanas={p.semanas} valor={(s) => s.leads} />
         <BarrasPorSemana titulo="Vendas" id="grafico-vendas" semanas={p.semanas} valor={(s) => s.vendas} />
-      </section>
+      </Cartao>
 
-      <section className="cartao" aria-labelledby="titulo-funil-agora">
-        <h2 id="titulo-funil-agora">Funil agora</h2>
+      <Cartao titulo="Funil agora">
         <BarrasDeitadas itens={p.funil.map((f) => ({ rotulo: ROTULO_ETAPA[f.etapa], total: f.total }))} vazio="Nenhum cliente ativo." />
         <h3>Por que perdemos</h3>
         <BarrasDeitadas
@@ -150,7 +149,7 @@ export function GraficosDoPainel({ p }: { p: Painel }) {
         />
         <h3>Objeções mais comuns</h3>
         <BarrasDeitadas itens={p.objecoes.map((o) => ({ rotulo: o.objecao, total: o.total }))} vazio="Nenhuma objeção anotada nas fichas." />
-      </section>
+      </Cartao>
     </div>
   );
 }

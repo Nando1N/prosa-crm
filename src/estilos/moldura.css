@@ -1,0 +1,411 @@
+/* Estrutura: barra de cima e barra de baixo no celular; menu lateral no computador. */
+
+.sistema {
+  min-height: 100dvh;
+}
+
+.marca {
+  display: inline-flex;
+  color: inherit;
+  margin: 0;
+  text-decoration: none;
+}
+.logo {
+  display: block;
+  flex: none;
+}
+
+/* Os três pontos: o único movimento próprio da marca. Só opacidade, sem mexer no layout. */
+.pontos {
+  display: inline-flex;
+  gap: 0.2em;
+  align-items: center;
+}
+.pontos span {
+  width: 0.32em;
+  height: 0.32em;
+  border-radius: 50%;
+  background: currentColor;
+}
+.pontos span,
+.marca-pontos circle {
+  animation: pontos 1.1s ease-in-out infinite;
+}
+.pontos span:nth-child(2),
+.marca-pontos circle:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.pontos span:nth-child(3),
+.marca-pontos circle:nth-child(3) {
+  animation-delay: 0.3s;
+}
+.entrada .marca-pontos circle {
+  animation-iteration-count: 2;
+}
+@keyframes pontos {
+  0%, 60%, 100% { opacity: 1; }
+  30% { opacity: 0.25; }
+}
+
+.topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem clamp(0.75rem, 3vw, 1.5rem);
+  background: var(--moldura);
+  color: var(--moldura-texto);
+  padding-top: calc(0.6rem + env(safe-area-inset-top));
+  position: sticky;
+  top: 0;
+  z-index: 15;
+}
+
+.quem {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--moldura-2);
+  color: var(--moldura-texto);
+  font-weight: 700;
+  font-size: 0.8rem;
+  flex: none;
+}
+.quem-nome {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+  font-size: 0.9rem;
+  min-width: 0;
+}
+.quem-nome small {
+  color: var(--moldura-suave);
+}
+/* Sair, dentro da moldura: discreto, sem disputar com a ação principal. */
+.topo .botao.claro,
+.navegacao-rodape .botao.claro {
+  background: transparent;
+  color: var(--moldura-texto);
+  border-color: var(--moldura-borda);
+}
+.topo .botao.claro:hover,
+.navegacao-rodape .botao.claro:hover {
+  background: var(--moldura-2);
+}
+.topo .botao.claro {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+}
+.topo :focus-visible,
+.navegacao-rodape :focus-visible,
+.navegacao-marca:focus-visible {
+  box-shadow: 0 0 0 2px var(--moldura), 0 0 0 4px var(--laranja);
+}
+
+/* Navegação: barra de baixo (celular) */
+.navegacao {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 20;
+  background: var(--superficie);
+  border-top: 1px solid var(--borda);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.navegacao ul {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  align-items: center;
+  list-style: none;
+  margin: 0;
+  padding: 0 0.25rem;
+  height: var(--barra);
+}
+.navegacao a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.35rem 0.1rem;
+  color: var(--suave);
+  text-decoration: none;
+  font-size: 0.72rem;
+  font-weight: 500;
+  border-radius: var(--raio-pequeno);
+}
+.navegacao a .icone {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+.navegacao a[aria-current="page"] {
+  color: var(--destaque);
+  font-weight: 600;
+}
+.navegacao .navegacao-marca,
+.navegacao .navegacao-rodape {
+  display: none;
+}
+.botao-mais {
+  display: grid;
+  place-items: center;
+  width: 3.4rem;
+  height: 3.4rem;
+  margin: -1.4rem auto 0;
+  border-radius: 50%;
+  border: 4px solid var(--superficie);
+  background: var(--acao);
+  color: var(--acao-texto);
+  cursor: pointer;
+}
+.botao-mais .icone {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+.botao-mais-rotulo {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+main#conteudo {
+  width: 100%;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: clamp(1rem, 3vw, 2rem) clamp(0.75rem, 3vw, 2rem) calc(var(--barra) + 2.5rem);
+}
+
+/* Computador: menu lateral fixo, sem barra de baixo. */
+@media (min-width: 960px) {
+  .sistema {
+    display: grid;
+    grid-template-columns: 15.5rem minmax(0, 1fr);
+  }
+  .sistema > .topo {
+    display: none;
+  }
+  .navegacao {
+    position: sticky;
+    top: 0;
+    inset: auto;
+    height: 100dvh;
+    border-top: none;
+    background: var(--moldura);
+    color: var(--moldura-texto);
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding: 1.25rem 0.85rem;
+  }
+  .navegacao a.navegacao-marca {
+    color: var(--moldura-texto);
+    background: none;
+    display: block;
+    padding: 0.35rem 0.6rem;
+  }
+  .navegacao ul {
+    grid-auto-flow: row;
+    grid-auto-rows: auto;
+    height: auto;
+    gap: 0.2rem;
+    padding: 0;
+    align-content: start;
+  }
+  .navegacao a {
+    flex-direction: row;
+    gap: 0.7rem;
+    padding: 0.6rem 0.75rem;
+    font-size: 0.95rem;
+    color: var(--moldura-suave);
+    transition: background var(--rapido) var(--curva), color var(--rapido) var(--curva);
+  }
+  .navegacao a .icone {
+    width: 1.2rem;
+    height: 1.2rem;
+  }
+  .navegacao a:hover {
+    background: var(--moldura-2);
+    color: var(--moldura-texto);
+  }
+  .navegacao a[aria-current="page"] {
+    background: var(--moldura-2);
+    color: var(--moldura-texto);
+  }
+  .navegacao a[aria-current="page"] .icone {
+    color: var(--laranja);
+  }
+  .navegacao li.mais {
+    order: -1;
+    margin-bottom: 0.5rem;
+  }
+  .botao-mais {
+    width: 100%;
+    height: auto;
+    margin: 0;
+    border: none;
+    border-radius: var(--raio-pequeno);
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+    padding: 0.7rem 0.9rem;
+    font: inherit;
+    font-weight: 600;
+    box-shadow: none;
+  }
+  .botao-mais .icone {
+    width: 1.2rem;
+    height: 1.2rem;
+  }
+  .botao-mais-rotulo {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+  .navegacao .navegacao-rodape {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: auto;
+    padding: 0.9rem 0.35rem 0;
+    border-top: 1px solid var(--moldura-borda);
+  }
+  main#conteudo {
+    padding-bottom: 4rem;
+  }
+}
+
+/* A folha do botão +: sobe de baixo no celular, centralizada no computador. */
+.folha {
+  border: none;
+  padding: 0;
+  margin: auto auto 0;
+  width: 100%;
+  max-width: 34rem;
+  background: var(--superficie);
+  color: var(--texto);
+  border-radius: var(--raio) var(--raio) 0 0;
+  box-shadow: var(--sombra-alta);
+}
+.folha::backdrop {
+  background: rgb(10 11 16 / 45%);
+}
+@media (min-width: 640px) {
+  .folha {
+    margin: auto;
+    border-radius: var(--raio);
+  }
+}
+.folha-conteudo {
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom));
+}
+.folha-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.folha-topo h2 {
+  font-size: 1.15rem;
+}
+.opcoes-mais {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.opcao-mais {
+  display: grid;
+  gap: 0.35rem;
+  align-content: start;
+  height: 100%;
+  padding: 0.9rem;
+  border-radius: var(--raio-pequeno);
+  border: 1px solid var(--borda);
+  background: var(--fundo);
+  color: var(--texto);
+  text-decoration: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.opcao-mais:hover {
+  border-color: var(--destaque);
+}
+.opcao-mais .icone {
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--destaque);
+}
+.opcao-mais strong {
+  font-size: 0.98rem;
+}
+.opcao-mais small {
+  color: var(--suave);
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+.botao-fechar {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  border: 1px solid var(--borda);
+  background: var(--superficie);
+  color: var(--texto);
+  cursor: pointer;
+}
+
+.pagina {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+.cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.cabecalho h1 {
+  font-size: clamp(1.5rem, 4vw, 2rem);
+}
+.cabecalho p {
+  margin: 0.25rem 0 0;
+}
+.cabecalho .etiquetas {
+  margin-top: 0.5rem;
+}
+.cabecalho p:first-letter {
+  text-transform: uppercase;
+}
+
+.cartao {
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra);
+  padding: 1rem;
+}
+
+.vazio {
+  color: var(--suave);
+  text-align: center;
+  padding: 2rem 1rem;
+}

@@ -1,0 +1,88 @@
+/* RN-26 e RN-27: a conversa do WhatsApp do Prosa na ficha. */
+.whatsapp {
+  display: grid;
+  gap: 0.85rem;
+}
+.whatsapp-atendimento {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: var(--raio-pequeno);
+  background: var(--superficie-2);
+}
+.whatsapp-atendimento.com-assistente {
+  background: var(--destaque-suave);
+}
+.whatsapp-atendimento p {
+  flex: 1 1 14rem;
+  margin: 0;
+  font-size: 0.92rem;
+}
+.whatsapp-mensagens {
+  list-style: none;
+  margin: 0;
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-height: 26rem;
+  overflow-y: auto;
+  border-radius: var(--raio-pequeno);
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+}
+.balao {
+  display: grid;
+  gap: 0.15rem;
+  max-width: min(85%, 32rem);
+  padding: 0.5rem 0.7rem;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+  background: var(--superficie-2);
+}
+.balao.do-cliente {
+  align-self: flex-start;
+  border-top-left-radius: 4px;
+}
+.balao.do-prosa {
+  align-self: flex-end;
+  border-top-right-radius: 4px;
+  background: var(--destaque-suave);
+}
+.balao.nao-entregue {
+  background: var(--alerta-suave);
+}
+.balao-autor {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--suave);
+}
+.balao-texto {
+  white-space: pre-wrap;
+}
+.balao-rodape {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  font-size: 0.72rem;
+  color: var(--suave);
+}
+.balao-rodape .lida {
+  color: var(--frio);
+}
+.balao-erro {
+  color: var(--alerta);
+  font-size: 0.78rem;
+}
+
+/* RN-28: o valor FIPE na ficha. */
+.fipe-valor strong {
+  font-size: 1.35rem;
+  font-variant-numeric: tabular-nums;
+}

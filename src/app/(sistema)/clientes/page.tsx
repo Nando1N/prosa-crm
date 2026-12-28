@@ -4,8 +4,9 @@ import { bancoDoUsuario } from "@/banco/servidor";
 import { hojeEmSaoPaulo } from "@/motor/datas";
 import { paraClienteDoDia } from "@/banco/clientes";
 import { estaEsfriando } from "@/motor/esfriando";
-import { ETAPAS, type Etapa, ROTULO_ETAPA, ROTULO_TEMPERATURA, type Temperatura } from "@/motor/funil";
+import { ETAPAS, type Etapa, ROTULO_ETAPA } from "@/motor/funil";
 import { formatarTelefone } from "@/motor/telefone";
+import { Cabecalho, EtiquetaDaEtapa, EtiquetaDaTemperatura } from "@/componentes/base";
 
 export const metadata = { title: "Clientes · Prosa" };
 
@@ -43,15 +44,15 @@ export default async function Clientes({ searchParams }: PageProps<"/clientes">)
 
   return (
     <div className="pagina">
-      <header className="cabecalho">
-        <div>
-          <h1>Clientes</h1>
-          <p className="suave">{gestor ? "Todos os clientes do time." : "Os seus clientes."}</p>
-        </div>
-        <Link className="botao" href="/clientes/novo">
-          Novo cliente
-        </Link>
-      </header>
+      <Cabecalho
+        titulo="Clientes"
+        apoio={gestor ? "Todos os clientes do time." : "Os seus clientes."}
+        acao={
+          <Link className="botao" href="/clientes/novo">
+            Novo cliente
+          </Link>
+        }
+      />
 
       <form className="filtros cartao" role="search">
         <label className="campo">
@@ -113,8 +114,8 @@ export default async function Clientes({ searchParams }: PageProps<"/clientes">)
                 </div>
                 <div className="etiquetas">
                   {esfriando && <span className="etiqueta esfriando">Esfriando</span>}
-                  <span className={`etiqueta temperatura-${c.temperatura}`}>{ROTULO_TEMPERATURA[c.temperatura as Temperatura]}</span>
-                  <span className={`etiqueta etapa-${c.etapa}`}>{ROTULO_ETAPA[c.etapa as Etapa]}</span>
+                  <EtiquetaDaTemperatura temperatura={c.temperatura} />
+                  <EtiquetaDaEtapa etapa={c.etapa} />
                 </div>
               </Link>
             </li>

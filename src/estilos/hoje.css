@@ -1,0 +1,47 @@
+/* Hoje */
+
+.grupo {
+  display: grid;
+  gap: 0.75rem;
+}
+.grupo h2 {
+  font-size: 1.1rem;
+}
+.lista-hoje {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.cliente-hoje {
+  display: grid;
+  gap: 0.6rem;
+}
+.cliente-hoje-topo,
+.cliente-hoje-acao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.cliente-hoje-acao {
+  border-top: 1px solid var(--borda);
+  padding-top: 0.6rem;
+}
+.cliente-hoje .mensagem-curta {
+  flex: 1 1 16rem;
+  min-width: 0;
+  margin: 0;
+  color: var(--texto);
+  font-size: 0.9rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.cliente-hoje p {
+  margin: 0.15rem 0 0;
+  color: var(--suave);
+}

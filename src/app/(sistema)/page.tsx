@@ -4,7 +4,8 @@ import { paraClienteDoDia } from "@/banco/clientes";
 import { exigirPerfil } from "@/banco/sessao";
 import { bancoDoUsuario } from "@/banco/servidor";
 import { hojeEmSaoPaulo } from "@/motor/datas";
-import { ETAPAS_ATIVAS, ROTULO_ETAPA, ROTULO_TEMPERATURA } from "@/motor/funil";
+import { ETAPAS_ATIVAS, ROTULO_ETAPA } from "@/motor/funil";
+import { Cabecalho, EtiquetaDaTemperatura } from "@/componentes/base";
 import { BotaoWhatsApp } from "@/componentes/botao-whatsapp";
 import { mensagemDoDia, montarHoje } from "@/motor/hoje";
 import { numerosDoDia, radarPessoal, saudacao, type TipoAlerta } from "@/motor/radar";
@@ -44,19 +45,15 @@ export default async function Hoje() {
 
   return (
     <div className="pagina">
-      <header className="cabecalho">
-        <div>
-          <h1>
-            {saudacao()}, {primeiroNome}
-          </h1>
-          <p className="suave">
-            Hoje, {dataPorExtenso} · {total === 0 ? "ninguém para chamar" : total === 1 ? "1 cliente para cuidar" : `${total} clientes para cuidar`}
-          </p>
-        </div>
-        <Link className="botao" href="/conversa">
-          Trazer conversa
-        </Link>
-      </header>
+      <Cabecalho
+        titulo={`${saudacao()}, ${primeiroNome}`}
+        apoio={`Hoje, ${dataPorExtenso} · ${total === 0 ? "ninguém para chamar" : total === 1 ? "1 cliente para cuidar" : `${total} clientes para cuidar`}`}
+        acao={
+          <Link className="botao" href="/conversa">
+            Trazer conversa
+          </Link>
+        }
+      />
       <ul className="numeros-do-dia" aria-label="Seus números">
         <li className="numero">
           <Users className="icone" aria-hidden />
@@ -121,7 +118,7 @@ export default async function Hoje() {
                       <p>{motivo}</p>
                     </div>
                     <div className="etiquetas">
-                      <span className={`etiqueta temperatura-${cliente.temperatura}`}>{ROTULO_TEMPERATURA[cliente.temperatura]}</span>
+                      <EtiquetaDaTemperatura temperatura={cliente.temperatura} />
                       <span className="etiqueta">{ROTULO_ETAPA[cliente.etapa]}</span>
                     </div>
                   </div>

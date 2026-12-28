@@ -1,0 +1,125 @@
+/* Botões e campos */
+
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.1rem;
+  border-radius: var(--raio-pequeno);
+  border: 1px solid transparent;
+  background: var(--acao);
+  color: var(--acao-texto);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  text-align: center;
+  transition: background var(--rapido) var(--curva), transform var(--rapido) var(--curva);
+}
+.botao:hover {
+  background: var(--acao-forte);
+}
+.botao:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.botao.perigo:hover {
+  background: color-mix(in srgb, var(--perigo) 88%, var(--texto));
+}
+.botao:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.botao.claro {
+  background: var(--superficie);
+  color: var(--texto);
+  border-color: var(--borda);
+}
+.botao.claro:hover {
+  background: var(--superficie-2);
+}
+.botao.perigo {
+  background: var(--perigo);
+  color: var(--perigo-texto);
+}
+.botao.pequeno {
+  min-height: 2.25rem;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.9rem;
+}
+/* Numa lista, a ação de risco aparece sem competir com o resto; só enche no uso. */
+.botao.perigo.pequeno:not(:hover, :focus-visible) {
+  background: transparent;
+  color: var(--perigo);
+  border-color: var(--borda-campo);
+}
+.botao[aria-disabled="true"] {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.formulario {
+  display: grid;
+  gap: 1rem;
+}
+.campo {
+  display: grid;
+  gap: 0.35rem;
+  /* Numa linha de campos, o campo sem dica não estica para a altura do vizinho. */
+  align-content: start;
+}
+.campo > span {
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+.campo small {
+  color: var(--suave);
+}
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--raio-pequeno);
+  border: 1px solid var(--borda-campo);
+  background: var(--superficie);
+}
+textarea {
+  min-height: 8rem;
+  resize: vertical;
+}
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  border-color: var(--destaque);
+}
+[aria-invalid="true"] {
+  border-color: var(--perigo);
+}
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.recado {
+  margin: 0;
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--raio-pequeno);
+}
+.recado.erro {
+  background: var(--perigo-suave);
+  color: var(--perigo);
+}
+.recado.ok {
+  background: var(--ok-suave);
+  color: var(--ok);
+}
+.recado.alerta {
+  background: var(--alerta-suave);
+  color: var(--alerta);
+}

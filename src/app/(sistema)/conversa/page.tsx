@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { exigirPerfil } from "@/banco/sessao";
 import { bancoDoUsuario } from "@/banco/servidor";
+import { Cabecalho } from "@/componentes/base";
 import { TrazerConversa } from "@/componentes/nova-conversa";
 import { hojeEmSaoPaulo } from "@/motor/datas";
 import { conversaDeExemplo } from "@/motor/exemplo";
@@ -33,12 +34,7 @@ export default async function Conversa() {
 
   return (
     <div className="pagina estreita">
-      <header className="cabecalho">
-        <div>
-          <h1>Trazer conversa</h1>
-          <p className="suave">Voltou do WhatsApp? Cole ou importe a conversa. O Prosa acha o cliente e a IA atualiza a ficha.</p>
-        </div>
-      </header>
+      <Cabecalho titulo="Trazer conversa" apoio="Voltou do WhatsApp? Cole ou importe a conversa. O Prosa acha o cliente e a IA atualiza a ficha." />
       <section className="cartao">
         <TrazerConversa
           acao={trazerConversaDoMenu}

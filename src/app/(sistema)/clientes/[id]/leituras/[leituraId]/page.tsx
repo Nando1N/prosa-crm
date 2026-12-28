@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { exigirPerfil } from "@/banco/sessao";
 import { bancoDoUsuario } from "@/banco/servidor";
 import type { Json } from "@/banco/tipos";
+import { Cabecalho, Cartao } from "@/componentes/base";
 import { BotaoDeAcao } from "@/componentes/botao-de-acao";
 import { ROTULO_CAMPO } from "@/componentes/linha-do-tempo";
 import { valorLegivel } from "@/componentes/valor-legivel";
@@ -54,15 +55,11 @@ export default async function LeituraDaConversa({ params }: PageProps<"/clientes
 
   return (
     <div className="pagina estreita">
-      <header className="cabecalho">
-        <div>
-          <Link href={voltar} className="voltar">
-            ← {leitura.cliente.nome}
-          </Link>
-          <h1>O que a conversa disse</h1>
-          {leitura.modelo === "exemplo" && <p className="suave">Leitura de exemplo, criada com os dados de demonstração.</p>}
-        </div>
-      </header>
+      <Cabecalho
+        titulo="O que a conversa disse"
+        apoio={leitura.modelo === "exemplo" && "Leitura de exemplo, criada com os dados de demonstração."}
+        voltar={{ href: voltar, rotulo: leitura.cliente.nome }}
+      />
 
       {leitura.erro ? (
         <section className="cartao alerta">
@@ -102,8 +99,7 @@ export default async function LeituraDaConversa({ params }: PageProps<"/clientes
             </section>
           )}
 
-          <section className="cartao" aria-labelledby="titulo-aplicadas">
-            <h2 id="titulo-aplicadas">Já entrou na ficha</h2>
+          <Cartao titulo="Já entrou na ficha">
             {aplicadas.length === 0 ? (
               <p className="suave">Nada mudou sozinho nesta leitura.</p>
             ) : (
@@ -120,17 +116,16 @@ export default async function LeituraDaConversa({ params }: PageProps<"/clientes
                 ))}
               </ul>
             )}
-          </section>
+          </Cartao>
 
           {leitura.duvidas.length > 0 && (
-            <section className="cartao" aria-labelledby="titulo-duvidas">
-              <h2 id="titulo-duvidas">Vale perguntar ao cliente</h2>
+            <Cartao titulo="Vale perguntar ao cliente">
               <ul className="lista-simples">
                 {leitura.duvidas.map((d) => (
                   <li key={d}>{d}</li>
                 ))}
               </ul>
-            </section>
+            </Cartao>
           )}
 
           {(decididas.length > 0 || descartadas.length > 0) && (

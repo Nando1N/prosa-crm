@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { paraClienteDoDia } from "@/banco/clientes";
 import { exigirPerfil } from "@/banco/sessao";
 import { bancoDoUsuario } from "@/banco/servidor";
+import { Cabecalho, Cartao, EtiquetaDaEtapa, EtiquetaDaTemperatura } from "@/componentes/base";
 import { BotaoWhatsApp } from "@/componentes/botao-whatsapp";
 import { CamposDaFicha } from "@/componentes/campos-da-ficha";
 import { Campo, Formulario } from "@/componentes/formulario";
@@ -11,7 +12,7 @@ import { Abas } from "@/componentes/abas";
 import { MudarEtapa } from "@/componentes/mudar-etapa";
 import { hojeEmSaoPaulo } from "@/motor/datas";
 import { estaEsfriando } from "@/motor/esfriando";
-import { type Etapa, ROTULO_ETAPA, ROTULO_MOTIVO_PERDA, ROTULO_TEMPERATURA, type MotivoPerda, type Temperatura } from "@/motor/funil";
+import { type Etapa, type MotivoPerda, ROTULO_MOTIVO_PERDA } from "@/motor/funil";
 import { grupoDoCliente, mensagemDoDia, motivoDoCliente } from "@/motor/hoje";
 import { formatarTelefone } from "@/motor/telefone";
 import { BotaoDeAcao } from "@/componentes/botao-de-acao";
@@ -93,21 +94,18 @@ export default async function FichaDoCliente({ params }: PageProps<"/clientes/[i
 
   return (
     <div className="pagina">
-      <header className="cabecalho">
-        <div>
-          <Link href="/clientes" className="voltar">
-            ← Clientes
-          </Link>
-          <h1>{cliente.nome}</h1>
-          <div className="etiquetas">
-            <span className={`etiqueta etapa-${etapa}`}>{ROTULO_ETAPA[etapa]}</span>
-            <span className={`etiqueta temperatura-${cliente.temperatura}`}>{ROTULO_TEMPERATURA[cliente.temperatura as Temperatura]}</span>
-            {estaEsfriando(doDia, hoje) && <span className="etiqueta esfriando">Esfriando</span>}
-            {perfil.papel === "gestor" && cliente.consultor && <span className="etiqueta">Consultor: {cliente.consultor.nome}</span>}
-          </div>
+      <Cabecalho
+        titulo={cliente.nome}
+        voltar={{ href: "/clientes", rotulo: "Clientes" }}
+        acao={<BotaoWhatsApp telefone={cliente.telefone} mensagem={mensagem} registrar={registrarContato.bind(null, id)} />}
+      >
+        <div className="etiquetas">
+          <EtiquetaDaEtapa etapa={etapa} />
+          <EtiquetaDaTemperatura temperatura={cliente.temperatura} />
+          {estaEsfriando(doDia, hoje) && <span className="etiqueta esfriando">Esfriando</span>}
+          {perfil.papel === "gestor" && cliente.consultor && <span className="etiqueta">Consultor: {cliente.consultor.nome}</span>}
         </div>
-        <BotaoWhatsApp telefone={cliente.telefone} mensagem={mensagem} registrar={registrarContato.bind(null, id)} />
-      </header>
+      </Cabecalho>
 
       <div className="ficha">
         <div className="ficha-principal">
@@ -183,8 +181,7 @@ export default async function FichaDoCliente({ params }: PageProps<"/clientes/[i
                     />
 
                     {(cliente.resumo || cliente.objecoes.length > 0 || cliente.interesses.length > 0) && (
-                      <section className="cartao" aria-labelledby="titulo-resumo">
-                        <h2 id="titulo-resumo">O que se sabe</h2>
+                      <Cartao titulo="O que se sabe">
                         {cliente.resumo && <p>{cliente.resumo}</p>}
                         {cliente.objecoes.length > 0 && (
                           <p>
@@ -196,7 +193,7 @@ export default async function FichaDoCliente({ params }: PageProps<"/clientes/[i
                             <strong>Interesses:</strong> {cliente.interesses.join(" · ")}
                           </p>
                         )}
-                      </section>
+                      </Cartao>
                     )}
                   </>
                 ),
@@ -207,8 +204,7 @@ export default async function FichaDoCliente({ params }: PageProps<"/clientes/[i
                 conteudo: (
                   <>
                     {cliente.whatsapp_id && (
-                      <section className="cartao" aria-labelledby="titulo-whatsapp">
-                        <h2 id="titulo-whatsapp">WhatsApp do Prosa</h2>
+                      <Cartao titulo="WhatsApp do Prosa">
                         <ConversaWhatsapp
                           mensagens={[...(doWhatsapp.data ?? [])].reverse()}
                           atendimento={cliente.atendimento}
@@ -220,23 +216,21 @@ export default async function FichaDoCliente({ params }: PageProps<"/clientes/[i
                           ligarAssistente={mudarAtendimento.bind(null, id, "assistente")}
                           assumir={mudarAtendimento.bind(null, id, "consultor")}
                         />
-                      </section>
+                      </Cartao>
                     )}
 
-                    <section className="cartao" aria-labelledby="titulo-conversa">
-                      <h2 id="titulo-conversa">Trazer conversa do WhatsApp</h2>
+                    <Cartao titulo="Trazer conversa do WhatsApp">
                       <NovaConversa
                         acao={trazerConversa.bind(null, id)}
                         nomeDoConsultor={cliente.consultor?.nome ?? perfil.nome}
                         exemplo={conversaDeExemplo(cliente.nome, cliente.consultor?.nome ?? perfil.nome)}
                         restantes={textoRestantes}
                       />
-                    </section>
+                    </Cartao>
 
-                    <section className="cartao" aria-labelledby="titulo-audio">
-                      <h2 id="titulo-audio">Áudio</h2>
+                    <Cartao titulo="Áudio">
                       <NovoAudio acao={trazerAudio.bind(null, id)} />
-                    </section>
+                    </Cartao>
                   </>
                 ),
               },
@@ -245,10 +239,9 @@ export default async function FichaDoCliente({ params }: PageProps<"/clientes/[i
                 rotulo: "Histórico",
                 contador: (conversas.data ?? []).length,
                 conteudo: (
-                  <section className="cartao" aria-labelledby="titulo-historico">
-                    <h2 id="titulo-historico">Histórico</h2>
+                  <Cartao titulo="Histórico">
                     <LinhaDoTempo nomes={nomes} clienteId={id} lerDeNovo={lerDeNovo.bind(null, id)} conversas={conversas.data ?? []} eventos={eventos.data ?? []} leituras={leituras.data ?? []} />
-                  </section>
+                  </Cartao>
                 ),
               },
             ]}
@@ -256,14 +249,12 @@ export default async function FichaDoCliente({ params }: PageProps<"/clientes/[i
         </div>
 
         <aside className="ficha-lateral">
-          <section className="cartao" aria-labelledby="titulo-etapa">
-            <h2 id="titulo-etapa">Etapa</h2>
+          <Cartao titulo="Etapa">
             <MudarEtapa acao={mudarEtapa.bind(null, id)} etapaAtual={etapa} />
-          </section>
+          </Cartao>
 
           {perfil.papel === "gestor" && (
-            <section className="cartao" aria-labelledby="titulo-transferir">
-              <h2 id="titulo-transferir">Consultor</h2>
+            <Cartao titulo="Consultor">
               <Formulario acao={transferirCliente.bind(null, id)} botao="Passar o cliente">
                 <Campo rotulo="Passar para" dica="O novo consultor vê o histórico inteiro; o antigo deixa de ver.">
                   <select name="consultor_id" defaultValue={cliente.consultor_id}>
@@ -279,17 +270,16 @@ export default async function FichaDoCliente({ params }: PageProps<"/clientes/[i
                   </select>
                 </Campo>
               </Formulario>
-            </section>
+            </Cartao>
           )}
 
-          <section className="cartao" aria-labelledby="titulo-contar">
-            <h2 id="titulo-contar">Contar ao Prosa</h2>
+          <Cartao titulo="Contar ao Prosa">
             <Formulario acao={contarAoProsa.bind(null, id)} botao="Contar ao Prosa" limparAoConcluir>
               <Campo rotulo="Como foi" dica="Uma ligação, uma visita, com as suas palavras. O Prosa propõe a etapa, as objeções e o próximo passo; você confirma.">
                 <textarea name="texto" rows={3} maxLength={2000} placeholder="Ex.: liguei, achou a adesão cara, vai ver com a esposa e me responde sexta." />
               </Campo>
             </Formulario>
-          </section>
+          </Cartao>
 
           <details className="cartao">
             <summary>

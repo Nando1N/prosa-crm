@@ -1,7 +1,7 @@
 "use client";
 
 import { startTransition, useActionState, useEffect, useId, useRef, type ReactNode } from "react";
-import { Pontos } from "./marca";
+import { BotaoEnviar } from "./base";
 
 /** O que a ação do servidor responde. `campo` é o name do campo errado: a tela marca e leva o cursor até ele. */
 export type Retorno = { erro?: string; ok?: string; aviso?: string; campo?: string } | null;
@@ -98,9 +98,7 @@ export function Formulario({
         </p>
       )}
       <div className="acoes">
-        <button className="botao" disabled={enviando} aria-busy={enviando || undefined}>
-          {enviando ? <>Um instante<Pontos /></> : botao}
-        </button>
+        <BotaoEnviar enviando={enviando}>{botao}</BotaoEnviar>
       </div>
     </form>
   );

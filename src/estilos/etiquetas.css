@@ -1,0 +1,36 @@
+/* Etiquetas */
+
+.etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-self: center;
+  gap: 0.35rem;
+}
+.etiqueta {
+  display: inline-block;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: var(--superficie-2);
+  color: var(--suave);
+  white-space: nowrap;
+}
+.temperatura-quente {
+  background: var(--quente-suave);
+  color: var(--quente);
+}
+.temperatura-morno {
+  background: var(--alerta-suave);
+  color: var(--alerta);
+}
+.temperatura-frio {
+  background: var(--frio-suave);
+  color: var(--frio);
+}
+.contador {
+  font-size: 0.85rem;
+  color: var(--suave);
+  font-weight: 600;
+}

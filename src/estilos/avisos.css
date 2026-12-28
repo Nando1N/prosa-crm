@@ -1,0 +1,63 @@
+/* Campo com botão dentro: a senha. */
+.campo > label {
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+.campo > .campo-com-botao {
+  position: relative;
+  display: block;
+}
+.campo-com-botao input {
+  width: 100%;
+  padding-right: 3rem;
+}
+.campo-com-botao button {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 2.75rem;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: var(--raio-pequeno);
+  background: none;
+  color: var(--suave);
+  cursor: pointer;
+}
+.campo-com-botao button:hover {
+  color: var(--texto);
+}
+
+/* Erro e não encontrado. */
+.tela-de-aviso {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.75rem;
+  min-height: 70dvh;
+  padding: 2rem 1.25rem;
+  text-align: center;
+}
+.tela-de-aviso p {
+  margin: 0;
+  max-width: 28rem;
+}
+.tela-de-aviso .acoes {
+  justify-content: center;
+  margin-top: 0.75rem;
+}
+
+/* RN-31: aviso de cota da IA, no topo de toda tela. */
+.aviso-da-cota {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+  overflow-wrap: anywhere;
+}
+.aviso-da-cota .icone {
+  flex: none;
+  margin-top: 0.15rem;
+}
+.aviso-da-cota p {
+  margin: 0;
+}
