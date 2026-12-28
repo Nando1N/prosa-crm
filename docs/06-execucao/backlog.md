@@ -1,7 +1,7 @@
 ---
 tags: [execucao, backlog]
 status: vivo
-atualizado: 2026-12-27
+atualizado: 2026-12-28
 ---
 
 # Backlog
@@ -39,16 +39,33 @@ A ordem segue uma regra: **publicar cedo**. O app vai para a Vercel no fim do di
 O PDF pede: **"Faça pouco, completo e funcionando, em vez de muito pela metade."** O WhatsApp oficial já funciona de verdade (mensagem real em 27/12, às 23h13). Então o dia 28 fecha o que impressiona em volta dele e corta o resto. Ordem:
 
 1. **Manhã · WhatsApp completo**
-   - [ ] **T43** (P0) Token do usuário do sistema (longa duração), na Vercel; cadastrar o número do dono como destinatário. Precisa do dono.
+   - [x] **T43** (P0) Token do usuário do sistema (longa duração), na Vercel. *Feito, e melhor que o plano: em vez de cadastrar destinatários no número de teste, o dono comprou um chip e o número real **+55 11 96335-9114** foi registrado na Cloud API. Responde a qualquer celular.*
    - [x] **T32** (P0) Caixa de conversa na ficha (entrada e saída) e **Responder pelo Prosa** na janela de 24 horas, com "lido" e "digitando".
    - [x] **T44** (P0) **Assistente responde o lead** ([0012](../05-decisoes/adr/0012-ia-responde-no-whatsapp.md)): regra antes da IA, filtro de número e link, tetos, passagem para o consultor, liga e desliga por cliente.
    - [x] **T45** (P0) **FIPE e cotação** ([0013](../05-decisoes/adr/0013-fipe-e-cotacao.md)): consulta com cache, faixa quando há várias versões, tabela de preços do gestor, proposta na ficha e na resposta do copiloto.
 2. **Tarde · Painéis**
    - [x] **T34**, **T35**, **T36**, **T37**, **T39** (P0) Indicadores, metas, Painel do gestor, Meu desempenho e semente com 90 dias de história.
 3. **Fim da tarde · Entregar** (até umas 20h)
-   - [ ] **T41**, **T42**, **T19** (P0) Testes, manual e observações (com o limite do número de teste explicado), vídeo da mensagem chegando, semear, conferência no celular e em aba anônima. Entregar.
+   - [ ] **T41**, **T42**, **T19** (P0) Testes, manual e observações, vídeo da mensagem chegando, semear, conferência no celular e em aba anônima. Entregar. *Manual, README e observações reescritos (#84); fotos a refazer depois dos últimos PRs de tela; vídeo, semear final e T19 pendentes.*
 
 **Cortados do dia 28** (ficam nas observações como próximos passos): T26 print, T27 Fale com o Prosa, T28 campos novos além de FIPE, T31 foto, T38 Radar do gestor (o pessoal já existe), T40 app instalável. Se sobrar tempo, T26 é o primeiro a voltar.
+
+## Dia 28 · tarde, o que entrou além do plano
+
+Trabalho técnico (esta sessão):
+
+- [x] **#63** Aviso em toda tela quando a cota gratuita da IA acaba, dizendo que não é falha do Prosa (RN-31). Limite subiu para 40 leituras por pessoa.
+- [x] **#74** Assistente mais humano, triagem do número novo (proteção vira lead; bolo recebe resposta educada; spam, golpe e ofensa ficam sem resposta), FIPE de carros, motos e caminhões e "não atendemos" para barco e afins (RN-37).
+- [x] **#77** "Um especialista nosso vai entrar em contato", horário comercial na primeira mensagem, SAIR sempre confirmado e semear que não derruba a sessão.
+- [x] **#80** Resumo da ficha do cliente inteiro e marca deduzida pelo modelo.
+- [x] **#84** Manual, README e observações com o produto de hoje; conversa de exemplo com as falas atuais.
+
+Telas (sessão de design, em paralelo):
+
+- [x] **#61** Identidade da marca prosa. ([0014](../05-decisoes/adr/0014-identidade-da-marca.md)); **#65** máscaras, telas de erro e peças de base ([0015](../05-decisoes/adr/0015-telas-em-pecas.md)).
+- [x] **#68** Painel que compara períodos, filtra por consultor e tem o Radar do time (RN-32, RN-33).
+- [x] **#70** Perfil, gestão do time e tabela de preços (RN-35, RN-36); **#72** funil que arrasta, com Desfazer; **#79** entrada viva, busca rápida e filtros (RN-34).
+- [ ] Em andamento: #83 temas, Novo cliente em passos, #82 Clientes no banco, menu lateral.
 
 ## Dia 28 · Prosa 2 (plano original)
 
@@ -72,7 +89,7 @@ O plano está em [Prosa 2](../01-produto/prosa-2.md). Ordem por impacto; cada bl
 - [x] **T29** (P0) Configurar o app na Meta, número de teste, usuário do sistema e webhook, seguindo o [passo a passo](../03-tecnico/whatsapp-oficial.md#passo-a-passo-da-configuração-dia-28-com-o-dono). Precisa do dono (conta e códigos). Nenhum cartão. *Feito em 27/12 à noite: app publicado, número de teste, webhook verificado e assinado em `messages`, segredo e token temporário na Vercel. Falta o token de longa duração (T43).*
 - [x] **T30** (P0) Rota `/api/whatsapp`: desafio, assinatura, sem repetição pelo `wamid`, cliente pelo telefone ou lead novo distribuído, mensagem gravada, leitura pela IA. Migração (`origem` whatsapp, `wamid`, janela de 24 h). Testes com payloads da documentação. *Feito (RN-25) e conferido com mensagem real.*
 - [ ] **T31** (P0) Áudio e foto que chegam pelo WhatsApp: baixar a mídia e transcrever ou ler. *Áudio feito junto com a T30; foto ainda entra só como "[foto]".*
-- [ ] **T32** (P1) Caixa de conversa na ficha e **Responder pelo Prosa** (texto livre na janela de 24 horas; "digitando" e lido). Fora da janela, avisar e oferecer o `wa.me`.
+- [x] **T32** (P1) Caixa de conversa na ficha e **Responder pelo Prosa** (texto livre na janela de 24 horas; "digitando" e lido). Fora da janela, avisar e oferecer o `wa.me`.
 - [x] **T33** (P1) Página `/privacidade` (pedida pela Meta para o modo Live) e aviso de LGPD.
 
 ### Bloco 4 · Metas, painéis e Radar
@@ -81,7 +98,7 @@ O plano está em [Prosa 2](../01-produto/prosa-2.md). Ordem por impacto; cada bl
 - [x] **T35** (P0) Tabela `metas` com RLS (gestor edita, consultor vê as dele) e a tela Metas.
 - [x] **T36** (P0) Painel do gestor: números, meta do time, leads × vendas por dia, funil, motivos de perda, previsão. Gráficos simples em SVG próprio, sem biblioteca pesada.
 - [x] **T37** (P0) Tela **Eu** (meu desempenho) do consultor.
-- [ ] **T38** (P1) **Radar Prosa** (alertas do plano), no painel do gestor e o pessoal no Hoje.
+- [x] **T38** (P1) **Radar Prosa** (alertas do plano), no painel do gestor e o pessoal no Hoje. *Feito pela sessão de design no #68 (RN-33).*
 - [x] **T39** (P1) Semente com 60 a 90 dias de história (eventos, vendas, perdas, metas) para os gráficos fazerem sentido.
 
 ### Bloco 5 · App instalável
@@ -91,7 +108,7 @@ O plano está em [Prosa 2](../01-produto/prosa-2.md). Ordem por impacto; cada bl
 ### Bloco 6 · Entregar (até umas 20h)
 
 - [ ] **T41** (P0) Testes de tela atualizados (todas as telas novas, 320, 390 e 1280 px, claro e escuro, axe); `leitura-real` com print e voz; teste do webhook.
-- [ ] **T42** (P0) Manual novo com imagens (`FOTOS=1`), README, observações (WhatsApp oficial e o limite do número de teste, o que ficou fora e por quê), vídeo curto da mensagem chegando.
+- [ ] **T42** (P0) *Textos prontos (#84); falta refazer as fotos no fim e o vídeo.* Manual novo com imagens (`FOTOS=1`), README, observações (WhatsApp oficial e o limite do número de teste, o que ficou fora e por quê), vídeo curto da mensagem chegando.
 - [ ] **T19** (P0) Semear de novo e a lista de antes de entregar no app publicado, em aba anônima e no celular. Entregar.
 
 ## Dia 28 · conferir e entregar
