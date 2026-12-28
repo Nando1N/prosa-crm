@@ -24,3 +24,4 @@ Cada caminho importante tem um registro numerado em [adr/](adr/), no [modelo](..
 | [0012](adr/0012-ia-responde-no-whatsapp.md) | A IA responde o lead no WhatsApp, com travas | aceita | 2026-12-28 |
 | [0013](adr/0013-fipe-e-cotacao.md) | Valor FIPE pela API pública, e a cotação pela tabela do gestor | aceita | 2026-12-28 |
 | [0014](adr/0014-identidade-da-marca.md) | Identidade da marca prosa.: logo, laranja, carbono e marfim | aceita | 2026-12-28 |
+| [0015](adr/0015-telas-em-pecas.md) | Telas feitas de peças, CSS por assunto e nenhuma biblioteca de interface | aceita | 2026-12-28 |

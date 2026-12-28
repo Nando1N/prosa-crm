@@ -1,7 +1,7 @@
 ---
 tags: [padrao, codigo]
 status: vivo
-atualizado: 2026-12-25
+atualizado: 2026-12-28
 ---
 
 # Padrões de código
@@ -22,15 +22,19 @@ atualizado: 2026-12-25
 
 | Coisa | Lugar | Pode importar |
 |---|---|---|
-| Regra de negócio | `src/motor` | só outras funções do motor |
+| Regra de negócio, conta, filtro e esquema de formulário | `src/motor`, com o teste ao lado | só outras funções do motor e o Zod |
 | Conversa com o Gemini | `src/ia` | motor, Zod, SDK do Gemini |
-| Acesso ao banco | `src/banco` e ações do servidor | Supabase |
-| Ação do servidor | `src/app/**/actions.ts` | tudo acima |
-| Tela | `src/app/**/page.tsx` e `src/componentes` | ações, nunca o motor para decidir |
+| Consulta e gravação | `src/banco` | motor e Supabase |
+| Ação do servidor | `src/app/**/acoes.ts` | tudo acima; confere quem pede antes de tudo |
+| Peça de tela | `src/componentes` | motor (rótulos e contas), nunca o banco |
+| Página | `src/app/**/page.tsx` | busca em `src/banco`, chama o motor e compõe as peças |
+| Estilo | `src/estilos`, um arquivo por assunto | só variáveis de `variaveis.css` |
+
+Antes de escrever marcação, procure em `src/componentes/base.tsx`, `formulario.tsx` e `entradas.tsx` ([0015](../05-decisoes/adr/0015-telas-em-pecas.md)).
 
 ## Erros
 
-- Ação do servidor devolve `{ ok: true, ... }` ou `{ ok: false, motivo }`, com o motivo em português para a tela.
+- Ação de formulário devolve um `Retorno`: `ok` ou `erro` com a frase para a tela, e `campo` com o nome do campo errado, que recebe o cursor.
 - Erro inesperado é registrado no servidor e a tela mostra uma mensagem genérica, sem detalhe técnico.
 - Nunca engolir erro em silêncio.
 
@@ -43,5 +47,8 @@ atualizado: 2026-12-25
 
 - Componente acima de ~150 linhas se divide.
 - Todo botão tem estado de carregando e de erro.
+- Telefone, ano, número e reais usam `EntradaComMascara`. A máscara só arruma a escrita; quem valida é o servidor.
+- Tela que espera dados tem `loading.tsx` com o esqueleto da forma dela.
+- Lista vazia diz por quê e oferece o próximo passo.
 - Formulário avisa antes de sair com alteração não salva.
 - Acessível: rótulo em todo campo, foco visível, contraste conferido pelo axe.
