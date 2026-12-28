@@ -1,50 +1,40 @@
-import { ChevronRight } from "lucide-react";
-import Link from "next/link";
-import { carregarPessoas } from "@/banco/pessoas";
+import { carregarPessoas, emailsDoTime } from "@/banco/pessoas";
 import { bancoDoUsuario } from "@/banco/servidor";
 import { exigirGestor } from "@/banco/sessao";
-import { Avatar, Cabecalho, Cartao } from "@/componentes/base";
-import { CriarPessoa } from "@/componentes/criar-pessoa";
-import { formatarTelefone } from "@/motor/telefone";
-import { criarConsultor } from "./acoes";
+import { Cabecalho } from "@/componentes/base";
+import { CartaoDaPessoa } from "@/componentes/cartao-da-pessoa";
+import { NovoUsuario } from "@/componentes/novo-usuario";
+import { eContaDeDemonstracao } from "@/motor/pessoa";
+import { criarConsultor, definirSenha, mudarAcesso, mudarFotoDe, salvarPessoa } from "./acoes";
 
 export const metadata = { title: "Pessoas · Prosa" };
 
-/** RN-03 e RN-35: quem tem acesso. Cada pessoa abre os números, os dados e o acesso dela. */
+/** RN-03, RN-35 e RN-43: quem tem acesso, com a foto, os dados e a senha de cada um. */
 export default async function Pessoas() {
-  await exigirGestor();
-  const pessoas = await carregarPessoas(await bancoDoUsuario());
+  const gestor = await exigirGestor();
+  const [pessoas, emails] = await Promise.all([carregarPessoas(await bancoDoUsuario()), emailsDoTime()]);
+  const ativas = pessoas.filter((p) => p.ativo).length;
   return (
     <div className="pagina">
-      <Cabecalho titulo="Pessoas" apoio="Toque em alguém para ver os números e cuidar do acesso." />
-      <div className="com-lado">
-      <ul className="lista-clientes" aria-label="Time">
-        {pessoas.map((p) => (
-          <li key={p.id}>
-            <Link href={`/pessoas/${p.id}`} className="cliente-linha pessoa">
-              <Avatar nome={p.nome} />
-              <div>
-                <strong>{p.nome}</strong>
-                <p className="suave">
-                  {p.papel === "gestor" ? "Gestor" : p.ativos === 1 ? "1 cliente ativo" : `${p.ativos} clientes ativos`}
-                  {p.whatsapp && (
-                    <>
-                      {" · "}
-                      <span className="telefone">{formatarTelefone(p.whatsapp)}</span>
-                    </>
-                  )}
-                </p>
-              </div>
-              {!p.ativo && <span className="etiqueta alerta-etiqueta">Desativado</span>}
-              <ChevronRight className="icone" aria-hidden />
-            </Link>
-          </li>
-        ))}
+      <Cabecalho titulo="Pessoas" apoio={ativas === 1 ? "1 pessoa com acesso." : `${ativas} pessoas com acesso.`} acao={<NovoUsuario acao={criarConsultor} />} />
+      <ul className="time-do-prosa" aria-label="Time">
+        {pessoas.map((p) => {
+          const email = emails.get(p.id) ?? null;
+          return (
+            <CartaoDaPessoa
+              key={p.id}
+              pessoa={{ ...p, email, souEu: p.id === gestor.id, demonstracao: eContaDeDemonstracao(email) }}
+              acoes={{
+                dados: salvarPessoa.bind(null, p.id),
+                foto: mudarFotoDe.bind(null, p.id),
+                senha: definirSenha.bind(null, p.id),
+                desativar: mudarAcesso.bind(null, p.id, false),
+                reativar: mudarAcesso.bind(null, p.id, true),
+              }}
+            />
+          );
+        })}
       </ul>
-      <Cartao titulo="Novo consultor">
-        <CriarPessoa acao={criarConsultor} />
-      </Cartao>
-      </div>
     </div>
   );
 }

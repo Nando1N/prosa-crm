@@ -8,10 +8,10 @@ import { ICONES, type ItemDoMenu } from "./menu";
 import { MenuDeAcoes } from "./menu-de-acoes";
 import { estaEscuro, mudarTema, observarTema } from "./tema";
 
-type Pessoa = { nome: string; papel: string; sair: () => Promise<void> };
+type Pessoa = { nome: string; foto: string | null; papel: string; sair: () => Promise<void> };
 
 /** Quem entrou, com o que é da conta: perfil, tema, ajuda e sair. */
-export function Conta({ nome, papel, sair, compacta = false, telas = [] }: Pessoa & { compacta?: boolean; telas?: ItemDoMenu[] }) {
+export function Conta({ nome, foto, papel, sair, compacta = false, telas = [] }: Pessoa & { compacta?: boolean; telas?: ItemDoMenu[] }) {
   const escuro = useSyncExternalStore(observarTema, estaEscuro, () => false);
   return (
     <MenuDeAcoes
@@ -19,10 +19,10 @@ export function Conta({ nome, papel, sair, compacta = false, telas = [] }: Pesso
       classe={compacta ? "abrir-conta" : "cartao-da-conta"}
       gatilho={
         compacta ? (
-          <Avatar nome={nome} />
+          <Avatar nome={nome} foto={foto} />
         ) : (
           <>
-            <Avatar nome={nome} />
+            <Avatar nome={nome} foto={foto} />
             <span className="quem-nome">
               {nome}
               <small>{papel}</small>

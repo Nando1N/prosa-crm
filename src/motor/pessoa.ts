@@ -12,17 +12,23 @@ export const esquemaDadosDaPessoa = z.object({
   whatsapp: telefoneOpcional,
 });
 
+export const MINIMO_DA_SENHA = 8;
+// 72 é o limite do bcrypt, que o Supabase usa.
+const senhaNova = z.string().min(MINIMO_DA_SENHA, `Use pelo menos ${MINIMO_DA_SENHA} caracteres.`).max(72, "Use no máximo 72 caracteres.");
+/** A senha que o gestor dá a alguém. Vazia, o Prosa cria uma. */
+const senhaOuVazia = z.union([z.literal(""), senhaNova], { error: `Use de ${MINIMO_DA_SENHA} a 72 caracteres.` });
+
+export const esquemaSenhaDada = z.object({ senha: senhaOuVazia });
+
 export const esquemaPessoaNova = esquemaDadosDaPessoa.extend({
   email: z.string().trim().toLowerCase().email("E-mail inválido.").max(120),
+  senha: senhaOuVazia,
 });
-
-export const MINIMO_DA_SENHA = 8;
 
 export const esquemaTrocaDeSenha = z
   .object({
     atual: z.string().min(1, "Escreva a senha atual."),
-    // 72 é o limite do bcrypt, que o Supabase usa.
-    nova: z.string().min(MINIMO_DA_SENHA, `Use pelo menos ${MINIMO_DA_SENHA} caracteres.`).max(72, "Use no máximo 72 caracteres."),
+    nova: senhaNova,
     repetida: z.string(),
   })
   .refine((s) => s.nova === s.repetida, { message: "As duas senhas novas estão diferentes.", path: ["repetida"] })

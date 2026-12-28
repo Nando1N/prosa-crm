@@ -15,6 +15,7 @@ test.afterAll(async () => {
   const { data } = await servidor.auth.admin.listUsers({ perPage: 200 });
   const criado = data.users.find((u) => u.email === email);
   if (!criado) return;
+  await servidor.storage.from("fotos").remove([criado.id]);
   const desativado = await servidor.from("perfis").update({ ativo: false }).eq("id", criado.id);
   expect(desativado.error).toBeNull();
   const { error } = await servidor.from("perfis").delete().eq("id", criado.id);
@@ -29,25 +30,57 @@ async function entrar(page: Page, login: string, senha: string) {
 }
 
 test("o gestor cria um acesso, a pessoa cuida do perfil e o gestor desativa", async ({ browser, baseURL }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(150_000); // cria, fotografa, entra com três pessoas e desativa
   const gestor = await (await browser.newContext({ baseURL })).newPage();
   await entrar(gestor, SEED_GESTOR_EMAIL!, SEED_GESTOR_SENHA!);
   await gestor.waitForURL("**/time");
   await gestor.goto("/pessoas");
-  await gestor.getByLabel("Nome", { exact: true }).fill("Teste Automático");
-  await gestor.getByLabel("E-mail").fill(email);
-  await gestor.getByRole("button", { name: "Criar acesso" }).click();
-  const primeira = await gestor.locator(".senha-provisoria code").innerText();
+  await gestor.getByRole("button", { name: "Novo usuário" }).click();
+  const novo = gestor.getByRole("dialog", { name: "Novo usuário" });
+  await novo.getByLabel("Nome", { exact: true }).fill("Teste Automático");
+  await novo.getByLabel("E-mail").fill(email);
+  await novo.getByRole("button", { name: "Criar acesso" }).click();
+  const primeira = await novo.locator(".senha-provisoria code").innerText();
+  await novo.getByRole("button", { name: "Fechar" }).click();
 
-  await gestor.getByRole("link", { name: /Teste Automático/ }).click();
-  await gestor.getByRole("button", { name: "Gerar senha nova" }).click();
-  await gestor.getByRole("button", { name: "Sim, gerar senha nova" }).click();
-  const provisoria = await gestor.locator(".senha-provisoria code").innerText();
-  expect(provisoria).not.toBe(primeira);
+  // Do cartão: a foto, com a imagem reduzida no navegador e servida só para quem pode ver.
+  const cartao = gestor.getByRole("listitem").filter({ hasText: email });
+  await cartao.getByRole("button", { name: "Mudar a foto de Teste Automático" }).click();
+  const foto = gestor.getByRole("dialog", { name: "Foto de Teste Automático" });
+  await foto.locator('input[type="file"]').setInputFiles("e2e/arquivos/foto.png");
+  await foto.getByLabel("Aproximar").fill("2");
+  await foto.getByRole("button", { name: "Salvar foto" }).click();
+  await expect(cartao.locator(".mudar-foto img")).toBeVisible();
+  const endereco = await cartao.locator(".mudar-foto img").getAttribute("src");
+  const servida = await gestor.request.get(endereco!);
+  expect(servida.headers()["content-type"]).toBe("image/webp");
+
+  // Sem login a foto não abre, e um colega consultor também não a vê: o banco não o deixa ler este perfil.
+  const outro = await browser.newContext({ baseURL });
+  expect((await outro.request.get(endereco!)).headers()["content-type"] ?? "").not.toContain("image/");
+  const colega = await outro.newPage();
+  await entrar(colega, process.env.SEED_CONSULTOR_EMAIL!, process.env.SEED_CONSULTOR_SENHA!);
+  await colega.waitForURL((u) => u.pathname === "/");
+  expect((await colega.request.get(endereco!)).status()).toBe(404);
+  await outro.close();
+
+  // A senha: em branco o Prosa cria; escrita, vale a do gestor.
+  await cartao.getByRole("button", { name: "Ações de Teste Automático" }).click();
+  await gestor.getByRole("menuitem", { name: "Senha e acesso" }).click();
+  const acesso = gestor.getByRole("dialog", { name: "Acesso de Teste Automático" });
+  await acesso.getByRole("button", { name: "Trocar senha" }).click();
+  await expect(acesso.locator(".senha-provisoria code")).not.toHaveText(primeira);
+  const provisoria = "senha-do-gestor-9";
+  await acesso.getByLabel("Senha nova", { exact: true }).fill(provisoria);
+  await acesso.getByRole("button", { name: "Trocar senha" }).click();
+  await expect(acesso.locator(".senha-provisoria code")).toHaveText(provisoria);
+  await acesso.getByRole("button", { name: "Fechar" }).click();
 
   const pessoa = await (await browser.newContext({ baseURL })).newPage();
   await entrar(pessoa, email, provisoria);
   await pessoa.waitForURL((u) => u.pathname === "/");
+  // A própria pessoa vê a foto que o gestor pôs.
+  expect((await pessoa.request.get(endereco!)).status()).toBe(200);
   await pessoa.goto("/time");
   await expect(pessoa.getByRole("heading", { name: "Esta parte é do gestor" })).toBeVisible();
 
@@ -71,6 +104,8 @@ test("o gestor cria um acesso, a pessoa cuida do perfil e o gestor desativa", as
   await pessoa.reload();
   await expect(pessoa.locator("html")).toHaveAttribute("data-tema", "escuro");
 
+  await gestor.goto("/pessoas");
+  await cartao.getByRole("link", { name: "Teste Renomeado" }).click();
   await gestor.getByRole("button", { name: "Desativar" }).click();
   await gestor.getByRole("button", { name: "Sim, desativar" }).click();
   await expect(gestor.getByRole("button", { name: "Reativar" })).toBeVisible();
@@ -85,7 +120,7 @@ test("as contas de demonstração não mudam de senha nem são desativadas", asy
   await expect(page.getByText("A senha dele não muda.")).toBeVisible();
   await expect(page.getByLabel("Senha atual")).toHaveCount(0);
   await page.goto("/pessoas");
-  await page.getByRole("link", { name: /Rafael Souza/ }).click();
+  await page.getByRole("link", { name: "Rafael Souza" }).click();
   await expect(page.getByText("Acesso de demonstração: fica sempre ativo")).toBeVisible();
   await expect(page.getByRole("button", { name: "Desativar" })).toHaveCount(0);
 });

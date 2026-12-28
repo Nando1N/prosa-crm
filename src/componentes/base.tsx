@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { type ReactNode, useId } from "react";
 import { type Etapa, ROTULO_ETAPA, ROTULO_TEMPERATURA, type Temperatura } from "@/motor/funil";
@@ -73,16 +74,12 @@ export function EtiquetaDaTemperatura({ temperatura }: { temperatura: string }) 
   return <span className={`etiqueta temperatura-${temperatura}`}><IconeDaTemperatura temperatura={temperatura as Temperatura} />{ROTULO_TEMPERATURA[temperatura as Temperatura]}</span>;
 }
 
-/** As iniciais da pessoa. É enfeite: o nome sempre aparece escrito ao lado ou em `rotulo`. */
-export function Avatar({ nome, rotulo, grande = false }: { nome: string; rotulo?: string; grande?: boolean }) {
-  const classe = grande ? "avatar grande" : "avatar";
-  return rotulo ? (
-    <span className={classe} role="img" title={rotulo} aria-label={rotulo}>
-      {iniciais(nome)}
-    </span>
-  ) : (
-    <span className={classe} aria-hidden>
-      {iniciais(nome)}
+/** A foto da pessoa ou as iniciais. É enfeite: o nome sempre aparece escrito ao lado ou em `rotulo`. */
+export function Avatar({ nome, foto, rotulo, grande = false }: { nome: string; foto?: string | null; rotulo?: string; grande?: boolean }) {
+  const ler = rotulo ? { role: "img", title: rotulo, "aria-label": rotulo } : { "aria-hidden": true };
+  return (
+    <span className={grande ? "avatar grande" : "avatar"} {...ler}>
+      {foto ? <Image src={foto} alt="" width={96} height={96} unoptimized /> : iniciais(nome)}
     </span>
   );
 }

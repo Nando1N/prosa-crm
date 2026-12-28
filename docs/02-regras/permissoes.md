@@ -72,3 +72,13 @@ Quem vê e quem muda o quê. Tudo aqui é garantido **no banco** (RLS), além do
 - Cada pessoa lê e grava só as próprias conversas com o Prosa (`conversas_do_prosa`); o gestor lê as de todos, em `/pergunte/auditoria`. Ninguém edita nem apaga.
 - O que o Prosa responde passa pela RLS de quem pergunta: o consultor só recebe números e listas dos próprios clientes, e o ranking do time é só do gestor.
 - Cadastrar cliente, pelo chat ou pelo print, é do consultor.
+
+## RN-43 · Foto de perfil
+
+- **Cada um muda a própria foto**, em Meu perfil. **O gestor muda a de qualquer pessoa**, em Pessoas.
+- A foto é enquadrada e reduzida no aparelho (384 px, WebP ou JPG) antes de subir. O arquivo original, com os dados de local que a câmera grava, não sai do aparelho.
+- O servidor confere quem pede, o tamanho (até 400 KB) e os primeiros bytes do arquivo: só JPG, PNG e WebP.
+- As fotos ficam num cofre privado do Supabase (`fotos`), sem endereço público. Quem entrega é a rota `/foto/[id]`, que só responde a quem o banco deixa ler aquele perfil: a própria pessoa e o gestor.
+- Sem foto, valem as iniciais.
+
+**Senha pelo gestor (RN-35):** em Pessoas, o gestor escreve a senha nova de alguém ou deixa em branco para o Prosa criar uma. A senha aparece uma vez, para ele passar à pessoa. Não vale para a própria senha (que se troca em Meu perfil, conferindo a atual) nem para os acessos de demonstração. Usuário novo entra sempre como consultor (RN-03).
