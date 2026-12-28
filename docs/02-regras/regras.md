@@ -42,6 +42,9 @@ Situação de todas: **planejado**.
 | RN-28 | Valor FIPE do carro e cotação pela tabela da associação | [leitura da IA](leitura-da-ia.md) |
 | RN-30 | Metas e painéis calculados dos eventos: uma venda por cliente no período, conversão sobre os decididos, previsão como estimativa | [Prosa 2](../01-produto/prosa-2.md#metas-e-painéis) |
 | RN-31 | Quando a cota gratuita da IA acaba (a da pessoa ou a do Google), toda tela avisa que não é falha do Prosa, o que segue funcionando e quando volta | [leitura da IA](leitura-da-ia.md#rn-31--aviso-de-cota-da-ia) |
+| RN-32 | O período dos painéis e a comparação com o período anterior equivalente | [painéis e listas](paineis-e-listas.md#rn-32--período-e-comparação) |
+| RN-33 | O Radar do time: aviso, prova em número e ação | [painéis e listas](paineis-e-listas.md#rn-33--radar-do-time) |
+| RN-34 | A lista de clientes: busca, filtros, ordem e páginas | [painéis e listas](paineis-e-listas.md#rn-34--lista-de-clientes) |
 | RN-29 | Contar ao Prosa: o relato do consultor atualiza a ficha pela leitura, com prova e confirmação | [leitura da IA](leitura-da-ia.md) |
 
 ## Onde a regra vive no código

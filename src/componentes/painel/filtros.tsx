@@ -1,0 +1,104 @@
+"use client";
+
+import { CalendarRange } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useRef, useTransition } from "react";
+import { type PeriodoEscolhido, ROTULO_PERIODO, TIPOS_DE_PERIODO } from "@/motor/periodos";
+import { Pontos } from "../marca";
+import { rotuloDaFatia } from "./datas-do-grafico";
+
+type Filtro = { periodo: string; de?: string; ate?: string; consultor?: string };
+
+function endereco(base: string, { periodo, de, ate, consultor }: Filtro) {
+  const p = new URLSearchParams();
+  if (periodo !== "mes") p.set("periodo", periodo);
+  if (periodo === "livre" && de && ate) {
+    p.set("de", de);
+    p.set("ate", ate);
+  }
+  if (consultor) p.set("consultor", consultor);
+  return p.size ? `${base}?${p}` : base;
+}
+
+/** Os filtros do painel, numa linha só e valendo para tudo que vem abaixo. Ficam no endereço: dá para guardar e compartilhar. */
+export function FiltrosDoPainel({
+  base,
+  escolhido,
+  hoje,
+  consultores,
+  consultor = "",
+}: {
+  base: string;
+  escolhido: PeriodoEscolhido;
+  hoje: string;
+  consultores?: { id: string; nome: string }[];
+  consultor?: string;
+}) {
+  const rota = useRouter();
+  const datas = useRef<HTMLDetailsElement>(null);
+  const [carregando, iniciar] = useTransition();
+  const { tipo, periodo, anterior } = escolhido;
+  const doPeriodo = { periodo: tipo, de: periodo.inicio, ate: periodo.fim };
+  const ir = (filtro: Filtro) => iniciar(() => rota.push(endereco(base, filtro), { scroll: false }));
+
+  return (
+    <div className="filtros-do-painel" aria-busy={carregando || undefined}>
+      <nav className="periodos" aria-label="Período">
+        {TIPOS_DE_PERIODO.filter((t) => t !== "livre").map((t) => (
+          <Link key={t} href={endereco(base, { periodo: t, consultor })} scroll={false} aria-current={t === tipo ? "page" : undefined}>
+            {ROTULO_PERIODO[t]}
+          </Link>
+        ))}
+      </nav>
+      <details className="escolher-datas" ref={datas} name="filtro">
+        <summary className={tipo === "livre" ? "escolhido" : undefined}>
+          <CalendarRange className="icone" aria-hidden />
+          {tipo === "livre" ? rotuloDaFatia(periodo) : ROTULO_PERIODO.livre}
+        </summary>
+        <form
+          key={`${periodo.inicio}${periodo.fim}`}
+          className="cartao"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const campos = new FormData(e.currentTarget);
+            const [a, b] = [String(campos.get("de")), String(campos.get("ate"))].sort();
+            datas.current?.removeAttribute("open");
+            ir({ periodo: "livre", de: a, ate: b, consultor });
+          }}
+        >
+          <label className="campo">
+            <span>De</span>
+            <input type="date" name="de" required max={hoje} defaultValue={periodo.inicio} />
+          </label>
+          <label className="campo">
+            <span>Até</span>
+            <input type="date" name="ate" required max={hoje} defaultValue={periodo.fim} />
+          </label>
+          <button className="botao pequeno">Aplicar</button>
+          <small className="suave">Até um ano de intervalo.</small>
+        </form>
+      </details>
+      {consultores && (
+        <select key={consultor} className="filtro-consultor" aria-label="Consultor" defaultValue={consultor} onChange={(e) => ir({ ...doPeriodo, consultor: e.target.value })}>
+          <option value="">Time todo</option>
+          {consultores.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.nome}
+            </option>
+          ))}
+        </select>
+      )}
+      <p className="suave" role="status">
+        {carregando ? (
+          <>
+            Calculando
+            <Pontos />
+          </>
+        ) : (
+          `${rotuloDaFatia(periodo)}, comparado com ${rotuloDaFatia(anterior)}`
+        )}
+      </p>
+    </div>
+  );
+}

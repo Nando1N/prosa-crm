@@ -27,13 +27,12 @@
     transform: scaleX(0);
   }
 }
-.barras-v-barra {
-  transform-origin: bottom;
-  animation: subir 500ms var(--curva) 120ms backwards;
+.evolucao-area svg {
+  animation: revelar 500ms var(--curva) 120ms backwards;
 }
-@keyframes subir {
+@keyframes revelar {
   from {
-    transform: scaleY(0);
+    clip-path: inset(0 100% 0 0);
   }
 }
 .folha[open] {

@@ -37,3 +37,18 @@
 .pessoa p {
   margin: 0.2rem 0 0;
 }
+.posicao {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: inherit;
+  text-decoration: none;
+}
+.posicao:hover {
+  text-decoration: underline;
+}
+.posicao-numero {
+  color: var(--suave);
+  font-weight: 600;
+  min-width: 1.4rem;
+}

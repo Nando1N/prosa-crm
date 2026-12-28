@@ -72,6 +72,23 @@
   background: var(--quente-suave);
   color: var(--quente);
 }
+.radar-item.grave > .icone {
+  background: var(--perigo-suave);
+  color: var(--perigo);
+}
+.radar-acao {
+  display: inline-block;
+  padding-block: 0.35rem;
+  color: var(--destaque);
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+@media (min-width: 720px) {
+  .radar-do-time {
+    grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+    gap: 1.1rem 1.5rem;
+  }
+}
 .radar-item p {
   margin: 0.15rem 0 0;
   color: var(--suave);

@@ -1,37 +1,43 @@
 import { redirect } from "next/navigation";
-import { carregarPainel } from "@/banco/paineis";
-import { exigirPerfil } from "@/banco/sessao";
+import { carregarPaineis } from "@/banco/paineis";
 import { bancoDoUsuario } from "@/banco/servidor";
+import { exigirPerfil } from "@/banco/sessao";
 import { Cabecalho, Cartao } from "@/componentes/base";
-import { BarraDaMeta, EscolherPeriodo, GraficosDoPainel, NumerosDoPainel } from "@/componentes/painel";
-import { hojeEmSaoPaulo } from "@/motor/datas";
-import { periodoDe, type TipoDePeriodo } from "@/motor/paineis";
+import { BarraDaMeta, ResumoDaCarteira } from "@/componentes/painel/barras";
+import { Evolucao } from "@/componentes/painel/evolucao";
+import { FiltrosDoPainel } from "@/componentes/painel/filtros";
+import { NumerosDoPainel, PrevisaoDoMes } from "@/componentes/painel/numeros";
+import { hojeEmSaoPaulo, nomeDoMes } from "@/motor/datas";
+import { lerPeriodo } from "@/motor/periodos";
 
 export const metadata = { title: "Meu desempenho · Prosa" };
 
-/** RN-30: o mesmo painel do gestor, com os clientes do consultor (a RLS só deixa ver os dele). */
+/** RN-30 e RN-32: o mesmo painel do gestor, com os clientes do consultor (a RLS só deixa ver os dele). */
 export default async function Desempenho({ searchParams }: PageProps<"/desempenho">) {
   const perfil = await exigirPerfil();
   if (perfil.papel === "gestor") redirect("/time");
-  const parametros = await searchParams;
-  const tipo: TipoDePeriodo = parametros.periodo === "30d" || parametros.periodo === "90d" ? parametros.periodo : "mes";
+  const [parametros, banco] = await Promise.all([searchParams, bancoDoUsuario()]);
   const hoje = hojeEmSaoPaulo();
-  const painel = await carregarPainel(await bancoDoUsuario(), periodoDe(tipo, hoje), hoje, { consultores: [{ id: perfil.id, nome: perfil.nome }], comMetas: tipo === "mes" });
-  const minha = painel.porConsultor[0]?.meta ?? null;
+  const escolhido = lerPeriodo(parametros, hoje);
+  const { painel, comparado, doMes } = await carregarPaineis(banco, escolhido, hoje, [{ id: perfil.id, nome: perfil.nome }], perfil.id);
 
   return (
     <div className="pagina">
-      <Cabecalho titulo="Meu desempenho" apoio="Seus leads, propostas e vendas. Só com os seus clientes." />
-      <EscolherPeriodo atual={tipo} base="/desempenho" />
-      {tipo === "mes" && minha && (
-        <Cartao titulo="Minha meta do mês">
-          <div className="metas-do-mes">
-            <BarraDaMeta rotulo="Minhas vendas" resultado={painel.vendas} meta={minha} />
-          </div>
+      <Cabecalho titulo="Meu desempenho" apoio="Só com os seus clientes." />
+      <FiltrosDoPainel base="/desempenho" escolhido={escolhido} hoje={hoje} />
+      <NumerosDoPainel p={painel} antes={comparado} />
+      <div className="painel-grade">
+        <Cartao titulo="Evolução">
+          <Evolucao key={`${escolhido.periodo.inicio}${escolhido.periodo.fim}`} pontos={painel.evolucao} emCurso={escolhido.periodo.fim === hoje} />
         </Cartao>
-      )}
-      <NumerosDoPainel p={painel} periodo={tipo} />
-      <GraficosDoPainel p={painel} />
+        <div className="pilha">
+          <Cartao titulo={`Minha meta de ${nomeDoMes(hoje)}`}>
+            {doMes.meta ? <BarraDaMeta rotulo="Minhas vendas" resultado={doMes.vendas} meta={doMes.meta} /> : <p className="suave">O gestor ainda não definiu a sua meta.</p>}
+          </Cartao>
+          <PrevisaoDoMes p={doMes} />
+        </div>
+      </div>
+      <ResumoDaCarteira p={painel} />
     </div>
   );
 }

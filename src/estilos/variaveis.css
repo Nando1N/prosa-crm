@@ -41,6 +41,9 @@
   --quente-suave: light-dark(#fbe9e8, #3a1a19);
   --frio: light-dark(#28609f, #8bbcf0);
   --frio-suave: light-dark(#e6eff9, #17273a);
+  /* Séries dos gráficos: par conferido para daltonismo e contraste nos dois temas. */
+  --serie-vendas: #e85f00;
+  --serie-leads: light-dark(#28609f, #5b93cf);
   --raio: 12px;
   --raio-pequeno: 8px;
   --sombra: none;

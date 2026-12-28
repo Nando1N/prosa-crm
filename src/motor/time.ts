@@ -11,26 +11,16 @@ export type ClienteDoTime = ClienteDoDia & { consultorId: string };
 export type Consultor = { id: string; nome: string };
 /** Uma conversa trazida (colada, importada ou áudio), com quem trouxe. */
 export type ConversaTrazida = { autorId: string; criadaEm: string };
-/** Um fechamento: a mudança de etapa para fechado, com o dono atual do cliente. */
-export type Fechamento = { consultorId: string; em: string };
 
 export type LinhaDoTime = {
   consultor: Consultor;
   ativos: number;
   atrasados: number;
   esfriando: number;
-  fechadosNoMes: number;
   conversas7Dias: number;
 };
 
-export function painelDoTime(
-  consultores: Consultor[],
-  clientes: ClienteDoTime[],
-  conversas: ConversaTrazida[],
-  fechamentos: Fechamento[],
-  hoje: Dia,
-): LinhaDoTime[] {
-  const mes = hoje.slice(0, 7);
+export function painelDoTime(consultores: Consultor[], clientes: ClienteDoTime[], conversas: ConversaTrazida[], hoje: Dia): LinhaDoTime[] {
   const desde = somarDias(hoje, -6);
   return consultores.map((consultor) => {
     const deles = clientes.filter((c) => c.consultorId === consultor.id && estaAtiva(c.etapa));
@@ -39,7 +29,6 @@ export function painelDoTime(
       ativos: deles.length,
       atrasados: deles.filter((c) => c.proximoContatoEm !== null && c.proximoContatoEm < hoje).length,
       esfriando: deles.filter((c) => estaEsfriando(c, hoje)).length,
-      fechadosNoMes: fechamentos.filter((f) => f.consultorId === consultor.id && diaEmSaoPaulo(f.em).startsWith(mes)).length,
       conversas7Dias: conversas.filter((c) => c.autorId === consultor.id && diaEmSaoPaulo(c.criadaEm) >= desde).length,
     };
   });

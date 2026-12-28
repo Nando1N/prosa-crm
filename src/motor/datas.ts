@@ -50,3 +50,8 @@ export function eDiaValido(texto: string): boolean {
 export function contarDias(n: number): string {
   return `${n} ${n === 1 ? "dia" : "dias"}`;
 }
+
+const NOME_DO_MES = new Intl.DateTimeFormat("pt-BR", { month: "long", timeZone: "UTC" });
+
+/** "dezembro". */
+export const nomeDoMes = (dia: Dia) => NOME_DO_MES.format(new Date(paraUtc(dia)));

@@ -1,149 +1,59 @@
 import Link from "next/link";
-import { paraClienteDoDia } from "@/banco/clientes";
-import { exigirGestor } from "@/banco/sessao";
+import { carregarConsultores, carregarConversasTrazidas, carregarPaineis } from "@/banco/paineis";
 import { bancoDoUsuario } from "@/banco/servidor";
-import { contarDias, hojeEmSaoPaulo, somarDias } from "@/motor/datas";
-import { carregarPainel } from "@/banco/paineis";
+import { exigirGestor } from "@/banco/sessao";
 import { Cabecalho, Cartao } from "@/componentes/base";
-import { EntradaComMascara } from "@/componentes/entradas";
-import { Campo, Formulario } from "@/componentes/formulario";
-import { BarraDaMeta, EscolherPeriodo, GraficosDoPainel, NumerosDoPainel } from "@/componentes/painel";
+import { ResumoDaCarteira } from "@/componentes/painel/barras";
+import { Classificacao } from "@/componentes/painel/classificacao";
+import { Evolucao } from "@/componentes/painel/evolucao";
+import { FiltrosDoPainel } from "@/componentes/painel/filtros";
+import { MetasDoMes } from "@/componentes/painel/metas";
+import { NumerosDoPainel, PrevisaoDoMes } from "@/componentes/painel/numeros";
+import { RadarDoTime } from "@/componentes/painel/radar";
+import { contarDias, hojeEmSaoPaulo, nomeDoMes } from "@/motor/datas";
 import { ROTULO_ETAPA } from "@/motor/funil";
-import { periodoDe, type TipoDePeriodo } from "@/motor/paineis";
+import { lerPeriodo } from "@/motor/periodos";
+import { radarDoTime } from "@/motor/radar-do-time";
 import { painelDoTime, precisaDeAtencao } from "@/motor/time";
 import { salvarMetas } from "./acoes";
 
 export const metadata = { title: "Painel · Prosa" };
 
-const NOME_DO_MES = new Intl.DateTimeFormat("pt-BR", { month: "long", timeZone: "UTC" });
-
-/** RN-23 e RN-30: resultados do time, metas, gráficos, a carteira de cada consultor e quem precisa de atenção. */
+/** RN-23, RN-30, RN-32 e RN-33: o time em números, o que mudou e o que pede atenção. */
 export default async function Time({ searchParams }: PageProps<"/time">) {
   await exigirGestor();
-  const banco = await bancoDoUsuario();
+  const [parametros, banco] = await Promise.all([searchParams, bancoDoUsuario()]);
   const hoje = hojeEmSaoPaulo();
-  const parametros = await searchParams;
-  const tipo: TipoDePeriodo = parametros.periodo === "30d" || parametros.periodo === "90d" ? parametros.periodo : "mes";
-  const periodo = periodoDe(tipo, hoje);
-  const inicioDoMes = `${hoje.slice(0, 7)}-01T00:00:00-03:00`;
-  const seteDias = `${somarDias(hoje, -6)}T00:00:00-03:00`;
+  const escolhido = lerPeriodo(parametros, hoje);
+  const consultores = await carregarConsultores(banco);
+  const filtrado = consultores.find((c) => c.id === parametros.consultor);
 
-  const [pessoas, clientes, conversas, fechamentos] = await Promise.all([
-    banco.from("perfis").select("id, nome").eq("papel", "consultor").eq("ativo", true).order("nome"),
-    banco.from("clientes").select("*"),
-    banco.from("conversas").select("autor_id, criada_em").in("origem", ["colada", "arquivo", "audio"]).gte("criada_em", seteDias),
-    banco.from("eventos").select("em, cliente:clientes(consultor_id)").eq("tipo", "etapa").eq("detalhe->>para", "fechado").gte("em", inicioDoMes),
+  const [{ painel, comparado, doMes, clientes }, conversas] = await Promise.all([
+    carregarPaineis(banco, escolhido, hoje, consultores, filtrado?.id),
+    carregarConversasTrazidas(banco, hoje),
   ]);
-  if (pessoas.error || clientes.error) throw new Error("Não foi possível carregar o time.");
-  const painel = await carregarPainel(banco, periodo, hoje, { consultores: pessoas.data ?? [], comMetas: tipo === "mes" });
-  const resultado = new Map(painel.porConsultor.map((c) => [c.id, c]));
-  const nomeDoMes = NOME_DO_MES.format(new Date(`${hoje.slice(0, 7)}-15T12:00:00Z`));
-
-  const doTime = (clientes.data ?? []).map((c) => ({ ...paraClienteDoDia(c), consultorId: c.consultor_id }));
-  const linhas = painelDoTime(
-    pessoas.data ?? [],
-    doTime,
-    (conversas.data ?? []).map((c) => ({ autorId: c.autor_id, criadaEm: c.criada_em })),
-    (fechamentos.data ?? []).flatMap((f) => (f.cliente ? [{ consultorId: f.cliente.consultor_id, em: f.em }] : [])),
-    hoje,
-  );
-  const nomes = new Map((pessoas.data ?? []).map((p) => [p.id, p.nome]));
-  const atencao = precisaDeAtencao(doTime, hoje);
-  const totais = linhas.reduce(
-    (t, l) => ({ ativos: t.ativos + l.ativos, esfriando: t.esfriando + l.esfriando, fechados: t.fechados + l.fechadosNoMes }),
-    { ativos: 0, esfriando: 0, fechados: 0 },
-  );
+  const nomes = new Map(consultores.map((c) => [c.id, c.nome]));
+  const atencao = precisaDeAtencao(clientes, hoje).slice(0, 5);
 
   return (
     <div className="pagina">
-      <Cabecalho titulo="Painel" apoio={`${totais.ativos} clientes ativos · ${totais.esfriando} esfriando · ${totais.fechados} ${totais.fechados === 1 ? "fechado" : "fechados"} no mês`} />
-
-      <EscolherPeriodo atual={tipo} base="/time" />
-      <NumerosDoPainel p={painel} periodo={tipo} />
-
-      {tipo === "mes" && (
-        <section className="cartao" aria-labelledby="titulo-metas">
-          <h2 id="titulo-metas">Metas de vendas de {nomeDoMes}</h2>
-          <div className="metas-do-mes">
-            {painel.meta ? <BarraDaMeta rotulo="Time" resultado={painel.vendas} meta={painel.meta} /> : <p className="suave">O time ainda não tem meta neste mês.</p>}
-            {painel.porConsultor.map((c) => (c.meta ? <BarraDaMeta key={c.id} rotulo={c.nome} resultado={c.vendas} meta={c.meta} /> : null))}
-          </div>
-          <details>
-            <summary>Definir metas</summary>
-            <Formulario acao={salvarMetas} botao="Salvar metas">
-              <Campo rotulo="Meta do time (vendas no mês)" dica="Deixe vazio para tirar a meta.">
-                <EntradaComMascara mascara="inteiro" name="meta_time" defaultValue={painel.meta?.alvo ?? ""} />
-              </Campo>
-              {painel.porConsultor.map((c) => (
-                <Campo key={c.id} rotulo={`Meta de ${c.nome}`}>
-                  <EntradaComMascara mascara="inteiro" name={`meta_${c.id}`} defaultValue={c.meta?.alvo ?? ""} />
-                </Campo>
-              ))}
-            </Formulario>
-          </details>
-        </section>
-      )}
-
-      <GraficosDoPainel p={painel} />
-
-      <Cartao titulo="Por consultor">
-        <p className="suave">Leads, propostas, vendas e conversão no período escolhido; o resto, agora.</p>
-        {linhas.length === 0 ? (
-          <p className="suave">Nenhum consultor ativo. Crie um em Pessoas.</p>
-        ) : (
-          <div className="tabela-rolavel">
-            <table className="tabela">
-              <thead>
-                <tr>
-                  <th scope="col">Consultor</th>
-                  <th scope="col">Leads</th>
-                  <th scope="col">Propostas</th>
-                  <th scope="col">Vendas</th>
-                  <th scope="col">Conversão</th>
-                  <th scope="col">Ativos</th>
-                  <th scope="col">Atrasados</th>
-                  <th scope="col">Esfriando</th>
-                  <th scope="col">
-                    Conversas trazidas <span className="suave">(7 dias)</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {linhas.map((l) => (
-                  <tr key={l.consultor.id}>
-                    <th scope="row">
-                      <Link href={`/clientes?consultor=${l.consultor.id}`}>{l.consultor.nome}</Link>
-                    </th>
-                    <td data-rotulo="Leads">{resultado.get(l.consultor.id)?.leads ?? 0}</td>
-                    <td data-rotulo="Propostas">{resultado.get(l.consultor.id)?.propostas ?? 0}</td>
-                    <td data-rotulo="Vendas">
-                      <span>
-                        {resultado.get(l.consultor.id)?.vendas ?? 0}
-                        {resultado.get(l.consultor.id)?.meta ? ` de ${resultado.get(l.consultor.id)?.meta?.alvo}` : ""}
-                      </span>
-                    </td>
-                    <td data-rotulo="Conversão">{resultado.get(l.consultor.id)?.conversao == null ? "–" : `${resultado.get(l.consultor.id)?.conversao}%`}</td>
-                    <td data-rotulo="Ativos">{l.ativos}</td>
-                    <td data-rotulo="Atrasados" className={l.atrasados ? "numero-alerta" : ""}>{l.atrasados}</td>
-                    <td data-rotulo="Esfriando" className={l.esfriando ? "numero-alerta" : ""}>{l.esfriando}</td>
-                    <td data-rotulo="Conversas trazidas (7 dias)" className={l.conversas7Dias === 0 ? "numero-alerta" : ""}>{l.conversas7Dias}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-        <p className="suave">Conversas trazidas mostram quem está usando o Prosa: conversa colada, importada ou áudio.</p>
-      </Cartao>
-
-      <section className="cartao" aria-labelledby="titulo-atencao">
-        <h2 id="titulo-atencao">
-          Precisa de atenção <span className="contador">{atencao.length}</span>
-        </h2>
-        <p className="suave">Clientes quentes que estão esfriando, no time todo.</p>
-        {atencao.length === 0 ? (
-          <p>Nenhum cliente quente esfriando. Bom sinal.</p>
-        ) : (
+      <Cabecalho titulo="Painel" apoio={filtrado ? `Só ${filtrado.nome}.` : "O time todo, com o que mudou."} />
+      <FiltrosDoPainel base="/time" escolhido={escolhido} hoje={hoje} consultores={consultores} consultor={filtrado?.id} />
+      <NumerosDoPainel p={painel} antes={comparado} />
+      <RadarDoTime avisos={radarDoTime({ clientes, nomes, painelDoMes: doMes }, hoje)} consultorId={filtrado?.id} />
+      <div className="painel-grade">
+        <Cartao titulo="Evolução">
+          <Evolucao key={`${escolhido.periodo.inicio}${escolhido.periodo.fim}`} pontos={painel.evolucao} emCurso={escolhido.periodo.fim === hoje} />
+        </Cartao>
+        <div className="pilha">
+          <MetasDoMes mes={nomeDoMes(hoje)} p={doMes} geral={filtrado?.nome ?? "Time"} salvar={filtrado ? undefined : salvarMetas} />
+          <PrevisaoDoMes p={doMes} />
+        </div>
+      </div>
+      <Classificacao resultados={painel.porConsultor} carteiras={painelDoTime(consultores, clientes, conversas, hoje)} />
+      <ResumoDaCarteira p={painel} consultorId={filtrado?.id} />
+      {atencao.length > 0 && (
+        <Cartao titulo="Quentes que estão esfriando">
           <ul className="lista-clientes">
             {atencao.map((c) => (
               <li key={c.id}>
@@ -161,8 +71,8 @@ export default async function Time({ searchParams }: PageProps<"/time">) {
               </li>
             ))}
           </ul>
-        )}
-      </section>
+        </Cartao>
+      )}
     </div>
   );
 }
