@@ -170,3 +170,16 @@ flowchart LR
 - **Código:** `guardarRelato` em `src/banco/leitura.ts`, `contarAoProsa` em `src/app/(sistema)/clientes/leitura-acoes.ts`; regra 10 das instruções em `src/ia/pedido.ts`.
 - **Situação:** pronto; testado em `leitura.banco.test.ts` (3 novos) e conferido no app com o Gemini de verdade: o relato de uma ligação virou objeção, temperatura, próximo passo e a data certa da quarta-feira, cada um com o trecho.
 
+## RN-38 · Pergunte ao Prosa
+
+O chat interno (`/pergunte`), para o gestor e o consultor ([decisão 0017](../05-decisoes/adr/0017-pergunte-ao-prosa.md)).
+
+- **Perguntas de número:** vendas, quem vendeu mais, leads, propostas, perdidos (com os motivos), quentes e frios perdidos, conversão, meta, previsão, tempo de resposta, objeções, atrasados, esfriando e carteira, no período dito ("hoje", "semana", "30 dias", "mês passado", "90 dias"; sem nada, o mês). O gestor pode citar um consultor ("e o Diego?").
+- **Quem calcula é o código**, com os cálculos do painel (RN-30) e o banco de quem pergunta: o consultor vê só os clientes dele, e o ranking é só do gestor.
+- **Cliente citado** pelo nome inteiro, pelo primeiro nome (quando só um cliente o tem) ou pelo veículo da ficha. Pergunta ("como está o Roberto?") mostra etapa, temperatura, resumo e próximo passo. Relato ("liguei pro Roberto, ele fecha sexta") vira a leitura do Contar ao Prosa (RN-29): o sensível espera a confirmação (RN-15). Dois clientes com o mesmo nome: o Prosa pergunta qual.
+- **Cadastrar:** "Cadastrar Ana Souza, Onix 2020, Santos" cria o cliente para quem pede e, com mais que o nome, a leitura preenche o resto da ficha.
+- **IA só quando a regra não entende:** ela escolhe a pergunta de uma lista fechada e o período, sem nenhum dado do banco no pedido; nunca escreve número. Conta 1 leitura do dia (RN-18) e a tela avisa. Sem IA ou sem cota, o Prosa mostra a ajuda com exemplos.
+- **Nada da conversa é guardado**; só o relato e o cadastro ficam, como qualquer anotação.
+
+Testes: `src/motor/pergunta.test.ts`.
+

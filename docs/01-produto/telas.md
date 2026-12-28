@@ -27,6 +27,7 @@ Todas funcionam de 320 px a monitor largo, com teclado, em tema claro e escuro. 
 | Pessoa | `/pessoas/[id]` | gestor | O painel daquela pessoa (mesmos filtros), dados, passar a carteira, gerar senha nova, desativar e reativar (RN-35) | H22, H23 | conferido no app; e2e |
 | Meu perfil | `/perfil` | todos | Nome, WhatsApp, tema (do aparelho, claro, escuro), senha e Sair (RN-35). Abre pelas iniciais | — | conferido no app; e2e |
 | Ajustes | `/ajustes` | gestor | Tabela de preços da cotação e situação do WhatsApp e da IA (RN-36) | — | conferido no app; e2e |
+| Pergunte ao Prosa | `/pergunte` | todos | Chat interno: perguntas de número (o gestor sobre o time, o consultor sobre a carteira), como está um cliente, contar o que aconteceu (vira leitura) e cadastrar cliente novo. Sugestões na primeira tela; respostas com links para as fichas (RN-38) | — | conferido no app (gestor e consultor, com o Gemini real) |
 | Só para o gestor | `/sem-acesso` | consultor | Explica por que a tela não abriu | — | conferido no app; e2e |
 
 **Aviso de cota (RN-31):** em toda tela logada, quando a cota gratuita da IA acaba, um recado âmbar no topo diz que não é falha do Prosa, o que segue funcionando e quando volta. Conferido no app em 320, 390 e 1280 px.

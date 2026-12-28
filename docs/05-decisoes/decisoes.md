@@ -26,3 +26,4 @@ Cada caminho importante tem um registro numerado em [adr/](adr/), no [modelo](..
 | [0014](adr/0014-identidade-da-marca.md) | Identidade da marca prosa.: logo, laranja, carbono e marfim | substituída em parte por 0016 | 2026-12-28 |
 | [0015](adr/0015-telas-em-pecas.md) | Telas feitas de peças, CSS por assunto e nenhuma biblioteca de interface | aceita | 2026-12-28 |
 | [0016](adr/0016-dois-temas.md) | Dois temas inteiros: claro em creme, escuro em carbono | aceita | 2026-12-28 |
+| [0017](adr/0017-pergunte-ao-prosa.md) | Pergunte ao Prosa: o código responde, a IA só entende a pergunta | aceita | 2026-12-28 |

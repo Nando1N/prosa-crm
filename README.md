@@ -26,12 +26,14 @@ O cliente manda mensagem no **WhatsApp oficial do Prosa**. Um assistente respond
 - **Contar ao Prosa:** o consultor conta como foi a ligação e a IA propõe etapa, objeções e próximo passo.
 - **Leitura da IA com prova:** cada mudança traz o trecho da conversa que a justifica. Etapa, telefone e motivo de perda esperam um toque; tudo pode ser desfeito. A IA nunca fecha nem perde uma venda sozinha.
 - **Clientes, Funil** (arrastar entre etapas, com Desfazer) e **Meu desempenho** com a meta do mês.
+- **Pergunte ao Prosa:** um chat interno. "Meus atrasados", "como está o Roberto?", "liguei pro Roberto, ele fecha sexta" (vira leitura na ficha) ou "Cadastrar Ana Souza, Onix 2020, Santos".
 
 **Gestor**
 
 - **Painel:** período e consultor à escolha, seis números com a comparação com o período anterior, **Radar do time** (aviso, prova e ação), gráfico de leads e vendas, metas e previsão, desempenho do time, funil, perdas e objeções.
 - **Pessoas:** criar consultor, ver o painel de cada um, passar a carteira, gerar senha nova, desativar (o acesso cai na hora).
 - **Ajustes:** tabela de preços da cotação e a situação real do WhatsApp e da IA.
+- **Pergunte ao Prosa:** "qual vendedor vendeu mais este mês?", "quantos quentes perdemos?", "e o Diego no mês passado?". Os números vêm do banco, calculados pelo código; a IA só ajuda a entender a pergunta quando a regra não basta, e nunca escreve número.
 
 Os acessos de teste (um gestor e um consultor) estão na página de entrega. Eles não ficam no repositório.
 
