@@ -1,20 +1,29 @@
+import { Car, Lightbulb, MessageSquarePlus, Mic, PenLine, UserRound } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { paraClienteDoDia } from "@/banco/clientes";
 import { exigirPerfil } from "@/banco/sessao";
 import { bancoDoUsuario } from "@/banco/servidor";
-import { Avatar, Cabecalho, Cartao, EtiquetaDaEtapa, EtiquetaDaTemperatura } from "@/componentes/base";
+import { Avatar, Cabecalho, Cartao, EtiquetaDaTemperatura } from "@/componentes/base";
 import { BotaoWhatsApp } from "@/componentes/botao-whatsapp";
-import { CamposDaFicha } from "@/componentes/campos-da-ficha";
 import { Escolha } from "@/componentes/escolha";
 import { Campo, Formulario } from "@/componentes/formulario";
 import { LinhaDoTempo } from "@/componentes/linha-do-tempo";
 import { Abas } from "@/componentes/abas";
-import { MudarEtapa } from "@/componentes/mudar-etapa";
+import { ParteDaFicha } from "@/componentes/grupo-da-ficha";
+import { MarcadoresDoCliente } from "@/componentes/marcadores";
+import { OutrosVeiculos } from "@/componentes/outros-veiculos";
+import { PreenchimentoDaFicha } from "@/componentes/preenchimento-da-ficha";
+import { ProximoContato } from "@/componentes/proximo-contato";
+import { TrazerNovidade } from "@/componentes/trazer-novidade";
+import { TrilhaDeEtapas } from "@/componentes/trilha-de-etapas";
 import { hojeEmSaoPaulo } from "@/motor/datas";
 import { estaEsfriando } from "@/motor/esfriando";
-import { type Etapa, type MotivoPerda, ROTULO_MOTIVO_PERDA } from "@/motor/funil";
+import { type Etapa, estaAtiva, type MotivoPerda, ROTULO_MOTIVO_PERDA } from "@/motor/funil";
+import { type GrupoDaFicha, preenchimento } from "@/motor/ficha";
 import { grupoDoCliente, mensagemDoDia, motivoDoCliente } from "@/motor/hoje";
+import type { Marcador } from "@/motor/marcadores";
+import { formatarPlaca } from "@/motor/placa";
 import { formatarTelefone } from "@/motor/telefone";
 import { BotaoDeAcao } from "@/componentes/botao-de-acao";
 import { NovaConversa } from "@/componentes/nova-conversa";
@@ -22,7 +31,7 @@ import { NovoAudio } from "@/componentes/novo-audio";
 import { valorLegivel } from "@/componentes/valor-legivel";
 import { ROTULO_CAMPO } from "@/componentes/linha-do-tempo";
 import { conversaDeExemplo } from "@/motor/exemplo";
-import { mudarEtapa, registrarContato, salvarFicha, transferirCliente } from "../acoes";
+import { acrescentarVeiculo, marcarCliente, mudarEtapa, registrarContato, salvarGrupo, tirarVeiculo, transferirCliente } from "../acoes";
 import { confirmarMudanca, contarAoProsa, lerDeNovo, recusarMudanca, trazerAudio, trazerConversa } from "../leitura-acoes";
 import { consultarFipeDaFicha, mudarAtendimento, responderPeloWhatsapp } from "../whatsapp-acoes";
 import { CartaoFipe } from "@/componentes/cartao-fipe";
@@ -47,11 +56,11 @@ export default async function FichaDoCliente({ params }: PageProps<"/clientes/[i
 
   const banco = await bancoDoUsuario();
   // RN-01: a RLS devolve vazio para cliente de outro consultor, e a tela diz "não encontrado".
-  const { data: cliente } = await banco.from("clientes").select("*, consultor:perfis!clientes_consultor_id_fkey(nome)").eq("id", id).maybeSingle();
+  const { data: cliente } = await banco.from("clientes").select("*, consultor:perfis!clientes_consultor_id_fkey(nome), clientes_marcadores(marcador_id), veiculos(id, marca, modelo, ano, placa)").eq("id", id).maybeSingle();
   if (!cliente) notFound();
 
   const hojeSp = hojeEmSaoPaulo();
-  const [conversas, eventos, leituras, uso, consultores, doWhatsapp, tabela] = await Promise.all([
+  const [conversas, eventos, leituras, uso, consultores, doWhatsapp, tabela, marcadores] = await Promise.all([
     banco.from("conversas").select("id, origem, texto, situacao, criada_em, autor:perfis(nome)").eq("cliente_id", id).order("criada_em", { ascending: false }).limit(50),
     banco.from("eventos").select("id, tipo, detalhe, em, autor:perfis(nome)").eq("cliente_id", id).order("em", { ascending: false }).limit(50),
     banco
@@ -74,6 +83,7 @@ export default async function FichaDoCliente({ params }: PageProps<"/clientes/[i
           .limit(40)
       : Promise.resolve({ data: [] }),
     banco.from("tabela_precos").select("ate_valor, mensalidade, adesao").order("ate_valor"),
+    banco.from("marcadores").select("id, nome, cor").order("nome"),
   ]);
 
   const hoje = hojeSp;
@@ -93,20 +103,33 @@ export default async function FichaDoCliente({ params }: PageProps<"/clientes/[i
   const semConversa = (conversas.data ?? []).length === 0;
   const janelaAberta = !!cliente.whatsapp_janela_ate && new Date(cliente.whatsapp_janela_ate).getTime() > new Date().getTime();
 
+  const ativo = estaAtiva(etapa);
+  const editar = (grupo: GrupoDaFicha) => salvarGrupo.bind(null, id, grupo);
+  const lista = (itens: string[]) => itens.length > 0 && itens.join(" · ");
+
   return (
     <div className="pagina">
-      <Cabecalho
-        titulo={cliente.nome}
-        voltar={{ href: "/clientes", rotulo: "Clientes" }}
-        acao={<BotaoWhatsApp telefone={cliente.telefone} mensagem={mensagem} registrar={registrarContato.bind(null, id)} />}
-      >
-        <div className="etiquetas">
-          <EtiquetaDaEtapa etapa={etapa} />
-          <EtiquetaDaTemperatura temperatura={cliente.temperatura} />
-          {estaEsfriando(doDia, hoje) && <span className="etiqueta esfriando">Esfriando</span>}
-          {perfil.papel === "gestor" && cliente.consultor && <span className="etiqueta">Consultor: {cliente.consultor.nome}</span>}
-        </div>
-      </Cabecalho>
+      <div className="cartao ficha-topo">
+        <Cabecalho
+          avatar={<Avatar nome={cliente.nome} grande />}
+          titulo={cliente.nome}
+          voltar={{ href: "/clientes", rotulo: "Clientes" }}
+          acao={<BotaoWhatsApp telefone={cliente.telefone} mensagem={mensagem} registrar={registrarContato.bind(null, id)} />}
+        >
+          <div className="etiquetas">
+            <EtiquetaDaTemperatura temperatura={cliente.temperatura} />
+            {estaEsfriando(doDia, hoje) && <span className="etiqueta esfriando">Esfriando</span>}
+            {perfil.papel === "gestor" && cliente.consultor && <span className="etiqueta">Consultor: {cliente.consultor.nome}</span>}
+            <MarcadoresDoCliente
+              todos={(marcadores.data ?? []) as Marcador[]}
+              marcados={cliente.clientes_marcadores.map((m) => m.marcador_id)}
+              marcar={marcarCliente.bind(null, id)}
+              podeCriar={perfil.papel === "gestor"}
+            />
+          </div>
+        </Cabecalho>
+        <TrilhaDeEtapas etapa={etapa} acao={mudarEtapa.bind(null, id)} />
+      </div>
 
       <div className="ficha">
         <div className="ficha-principal">
@@ -140,6 +163,7 @@ export default async function FichaDoCliente({ params }: PageProps<"/clientes/[i
 
           <Abas
             inicial={semConversa || cliente.whatsapp_id ? "conversa" : "resumo"}
+            abaDaEdicao="resumo"
             abas={[
               {
                 id: "resumo",
@@ -149,12 +173,7 @@ export default async function FichaDoCliente({ params }: PageProps<"/clientes/[i
                     <section className="cartao destaque" aria-labelledby="titulo-agora">
                       <h2 id="titulo-agora">Agora</h2>
                       {grupo ? <p className="motivo">{motivoDoCliente(doDia, grupo, hoje)}</p> : <p className="suave">Nada pendente para hoje.</p>}
-                      {cliente.proximo_passo && (
-                        <p>
-                          <strong>Próximo passo:</strong> {cliente.proximo_passo}
-                          {cliente.proximo_contato_em && ` · ${cliente.proximo_contato_em.split("-").reverse().join("/")}`}
-                        </p>
-                      )}
+                      {cliente.resumo && <p>{cliente.resumo}</p>}
                       {etapa === "perdido" && cliente.motivo_perda && (
                         <p>
                           <strong>Motivo da perda:</strong> {ROTULO_MOTIVO_PERDA[cliente.motivo_perda as MotivoPerda]}
@@ -169,6 +188,53 @@ export default async function FichaDoCliente({ params }: PageProps<"/clientes/[i
                       )}
                     </section>
 
+                    <div className="partes">
+                      <ParteDaFicha
+                        grupo="contato"
+                        titulo="Contato"
+                        icone={<UserRound className="icone" aria-hidden />}
+                        acao={editar("contato")}
+                        valores={cliente}
+                        linhas={[
+                          { campo: "nome", rotulo: "Nome", valor: cliente.nome },
+                          { campo: "telefone", rotulo: "WhatsApp", valor: cliente.telefone && <span className="telefone">{formatarTelefone(cliente.telefone)}</span> },
+                          { campo: "email", rotulo: "E-mail", valor: cliente.email && <a href={`mailto:${cliente.email}`}>{cliente.email}</a> },
+                          { campo: "cidade", rotulo: "Cidade", valor: [cliente.cidade, cliente.uf].filter(Boolean).join("/") },
+                          { campo: "origem", rotulo: "De onde veio", valor: cliente.origem && valorLegivel("origem", cliente.origem) },
+                        ]}
+                      />
+                      <ParteDaFicha
+                        grupo="veiculo"
+                        titulo="Veículo"
+                        icone={<Car className="icone" aria-hidden />}
+                        acao={editar("veiculo")}
+                        valores={cliente}
+                        linhas={[
+                          { campo: "veiculo_modelo", rotulo: "Modelo", valor: [cliente.veiculo_marca, cliente.veiculo_modelo].filter(Boolean).join(" ") },
+                          { campo: "veiculo_ano", rotulo: "Ano", valor: cliente.veiculo_ano },
+                          { campo: "veiculo_placa", rotulo: "Placa", valor: cliente.veiculo_placa && <span className="placa">{formatarPlaca(cliente.veiculo_placa)}</span> },
+                          { campo: "veiculo_cor", rotulo: "Cor", valor: cliente.veiculo_cor },
+                          { campo: "veiculo_uso", rotulo: "Uso", valor: cliente.veiculo_uso && valorLegivel("veiculo_uso", cliente.veiculo_uso) },
+                        ]}
+                      >
+                        <OutrosVeiculos veiculos={cliente.veiculos} acrescentar={acrescentarVeiculo.bind(null, id)} tirar={tirarVeiculo.bind(null, id)} />
+                      </ParteDaFicha>
+                    </div>
+
+                    <ParteDaFicha
+                      grupo="negocio"
+                      titulo="O que se sabe"
+                      icone={<Lightbulb className="icone" aria-hidden />}
+                      acao={editar("negocio")}
+                      valores={cliente}
+                      linhas={[
+                        { campo: "temperatura", rotulo: "Temperatura", valor: valorLegivel("temperatura", cliente.temperatura) },
+                        { campo: "objecoes", rotulo: "Objeções", valor: lista(cliente.objecoes) },
+                        { campo: "interesses", rotulo: "Interesses", valor: lista(cliente.interesses) },
+                        { campo: "observacoes", rotulo: "Observações", valor: cliente.observacoes && <span className="observacoes">{cliente.observacoes}</span> },
+                      ]}
+                    />
+
                     <CartaoFipe
                       nome={cliente.nome}
                       carro={cliente.veiculo_modelo && cliente.veiculo_ano ? `${cliente.veiculo_modelo} ${cliente.veiculo_ano}` : null}
@@ -181,21 +247,6 @@ export default async function FichaDoCliente({ params }: PageProps<"/clientes/[i
                       consultar={consultarFipeDaFicha.bind(null, id)}
                     />
 
-                    {(cliente.resumo || cliente.objecoes.length > 0 || cliente.interesses.length > 0) && (
-                      <Cartao titulo="O que se sabe">
-                        {cliente.resumo && <p>{cliente.resumo}</p>}
-                        {cliente.objecoes.length > 0 && (
-                          <p>
-                            <strong>Objeções:</strong> {cliente.objecoes.join(" · ")}
-                          </p>
-                        )}
-                        {cliente.interesses.length > 0 && (
-                          <p>
-                            <strong>Interesses:</strong> {cliente.interesses.join(" · ")}
-                          </p>
-                        )}
-                      </Cartao>
-                    )}
                   </>
                 ),
               },
@@ -220,18 +271,38 @@ export default async function FichaDoCliente({ params }: PageProps<"/clientes/[i
                       </Cartao>
                     )}
 
-                    <Cartao titulo="Trazer conversa do WhatsApp">
-                      <NovaConversa
-                        acao={trazerConversa.bind(null, id)}
-                        nomeDoConsultor={cliente.consultor?.nome ?? perfil.nome}
-                        exemplo={conversaDeExemplo(cliente.nome, cliente.consultor?.nome ?? perfil.nome)}
-                        restantes={textoRestantes}
-                      />
-                    </Cartao>
-
-                    <Cartao titulo="Áudio">
-                      <NovoAudio acao={trazerAudio.bind(null, id)} />
-                    </Cartao>
+                    <TrazerNovidade
+                      jeitos={[
+                        {
+                          id: "contar",
+                          nome: "Contar",
+                          apoio: "Com as suas palavras",
+                          icone: <PenLine className="icone" aria-hidden />,
+                          conteudo: (
+                            <Formulario acao={contarAoProsa.bind(null, id)} botao="Contar ao Prosa" limparAoConcluir>
+                              <Campo rotulo="Como foi" dica="Uma ligação, uma visita. O Prosa propõe a etapa, as objeções e o próximo passo; você confirma.">
+                                <textarea name="texto" rows={4} maxLength={2000} placeholder="Ex.: liguei, achou a adesão cara, vai ver com a esposa e me responde sexta." />
+                              </Campo>
+                            </Formulario>
+                          ),
+                        },
+                        {
+                          id: "colar",
+                          nome: "Trazer conversa",
+                          apoio: "Colar ou importar",
+                          icone: <MessageSquarePlus className="icone" aria-hidden />,
+                          conteudo: (
+                            <NovaConversa
+                              acao={trazerConversa.bind(null, id)}
+                              nomeDoConsultor={cliente.consultor?.nome ?? perfil.nome}
+                              exemplo={conversaDeExemplo(cliente.nome, cliente.consultor?.nome ?? perfil.nome)}
+                              restantes={textoRestantes}
+                            />
+                          ),
+                        },
+                        { id: "audio", nome: "Áudio", apoio: "Gravar ou enviar", icone: <Mic className="icone" aria-hidden />, conteudo: <NovoAudio acao={trazerAudio.bind(null, id)} /> },
+                      ]}
+                    />
                   </>
                 ),
               },
@@ -250,9 +321,8 @@ export default async function FichaDoCliente({ params }: PageProps<"/clientes/[i
         </div>
 
         <aside className="ficha-lateral">
-          <Cartao titulo="Etapa">
-            <MudarEtapa acao={mudarEtapa.bind(null, id)} etapaAtual={etapa} />
-          </Cartao>
+          {ativo && <ProximoContato passo={cliente.proximo_passo} dia={cliente.proximo_contato_em} hora={cliente.proximo_contato_hora} hoje={hoje} acao={editar("retorno")} />}
+          <PreenchimentoDaFicha {...preenchimento(cliente, ativo)} />
 
           {perfil.papel === "gestor" && (
             <Cartao titulo="Consultor">
@@ -272,23 +342,6 @@ export default async function FichaDoCliente({ params }: PageProps<"/clientes/[i
               </Formulario>
             </Cartao>
           )}
-
-          <Cartao titulo="Contar ao Prosa">
-            <Formulario acao={contarAoProsa.bind(null, id)} botao="Contar ao Prosa" limparAoConcluir>
-              <Campo rotulo="Como foi" dica="Uma ligação, uma visita, com as suas palavras. O Prosa propõe a etapa, as objeções e o próximo passo; você confirma.">
-                <textarea name="texto" rows={3} maxLength={2000} placeholder="Ex.: liguei, achou a adesão cara, vai ver com a esposa e me responde sexta." />
-              </Campo>
-            </Formulario>
-          </Cartao>
-
-          <details className="cartao">
-            <summary>
-              <h2>Editar ficha</h2>
-            </summary>
-            <Formulario acao={salvarFicha.bind(null, id)} botao="Salvar ficha" avisarAoSair>
-              <CamposDaFicha valores={cliente} telefoneFormatado={cliente.telefone ? formatarTelefone(cliente.telefone) : ""} />
-            </Formulario>
-          </details>
         </aside>
       </div>
     </div>

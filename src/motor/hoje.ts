@@ -46,8 +46,10 @@ export function motivoDoCliente(cliente: ClienteDoDia, grupo: GrupoHoje, hoje: D
       const atraso = diasEntre(cliente.proximoContatoEm ?? hoje, hoje);
       return passo ? `${passo} · atrasado há ${contarDias(atraso)}` : `Contato atrasado há ${contarDias(atraso)}`;
     }
-    case "para_hoje":
-      return passo ? `${passo} · combinado para hoje` : "Contato combinado para hoje";
+    case "para_hoje": {
+      const as = cliente.proximoContatoHora ? ` às ${cliente.proximoContatoHora}` : "";
+      return passo ? `${passo} · combinado para hoje${as}` : `Contato combinado para hoje${as}`;
+    }
     case "esfriando": {
       const dias = contarDias(diasSemConversa(cliente, hoje));
       if (!cliente.ultimaConversaEm) return `Cadastrado há ${dias} e ainda sem conversa`;

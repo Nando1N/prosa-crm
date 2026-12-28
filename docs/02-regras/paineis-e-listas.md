@@ -55,7 +55,7 @@ Cada aviso diz o que é, a prova em número e leva à lista já filtrada. Sem pr
 - **Quem filtra, ordena, conta e divide é o banco**, na função `lista_de_clientes`, com a RLS de quem pede. O motor cuida do endereço, dos rótulos e das frases.
 - **Em vários de uma vez:** marcar vale só para os clientes da página (até 100), e a barra diz isso. Dá para mudar a etapa (perdido pede motivo; fechado ou perdido só reabre pela ficha), marcar o dia do retorno e, para o gestor, passar para outro consultor. O recado diz quantos mudaram e por que os outros não.
 - **Exportar** leva a lista filtrada para uma planilha (CSV). Só o gestor. Texto que começa como fórmula sai com apóstrofo.
-- **Não existe no banco**, e por isso não está na tela: placa, e-mail, marcadores e hora do próximo contato (só o dia).
+- **Marcadores, placa e hora do retorno** aparecem na linha, e a lista filtra por marcador e busca por placa e e-mail (RN-41).
 
 ## RN-39 · Avisos do menu
 
@@ -65,3 +65,16 @@ Cada aviso diz o que é, a prova em número e leva à lista já filtrada. Sem pr
 - As contas saem da `lista_de_clientes` (RN-34), com a RLS de quem pede: o consultor vê a própria carteira, o gestor vê a do time. Um cliente esfriando também pode estar em outro aviso, por isso os avisos não se somam.
 - Sem resposta do banco, o menu aparece sem número. Ele nunca derruba a tela.
 - Não é notificação do aparelho: nada chega com o Prosa fechado.
+
+## RN-41 · Ficha completa
+
+A ficha se preenche no lugar, em quatro partes: **Contato**, **Veículo**, **O que se sabe** e **Próximo contato**. Cada parte salva sozinha, e o que falta é um atalho que abre o campo certo.
+
+- **Dados novos:** e-mail, placa, cor e uso do veículo, de onde o cliente veio, observações e a hora do retorno. Nenhum é obrigatório: só o nome é.
+- **Placa** no padrão antigo (`ABC1234`) ou Mercosul (`ABC1D23`). A tela põe a máscara; o banco recusa o resto.
+- **Hora só com dia.** Sem dia combinado, o banco apaga a hora.
+- **Outros veículos** do mesmo cliente ficam numa lista à parte. O principal é o que entra na FIPE e na cotação.
+- **Marcadores** são do time: o gestor cria, renomeia e apaga (até 20); quem atende o cliente põe e tira. A lista de clientes filtra por eles.
+- **O que falta saber** conta oito dados: WhatsApp, modelo, ano, cidade, placa, e-mail, de onde veio e próximo contato. Porcentagem = preenchidos ÷ os que valem para o cliente. Fechado ou perdido não precisa de próximo contato, e a conta passa a ser sobre sete.
+
+Onde vive: `src/motor/ficha.ts`, `src/motor/placa.ts`, `src/motor/marcadores.ts` e a migração `20261228220000_ficha_completa.sql`.

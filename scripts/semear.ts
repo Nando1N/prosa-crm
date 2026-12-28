@@ -376,7 +376,42 @@ async function criarPessoas() {
   return ids;
 }
 
-async function criarCliente(e: Exemplo, ids: Record<Pessoa, string>) {
+/** RN-41: o que enriquece a ficha. Tudo fictício: placas da série BRA e e-mails em example.com, que não existe. */
+const MARCADORES = [["Indicação", "verde"], ["Motorista de app", "azul"], ["Frota", "roxo"], ["Renovação", "amarelo"], ["Cuidado extra", "vermelho"]] as const;
+const ORIGENS_DE_EXEMPLO = ["whatsapp", "indicacao", "instagram", "whatsapp", "google", "facebook", "indicacao", "evento"] as const;
+const CORES_DE_CARRO = ["Prata", "Branco", "Preto", "Cinza", "Vermelho"] as const;
+const USOS_DE_EXEMPLO = ["particular", "particular", "aplicativo", "trabalho"] as const;
+const HORAS = ["09:30", "11:00", "14:30", "16:00"] as const;
+const emailDe = (nome: string) => `${nome.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim().split(/\s+/).join(".")}@example.com`;
+const placaDe = (n: number) => `BRA${n % 10}${"ABCDEFGHIJ"[Math.floor(n / 10) % 10]}${String((n * 37) % 100).padStart(2, "0")}`;
+
+/** Cria os que faltam e devolve o id de cada um. Marcador criado pelo gestor fica como está. */
+async function criarMarcadores(): Promise<string[]> {
+  const existentes = await ou(banco.from("marcadores").select("id, nome"), "marcadores");
+  const faltam = MARCADORES.filter(([nome]) => !existentes.some((m) => m.nome.toLowerCase() === nome.toLowerCase()));
+  const novos = faltam.length ? await ou(banco.from("marcadores").insert(faltam.map(([nome, cor]) => ({ nome, cor }))).select("id, nome"), "criar marcadores") : [];
+  return MARCADORES.map(([nome]) => [...existentes, ...novos].find((m) => m.nome.toLowerCase() === nome.toLowerCase())!.id);
+}
+
+/** Uns com a ficha cheia, outros com o que falta à vista: é assim numa carteira de verdade. */
+function extrasDaFicha(e: Pick<Exemplo, "nome" | "carro" | "quando">, n: number) {
+  return {
+    email: n % 3 === 2 ? null : emailDe(e.nome),
+    origem: ORIGENS_DE_EXEMPLO[n % ORIGENS_DE_EXEMPLO.length]!,
+    veiculo_placa: e.carro && n % 4 !== 3 ? placaDe(n) : null,
+    veiculo_cor: e.carro && n % 4 !== 3 ? CORES_DE_CARRO[n % CORES_DE_CARRO.length]! : null,
+    veiculo_uso: e.carro ? USOS_DE_EXEMPLO[n % USOS_DE_EXEMPLO.length]! : null,
+    proximo_contato_hora: e.quando === undefined || n % 3 === 2 ? null : HORAS[n % HORAS.length]!,
+  };
+}
+
+async function marcar(clienteId: string, n: number, marcadores: string[]) {
+  const escolhidos = [n % 8 === 1 && 0, n % 4 === 2 && 1, n % 9 === 0 && 2, n % 7 === 3 && 3, n % 11 === 5 && 4].filter((i): i is number => typeof i === "number");
+  if (escolhidos.length) await ou(banco.from("clientes_marcadores").insert(escolhidos.map((i) => ({ cliente_id: clienteId, marcador_id: marcadores[i]! }))), "marcar cliente");
+  if (n % 9 === 0) await ou(banco.from("veiculos").insert({ cliente_id: clienteId, marca: "Fiat", modelo: "Fiorino", ano: 2020, placa: placaDe(n + 60) }), "outro veículo");
+}
+
+async function criarCliente(e: Exemplo, n: number, ids: Record<Pessoa, string>, marcadores: string[]) {
   const consultor = PESSOAS[e.de].nome.split(" ")[0]!;
   const cliente = await ou(
     banco
@@ -399,12 +434,14 @@ async function criarCliente(e: Exemplo, ids: Record<Pessoa, string>) {
         proximo_passo: e.passo ?? null,
         proximo_contato_em: e.quando === undefined ? null : dia(e.quando),
         mensagem_sugerida: e.sugerida ?? null,
+        ...extrasDaFicha(e, n),
         criado_em: instante(e.criado, "08:00"),
       })
       .select("id")
       .single(),
     `cliente ${e.nome}`,
   );
+  await marcar(cliente.id, n, marcadores);
 
   // Quem já entra fechado ou perdido ganha o evento da mudança de etapa, no dia da última conversa,
   // como se o consultor tivesse mudado pela ficha. É o que o painel do time conta (RN-23).
@@ -544,7 +581,7 @@ async function criarHistoria(ids: Record<Pessoa, string>) {
     banco
       .from("clientes")
       .insert(
-        planejados.map((p) => ({
+        planejados.map((p, i) => ({
           consultor_id: ids[p.de],
           nome: p.nome,
           veiculo_marca: p.carro[0],
@@ -554,6 +591,7 @@ async function criarHistoria(ids: Record<Pessoa, string>) {
           motivo_perda: p.perda,
           temperatura: p.fechou ? "quente" : "frio",
           objecoes: p.objecoes,
+          ...extrasDaFicha(p, i),
           resumo: p.fechou ? `Fechou a proteção do ${p.carro[1]} ${p.carro[2]}.` : "Não fechou.",
           criado_em: instante(p.criado, "08:00"),
           ultima_conversa_em: instante(p.decisao, "16:00"),
@@ -718,7 +756,8 @@ async function criarLeadDoWhatsapp(ids: Record<Pessoa, string>) {
 async function principal() {
   const apagadas = await limpar();
   const ids = await criarPessoas();
-  for (const exemplo of EXEMPLOS) await criarCliente(exemplo, ids);
+  const marcadores = await criarMarcadores();
+  for (const [n, exemplo] of EXEMPLOS.entries()) await criarCliente(exemplo, n, ids, marcadores);
   // A meta do time não é de ninguém: apaga a do mês antes de criar de novo.
   await ou(banco.from("metas").delete().is("perfil_id", null), "apagar metas do time");
   const historia = await criarHistoria(ids);

@@ -31,6 +31,7 @@ test("o .zip exportado pelo iPhone vira conversa, e o consultor é achado sozinh
   await page.locator(".tabela-clientes tbody a").first().click();
   await page.waitForURL(/\/clientes\/[0-9a-f-]{36}$/);
   await page.getByRole("tab", { name: "Conversa" }).click();
+  await page.getByRole("radio", { name: /Trazer conversa/ }).check({ force: true });
   await page.locator('input[type="file"][accept*=".zip"]').setInputFiles(join(__dirname, "..", "src", "motor", "__arquivos__", "conversa-iphone.zip"));
   await expect(page.getByText("Conversa tirada do .zip: _chat.txt")).toBeVisible();
   await expect(page.locator('textarea[name="conversa"]')).toHaveValue(/Marcos Lima: Boa tarde!/);

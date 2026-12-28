@@ -17,6 +17,11 @@ erDiagram
   leituras ||--o{ mudancas : "propõe"
   clientes ||--o{ eventos : "histórico"
   perfis ||--o{ uso_ia : "consome"
+  clientes ||--o{ veiculos : "tem outros"
+  clientes ||--o{ clientes_marcadores : "leva"
+  marcadores ||--o{ clientes_marcadores : "marca"
+  perfis ||--o{ chats_do_prosa : "conversa"
+  chats_do_prosa |o--o{ conversas_do_prosa : "guarda"
 ```
 
 ## Tabelas
@@ -27,7 +32,7 @@ erDiagram
 | `tentativas_de_entrada` | `chave` (`email:` ou `ip:` + SHA-256), `em` | Limite de senha errada. Sem policy: só a chave do servidor. Apaga o que passou de 1 dia |
 | `conversas_do_prosa` | `perfil_id`, `pergunta`, `resposta`, `links` (jsonb), `tipo` (`texto`, `print`), `usou_ia`, `mudou_dados`, `em` | Histórico e auditoria do Pergunte ao Prosa (RN-38). Cada um lê e grava só as suas; o gestor lê todas. Sem update nem delete |
 | `contatos_whatsapp` | `wa_id`, `nome`, `situacao` (`triagem`, `fora_do_assunto`, `spam`, `golpe`, `saiu`), `motivo`, `mensagens` (jsonb, as últimas 6), `recebidas`, `respostas`, `triagens_com_ia` | Triagem do número novo (RN-37). Só o servidor grava; o gestor lê. Some quando o número vira lead |
-| `clientes` | `id`, `consultor_id`, `nome`, `telefone` (único, RN-04), `whatsapp_id` (único, o wa_id), `whatsapp_janela_ate`, `atendimento` (`assistente`, `consultor`, RN-26), `atendimento_motivo`, `fipe_chave`, `fipe_minimo`, `fipe_maximo`, `fipe_versoes`, `fipe_descricao`, `fipe_referencia`, `fipe_consultado_em` (RN-28, só o servidor escreve), `cidade`, `uf`, `veiculo_marca`, `veiculo_modelo`, `veiculo_ano`, `etapa`, `motivo_perda`, `motivo_perda_texto`, `temperatura`, `temperatura_manual_em`, `resumo`, `objecoes` (text[]), `interesses` (text[]), `proximo_passo`, `proximo_contato_em` (date), `mensagem_sugerida`, `ultima_conversa_em`, `criado_em`, `atualizado_em` | `check` da etapa e do motivo (RN-05, RN-06) |
+| `clientes` | `id`, `consultor_id`, `nome`, `telefone` (único, RN-04), `whatsapp_id` (único, o wa_id), `whatsapp_janela_ate`, `atendimento` (`assistente`, `consultor`, RN-26), `atendimento_motivo`, `fipe_chave`, `fipe_minimo`, `fipe_maximo`, `fipe_versoes`, `fipe_descricao`, `fipe_referencia`, `fipe_consultado_em` (RN-28, só o servidor escreve), `cidade`, `uf`, `veiculo_marca`, `veiculo_modelo`, `veiculo_ano`, `etapa`, `motivo_perda`, `motivo_perda_texto`, `temperatura`, `temperatura_manual_em`, `resumo`, `objecoes` (text[]), `interesses` (text[]), `proximo_passo`, `proximo_contato_em` (date), `proximo_contato_hora`, `email`, `veiculo_placa`, `veiculo_cor`, `veiculo_uso`, `origem`, `observacoes`, `mensagem_sugerida`, `ultima_conversa_em`, `criado_em`, `atualizado_em` | `check` da etapa e do motivo (RN-05, RN-06) |
 | `conversas` | `id`, `cliente_id`, `autor_id`, `origem` (`colada`, `arquivo`, `audio`, `anotacao`, `contato_whatsapp`, `whatsapp`, `resposta_whatsapp`), `texto`, `situacao` (`lida`, `nao_lida`, `sem_novidade`), `criada_em` | O texto colado ou a transcrição |
 | `mensagens` | `id`, `conversa_id`, `cliente_id`, `enviada_em`, `autor_nome`, `lado` (`cliente`, `consultor`), `texto`, `tipo` (`texto`, `midia`, `apagada`), `impressao`, `wamid`, `envio` (`enviada`, `entregue`, `lida`, `falhou`), `envio_erro`, `automatica` | `unique (cliente_id, impressao)` (RN-17); `wamid` único (RN-25); `envio` e `automatica` só nas que saíram (RN-26, RN-27) |
 | `leituras` | `id`, `conversa_id`, `cliente_id`, `modelo`, `resumo`, `mensagem_sugerida`, `duvidas` (text[]), `resposta` (jsonb), `erro`, `criada_em` | A resposta crua, para depurar |
@@ -37,6 +42,9 @@ erDiagram
 | `whatsapp_eventos` | `id`, `recebido_em`, `corpo` (jsonb) | O aviso cru da Meta, para depurar. RLS ligada e sem política: só a chave do servidor |
 | `fipe_consultas` | `url`, `resposta` (jsonb), `consultado_em` | Cache da FIPE por 7 dias (RN-28). RLS ligada e sem política: só a chave do servidor |
 | `metas` | `perfil_id` (nulo = time), `mes` (dia 1), `tipo` (vendas, leads, propostas), `alvo` (1 a 10.000) | Metas do mês (RN-30). Um por pessoa, mês e tipo (`unique nulls not distinct`). O gestor vê e muda todas; o consultor só vê a dele e a do time |
+| `veiculos` | `cliente_id`, `marca`, `modelo`, `ano`, `placa` | Os outros veículos do cliente (RN-41). O principal continua em `clientes`, porque é dele que saem a FIPE e a cotação. Segue a permissão do cliente |
+| `marcadores` e `clientes_marcadores` | `nome` (único), `cor`; e o par `cliente_id`, `marcador_id` | Muitos para muitos, sem repetir o nome em cada cliente. O gestor cuida da lista; quem atende marca (RN-41) |
+| `chats_do_prosa` | `perfil_id`, `titulo`, `criado_em`, `atualizado_em` | As conversas do Pergunte. Cada um vê só as suas. Apagar uma não apaga a auditoria: `conversas_do_prosa.chat_id` fica nulo |
 | `tabela_precos` | `id`, `ate_valor`, `mensalidade`, `adesao` | A tabela da associação (RN-28). Todos leem; só o gestor muda. A do banco é de exemplo, fictícia |
 
 ## Funções e gatilhos
@@ -51,6 +59,7 @@ erDiagram
 | gatilhos `atualizar_ultima_conversa` | Mensagem nova, contato pelo WhatsApp, anotação ou áudio atualizam `ultima_conversa_em` (RN-13, RN-21) |
 | `consumir_cota(limite)` | Soma uma leitura do dia de São Paulo e devolve quantas restam, ou `-1` (RN-18) |
 | `situacao_da_ia()` | Leituras usadas hoje por quem pede, a última falha de cota do Google e a última leitura boa (de qualquer pessoa, só os horários). Alimenta o aviso de cota (RN-31) |
+| gatilho `hora_acompanha_o_dia` | Sem dia de retorno, a hora também some (RN-41) |
 | `lista_de_clientes(p jsonb)` | Uma página da lista de clientes, com o total, os números do topo e quantos clientes cada filtro traria (RN-34). `security invoker`: vale a RLS de quem pede. Usa `interno.sem_acento` na busca. Sem índice novo: as contagens leem toda a carteira visível, e a RLS impede o índice de trigrama. Medido com 5 mil fichas: cerca de 0,1 s |
 | `devolver_cota()` | Desfaz uma leitura quando a IA falha (RN-19) |
 | `consumir_cota_de(perfil, limite)` e `devolver_cota_de(perfil)` | O mesmo, para a cota de um consultor dado. Só a chave do servidor executa: é o webhook do WhatsApp, que não tem sessão (RN-25) |

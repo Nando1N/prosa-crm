@@ -29,6 +29,9 @@ const linha = (p: Partial<LinhaDaLista>): LinhaDaLista => ({
   consultorId: "a",
   proximoPasso: null,
   proximoContatoEm: null,
+  proximoContatoHora: null,
+  placa: null,
+  marcadores: [],
   ultimaConversaEm: null,
   criadoEm: "2026-12-01T09:00:00-03:00",
   esfriando: false,
@@ -38,13 +41,13 @@ const linha = (p: Partial<LinhaDaLista>): LinhaDaLista => ({
 describe("RN-34 · Lista de clientes: o pedido", () => {
   it("filtro inventado vira sem filtro, e o endereço só leva o que mudou", () => {
     const f = lerFiltros({ etapa: "x", situacao: "y", pagina: "-1", ordem: "z", por: "7", parados: "4", desde: "2026-13-01" });
-    expect(f).toEqual({ q: "", etapa: "", temperatura: "", situacao: "", consultor: "", cidade: "", modelo: "", desde: "", ate: "", parados: 0, ordem: "recentes", pagina: 1, por: 25 });
+    expect(f).toEqual({ q: "", etapa: "", temperatura: "", situacao: "", consultor: "", marcador: "", cidade: "", modelo: "", desde: "", ate: "", parados: 0, ordem: "recentes", pagina: 1, por: 25 });
     expect(enderecoDaLista(f)).toBe("/clientes");
     expect(temFiltro(f)).toBe(false);
   });
 
   it("o endereço vai e volta sem perder nada", () => {
-    const f = lerFiltros({ q: "zé", etapa: "novo", cidade: "Santos", modelo: "Onix", desde: "2026-12-01", ate: HOJE, parados: "7", ordem: "nome_za", por: "50", pagina: "2" });
+    const f = lerFiltros({ q: "zé", etapa: "novo", marcador: "m1", cidade: "Santos", modelo: "Onix", desde: "2026-12-01", ate: HOJE, parados: "7", ordem: "nome_za", por: "50", pagina: "2" });
     const volta = Object.fromEntries(new URL(enderecoDaLista(f), "https://x.y").searchParams);
     expect(lerFiltros(volta)).toEqual(f);
   });
@@ -87,11 +90,12 @@ describe("RN-34 · Lista de clientes: como se lê", () => {
   });
 
   it("a planilha preserva acento, separa por ponto e vírgula e não executa fórmula", () => {
-    const csv = csvDeClientes([linha({ nome: "=SOMA(1;2)", cidade: 'São "Zé"', proximoContatoEm: "2026-12-30" })], new Map([["a", "Rafael"]]));
+    const csv = csvDeClientes([linha({ nome: "=SOMA(1;2)", cidade: 'São "Zé"', proximoContatoEm: "2026-12-30", proximoContatoHora: "14:30", placa: "BRA2E19", marcadores: [{ id: "m", nome: "Frota", cor: "roxo" }] })], new Map([["a", "Rafael"]]));
     expect(csv.startsWith("\uFEFFNome;WhatsApp;")).toBe(true);
     const dados = csv.split("\r\n")[1]!;
     expect(dados.startsWith(`"'=SOMA(1;2)";;"São ""Zé""";`)).toBe(true);
     expect(dados).toContain("Rafael");
-    expect(dados).toContain("30/12/2026");
+    expect(dados).toContain("30/12/2026;14:30");
+    expect(dados).toContain("BRA2E19;Frota");
   });
 });

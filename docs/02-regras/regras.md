@@ -51,6 +51,7 @@ Situação de todas: **planejado**.
 | RN-36 | O gestor edita a tabela de preços e vê a situação real das ligações | [permissões](permissoes.md#rn-36--ajustes) |
 | RN-38 | Pergunte ao Prosa: a regra entende, a IA só classifica de uma lista fechada, o código calcula com o banco de quem pergunta; listas com filtro, recusa fora do CRM sem IA, relato vira leitura, "cadastrar" cria o cliente; histórico e auditoria | [leitura da IA](leitura-da-ia.md#rn-38--pergunte-ao-prosa) |
 | RN-40 | Print da conversa no chat: a IA transcreve, o código monta a conversa e ela segue para a leitura; as imagens não ficam guardadas | [leitura da IA](leitura-da-ia.md#rn-40--print-da-conversa-no-chat) |
+| RN-41 | A ficha completa: contato, veículo (placa, cor, uso), origem, marcadores, hora do retorno e o que ainda falta saber | [painéis e listas](paineis-e-listas.md#rn-41--ficha-completa) |
 | RN-29 | Contar ao Prosa: o relato do consultor atualiza a ficha pela leitura, com prova e confirmação | [leitura da IA](leitura-da-ia.md) |
 
 ## Onde a regra vive no código

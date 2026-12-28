@@ -1,10 +1,11 @@
 "use client";
 
-import { ArrowUpDown, CalendarClock, CircleDot, Thermometer, UserRound, X } from "lucide-react";
+import { ArrowUpDown, CalendarClock, CircleDot, Tag, Thermometer, UserRound, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useRef, useState, useTransition } from "react";
 import { type ContagemDosFiltros, enderecoDaLista, type FiltrosDaLista, filtrosAvancados, ORDENS, type RespostaDaLista, ROTULO_ORDEM, ROTULO_SITUACAO, SITUACOES, temFiltro } from "@/motor/lista-de-clientes";
+import type { Marcador } from "@/motor/marcadores";
 import { Avatar } from "./base";
 import { CampoDeBusca } from "./campo-de-busca";
 import { Escolha, type Opcao } from "./escolha";
@@ -12,18 +13,20 @@ import { MaisFiltros } from "./mais-filtros";
 import { OPCOES_DE_ETAPA, OPCOES_DE_TEMPERATURA } from "./icones-do-funil";
 
 const ESPERA_DA_BUSCA = 300;
-type NomeDoFiltro = keyof ContagemDosFiltros;
+type NomeDoFiltro = keyof ContagemDosFiltros | "marcador";
 
 /** Busca e filtros da lista. Tudo mora no endereço: voltar, guardar e compartilhar funcionam. */
 export function FiltrosDeClientes({
   filtros,
   pessoas,
-  resposta: { total, contagem, cidades, modelos },
+  marcadores,
+  resposta: { total, contagem, cidades, modelos, marcadores: comMarcador },
   children,
 }: {
   filtros: FiltrosDaLista;
   pessoas: { id: string; nome: string }[];
-  resposta: Pick<RespostaDaLista, "total" | "contagem" | "cidades" | "modelos">;
+  marcadores: Marcador[];
+  resposta: Pick<RespostaDaLista, "total" | "contagem" | "cidades" | "modelos" | "marcadores">;
   /** O que fica ao lado do total: a escolha entre tabela e cartões. */
   children?: ReactNode;
 }) {
@@ -51,13 +54,15 @@ export function FiltrosDeClientes({
     { nome: "situacao", rotulo: "Situação", icone: CalendarClock, opcoes: SITUACOES.map((id) => ({ id, nome: ROTULO_SITUACAO[id] })) },
   ];
   if (pessoas.length) escolhas.push({ nome: "consultor", rotulo: "Consultor", icone: UserRound, opcoes: pessoas.map((p) => ({ ...p, marca: <Avatar nome={p.nome} /> })) });
+  if (marcadores.length) escolhas.push({ nome: "marcador", rotulo: "Marcador", icone: Tag, opcoes: marcadores.map((m) => ({ id: m.id, nome: m.nome })) });
+  const totais: Record<NomeDoFiltro, Record<string, number>> = { ...contagem, marcador: comMarcador };
   const avancados = filtrosAvancados(filtros);
 
   return (
     <search className="filtros-de-clientes" aria-busy={carregando || undefined}>
       <CampoDeBusca
-        rotulo="Buscar por nome, telefone, cidade, veículo ou objeção"
-        placeholder="Buscar por nome, telefone, veículo…"
+        rotulo="Buscar por nome, telefone, e-mail, placa, cidade, veículo ou objeção"
+        placeholder="Buscar por nome, telefone, placa…"
         value={texto}
         buscando={carregando}
         aoMudar={(t) => {
@@ -75,7 +80,7 @@ export function FiltrosDeClientes({
             rotulo={rotulo}
             icone={<Icone className="icone" aria-hidden />}
             buscar={nome === "consultor"}
-            opcoes={opcoes.map((o) => ({ ...o, total: contagem[nome][o.id] ?? 0 }))}
+            opcoes={opcoes.map((o) => ({ ...o, total: totais[nome][o.id] ?? 0 }))}
             valor={filtros[nome]}
             aoEscolher={(id) => ir({ [nome]: id })}
           />
