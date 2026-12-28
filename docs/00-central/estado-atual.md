@@ -10,47 +10,41 @@ atualizado: 2026-12-28
 
 ## Em uma frase
 
-**Produto completo no ar, com o WhatsApp oficial ligado:** mensagem mandada ao número de teste vira lead com a ficha preenchida pela IA, em segundos (conferido com mensagem real em 27/12, 23h13). Também lê conversa colada, `.txt`, `.zip` e áudio. Visual novo mobile-first, Radar pessoal e ficha em abas.
+**Produto completo no ar, com o WhatsApp oficial num número real:** quem manda "oi" para +55 11 96335-9114 é atendido por um assistente que se apresenta, diz o horário, pergunta o que falta, consulta a FIPE e passa para um especialista, e o lead aparece no CRM com a ficha preenchida (conferido ao vivo em 28/12, 15h50). Quem não é cliente não vira lead.
 
 ## O prazo
 
-Entrega pela página do teste até **segunda-feira, 28/12/2026, às 23h59** (Brasília). A meta é entregar na tarde do dia 28, com folga.
+Entrega pela página do teste até **segunda-feira, 28/12/2026, às 23h59** (Brasília).
 
 ## Existe
 
 | Parte | Situação | Onde |
 |---|---|---|
 | Repositório público | pronto | https://github.com/Nando1N/prosa-crm |
-| App publicado | no ar; a tela de entrar responde | https://prosa-crm-seven.vercel.app |
+| App publicado | no ar | https://prosa-crm-seven.vercel.app |
 | Banco (Supabase `prosa-crm`, São Paulo) | pronto, com RLS e gatilhos; testado | `supabase/migrations` |
-| Login, menus por perfil, tema claro e escuro | conferido no app | `src/app/entrar`, `src/app/(sistema)/layout.tsx` |
-| Hoje com motivo, mensagem pronta e WhatsApp | conferido no app | `src/app/(sistema)/page.tsx` |
-| Clientes, ficha, etapa, anotação, histórico | conferido no app | `src/app/(sistema)/clientes` |
-| Trazer conversa (colar, `.txt`, `.zip`, exemplo) e tela da leitura | conferido com o Gemini de verdade | `src/banco/leitura.ts`, `src/ia` |
-| Trazer conversa pelo menu, com o cliente sugerido | conferido com o Gemini de verdade | `src/app/(sistema)/conversa` |
-| Áudio: gravar ou mandar o do WhatsApp, transcrever e ler | conferido com o Gemini de verdade | `src/componentes/novo-audio.tsx`, `guardarAudio` |
-| Confirmar, Recusar, Desfazer, Ler de novo | conferido no app | `clientes/leitura-acoes.ts` |
-| Time, transferência, Funil, Pessoas | conferido no app | `src/app/(sistema)/time`, `funil`, `pessoas` |
-| Dados de exemplo: 4 pessoas, 40 clientes | prontos | `npm run semear` |
-| Visual novo: barra embaixo com **+**, menu lateral, esqueleto | conferido no app | `src/componentes/menu.tsx`, `globals.css` |
-| Hoje com saudação, números do dia e Radar pessoal (RN-24) | conferido no app | `src/motor/radar.ts` |
-| Ficha em abas: Resumo, Conversa, Histórico | conferido no app | `src/componentes/abas.tsx` |
-| WhatsApp oficial: webhook assinado, lead novo, leitura pela IA (RN-25) | conferido com mensagem real, de número não cadastrado | `src/app/api/whatsapp`, `src/banco/whatsapp.ts` |
-| Página pública de privacidade | no ar | `src/app/privacidade` |
-| Testes: 140 do motor, 29 de banco, e2e de telas e conversa, 4 com o Gemini real | passando | `npm test`, `npm run test:banco`, `npm run e2e`, `IA_REAL=1 npm run e2e -- leitura-real` |
-| README, manual com imagens, rascunho das observações | prontos | `README.md`, `docs/manual` |
+| Identidade prosa. (laranja, carbono, marfim) em todas as telas | conferido no app | decisão [0014](../05-decisoes/adr/0014-identidade-da-marca.md) |
+| Login, menus por perfil, tema, perfil | conferido no app | `src/app/entrar`, `src/app/(sistema)/perfil` |
+| Hoje com Radar pessoal e fila do dia | conferido no app | `src/app/(sistema)/page.tsx`, `src/motor/radar.ts` |
+| Ficha em abas, com FIPE, proposta pronta e conversa do WhatsApp | conferido no app | `src/app/(sistema)/clientes/[id]` |
+| Trazer conversa (colar, `.txt`, `.zip`, áudio) e Contar ao Prosa | conferido com o Gemini de verdade | `src/banco/leitura.ts`, `src/ia` |
+| **WhatsApp oficial, número real** +55 11 96335-9114 | conferido ao vivo pelo WhatsApp do dono | `src/app/api/whatsapp`, `src/banco/whatsapp.ts`, `src/banco/envio.ts` |
+| Triagem do número novo (RN-37): bolo, barco, spam, golpe, SAIR | testes de banco; fluxo principal conferido ao vivo | `src/motor/triagem.ts`, `src/ia/triar.ts` |
+| Assistente: apresentação, horário comercial, especialista, passagem com FIPE | conferido ao vivo | `src/motor/assistente.ts` |
+| FIPE de carros, motos e caminhões | conferido com a API real | `src/banco/fipe.ts` |
+| Aviso de cota da IA em toda tela (RN-31) | conferido no app em 320, 390 e 1280 px | `src/componentes/aviso-da-cota.tsx` |
+| Painel do gestor com comparação, Radar do time, metas e previsão | conferido no app; e2e | `src/app/(sistema)/time` |
+| Meu desempenho, Funil que arrasta, Pessoas, Ajustes | conferido no app; e2e | `src/app/(sistema)` |
+| Dados de exemplo: 4 pessoas, 40 clientes de hoje, 60 com 90 dias, metas, 1 lead do WhatsApp | prontos; semeados em 28/12, 16h15 | `npm run semear` |
+| Testes: 351 do motor, 61 de banco, e2e de telas, Gemini real | passando | `npm test`, `npm run test:banco`, `npm run e2e` |
+| README, manual com 13 fotos, observações | prontos (#84); fotos a refazer depois dos últimos PRs de tela | `README.md`, `docs/manual` |
 
 ## Não existe ainda
 
-Planejado para o dia 28, na ordem do [backlog revisto](../06-execucao/backlog.md#dia-28-plano-revisto-à-meia-noite). Explicação completa na [jornada do lead](../01-produto/jornada-do-lead.md).
-
-- **T43:** token de longa duração da Meta e o celular do dono como destinatário.
-- **T32:** caixa de conversa na ficha e **Responder pelo Prosa**.
-- **T44:** assistente que responde sozinho, com travas ([0012](../05-decisoes/adr/0012-ia-responde-no-whatsapp.md)).
-- **T45:** valor FIPE e cotação ([0013](../05-decisoes/adr/0013-fipe-e-cotacao.md)).
-- **Metas e painéis** (T34 a T36, T39; [0011](../05-decisoes/adr/0011-metas-paineis-e-radar.md)).
-- **Manual novo, observações, lista de antes de entregar** (T41, T42, T19).
-- Cortados do dia 28: print da conversa, Fale com o Prosa, app instalável e os demais itens listados no backlog.
+- **Fotos finais do manual**, depois dos PRs de tela em andamento (#83 temas, Novo cliente em passos, #82 Clientes no banco, menu lateral).
+- **Vídeo** do fluxo pelo WhatsApp.
+- **T19:** aba anônima e celular no app publicado (o dono confere) e semear final.
+- Cortados: print da conversa, Fale com o Prosa, campos novos da T28, foto pelo WhatsApp, app instalável, templates da Meta para escrever depois de 24 horas.
 
 ## Bloqueios
 
@@ -58,9 +52,7 @@ Nenhum.
 
 ## Riscos
 
-- **Cota do Gemini gratuito:** o modelo principal às vezes responde 503 (alta demanda); o de reserva entra sozinho. Se os dois falharem, a conversa fica Não lida com o motivo (RN-19). Cada pessoa tem 15 leituras por dia (`IA_LIMITE_DIARIO`); vários avaliadores com o mesmo acesso dividem essa cota.
-- **Dados de exemplo envelhecem:** as datas são relativas ao dia em que se semeia. Semear de novo na manhã da entrega.
-- **Token temporário da Meta:** vence em horas; receber texto continua funcionando, mas áudio e respostas param até o T43.
-- **Número de teste da Meta:** recebe de qualquer número, mas só envia para até 5 cadastrados.
-- **Lead real "Nando"** (do teste de ponta a ponta) está no banco: o `npm run semear` da manhã da entrega o apaga.
-- **Repositório público:** antes de cada push, conferir o que vai. Veja [segurança](../03-tecnico/seguranca.md).
+- **Cota do Gemini gratuito:** 40 leituras por pessoa por dia; vários avaliadores com o mesmo acesso dividem. Quando acaba, o aviso aparece e o CRM segue funcionando.
+- **Lead real de quem testar pelo WhatsApp:** fica no banco com o nome e o número que a pessoa mandou; a página de privacidade explica. O semear antes da entrega apaga os testes do dono.
+- **Dados de exemplo envelhecem:** datas relativas ao dia do semear.
+- **Repositório público:** antes de cada push, varrer o diff pelos valores do `.env.local`.
