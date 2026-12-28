@@ -96,6 +96,9 @@ describe("RN-37 · o que fazer com cada assunto", () => {
     // Depois do bolo, a lancha ainda recebe o "não atendemos" uma vez (teste real de 28/12).
     expect(decidirTriagem("nao_atendido", { situacao: "fora_do_assunto", respostas: 1, triagensComIa: 0, motivo: "Assunto: fora_do_assunto." })).toMatchObject({ tipo: "responder", texto: "nao_atendido" });
     expect(decidirTriagem("nao_atendido", { situacao: "fora_do_assunto", respostas: 1, triagensComIa: 0, motivo: "Assunto: nao_atendido." }).tipo).toBe("calar");
+    expect(decidirTriagem("nao_atendido", { situacao: "fora_do_assunto", respostas: 1, triagensComIa: 0, motivo: "Veículo que não atendemos (nao_atendido), já avisado." }).tipo).toBe("calar");
+    // Silêncio antigo, sem ter mandado o aviso, não trava: a lancha recebe a resposta.
+    expect(decidirTriagem("nao_atendido", { situacao: "fora_do_assunto", respostas: 1, triagensComIa: 0, motivo: "Veículo que não atendemos, já avisado." })).toMatchObject({ tipo: "responder", texto: "nao_atendido" });
     expect(decidirTriagem("nao_atendido", { situacao: "fora_do_assunto", respostas: 2, triagensComIa: 0, motivo: "Assunto: fora_do_assunto." }).tipo).toBe("calar");
   });
 
