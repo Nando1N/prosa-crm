@@ -52,6 +52,7 @@ Situação de todas: **planejado**.
 | RN-38 | Pergunte ao Prosa: a regra entende, a IA só classifica de uma lista fechada, o código calcula com o banco de quem pergunta; listas com filtro, recusa fora do CRM sem IA, relato vira leitura, "cadastrar" cria o cliente; histórico e auditoria | [leitura da IA](leitura-da-ia.md#rn-38--pergunte-ao-prosa) |
 | RN-40 | Print da conversa no chat: a IA transcreve, o código monta a conversa e ela segue para a leitura; as imagens não ficam guardadas | [leitura da IA](leitura-da-ia.md#rn-40--print-da-conversa-no-chat) |
 | RN-41 | A ficha completa: contato, veículo (placa, cor, uso), origem, marcadores, hora do retorno e o que ainda falta saber | [painéis e listas](paineis-e-listas.md#rn-41--ficha-completa) |
+| RN-42 | Conversas do Prosa: cada assunto numa conversa, com histórico, nome e apagar; cada pessoa só vê as suas, e apagar não tira nada da auditoria | [permissões](permissoes.md#rn-42--cada-assunto-na-sua-conversa) |
 | RN-43 | Foto de perfil: cada um muda a sua e o gestor muda a de qualquer pessoa; a imagem é reduzida no aparelho, fica num cofre privado e só abre para quem pode ver o perfil | [permissões](permissoes.md#rn-43--foto-de-perfil) |
 | RN-29 | Contar ao Prosa: o relato do consultor atualiza a ficha pela leitura, com prova e confirmação | [leitura da IA](leitura-da-ia.md) |
 

@@ -1,13 +1,14 @@
 "use client";
 
 import { MessageCircleMore, X } from "lucide-react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { FalaGuardada } from "@/banco/pergunta";
 import type { Resposta } from "@/motor/pergunta";
 import { ChatDoProsa } from "./chat-do-prosa";
 
-type Retorno = Resposta & { usouIa: boolean };
+type Retorno = Resposta & { usouIa: boolean; chatId?: string | null };
 
 /**
  * RN-38: "Vamos bater uma prosa?" O botão fixo no canto, em toda tela, que abre o
@@ -20,15 +21,16 @@ export function BotaoDoProsa({
   boasVindas,
   sugestoes,
 }: {
-  acao: (texto: string) => Promise<Retorno>;
+  acao: (texto: string, chatId?: string | null) => Promise<Retorno>;
   acaoPrint?: (dados: FormData) => Promise<Retorno>;
-  historico: () => Promise<FalaGuardada[]>;
+  /** A conversa usada por último e as falas dela (RN-42). */
+  historico: () => Promise<{ chatId: string | null; falas: FalaGuardada[] }>;
   boasVindas: string;
   sugestoes: string[];
 }) {
   const caminho = usePathname();
   const [aberto, setAberto] = useState(false);
-  const [falas, setFalas] = useState<FalaGuardada[] | null>(null);
+  const [conversa, setConversa] = useState<{ chatId: string | null; falas: FalaGuardada[] } | null>(null);
   const painel = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -41,11 +43,11 @@ export function BotaoDoProsa({
   async function abrir() {
     setAberto(true);
     // A cada abertura, o histórico de novo: inclui o que foi perguntado na tela Pergunte.
-    setFalas(null);
+    setConversa(null);
     try {
-      setFalas(await historico());
+      setConversa(await historico());
     } catch {
-      setFalas([]);
+      setConversa({ chatId: null, falas: [] });
     }
   }
 
@@ -61,15 +63,18 @@ export function BotaoDoProsa({
       <dialog ref={painel} className="painel-do-prosa" aria-label="Prosa, seu assistente" onClose={() => setAberto(false)}>
         <header>
           <strong>Bater uma prosa</strong>
+          <Link href="/pergunte" className="botao claro pequeno" onClick={() => setAberto(false)}>
+            Todas as conversas
+          </Link>
           <button type="button" className="botao claro pequeno" onClick={() => setAberto(false)} aria-label="Fechar">
             <X aria-hidden size={18} />
           </button>
         </header>
         {aberto &&
-          (falas === null ? (
+          (conversa === null ? (
             <p className="suave">Abrindo a conversa…</p>
           ) : (
-            <ChatDoProsa acao={acao} acaoPrint={acaoPrint} boasVindas={boasVindas} sugestoes={sugestoes} historico={falas} compacto />
+            <ChatDoProsa acao={acao} acaoPrint={acaoPrint} boasVindas={boasVindas} sugestoes={sugestoes} historico={conversa.falas} chatId={conversa.chatId} compacto />
           ))}
       </dialog>
     </>

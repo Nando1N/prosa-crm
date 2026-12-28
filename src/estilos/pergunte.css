@@ -244,3 +244,269 @@
   display: grid;
   gap: 0.35rem;
 }
+
+/* RN-42: a tela do Pergunte. A lista de conversas de um lado, a conversa aberta do outro. */
+.prosa-inteiro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+.conversas-do-prosa {
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+  min-width: 0;
+}
+.conversas-topo {
+  display: flex;
+  gap: 0.5rem;
+}
+/* Em tela bem estreita os dois botões dividem a linha, com letra um pouco menor. */
+@media (max-width: 359px) {
+  .conversas-topo .botao {
+    padding-inline: 0.6rem;
+    font-size: 0.88rem;
+  }
+}
+.conversas-topo .botao {
+  flex: 1;
+  justify-content: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+}
+.conversas-topo .conversas-abrir {
+  flex: none;
+}
+.conversas-abrir .icone {
+  transition: transform var(--rapido) var(--curva);
+}
+.conversas-abrir[aria-expanded="true"] .icone {
+  transform: rotate(180deg);
+}
+.conversas-do-prosa nav {
+  display: none;
+  gap: 0.85rem;
+  max-height: 45dvh;
+  overflow-y: auto;
+  padding: 0.75rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--superficie);
+  animation: chegar 200ms var(--curva);
+}
+.conversas-do-prosa[data-aberta] nav {
+  display: grid;
+}
+.conversas-do-prosa section {
+  display: grid;
+  gap: 0.25rem;
+}
+.conversas-do-prosa h2 {
+  margin: 0;
+  padding-inline: 0.6rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--suave);
+}
+.conversas-do-prosa ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.conversas-do-prosa li a,
+.conversas-auditoria {
+  display: block;
+  min-height: 2.5rem;
+  padding: 0.55rem 0.6rem;
+  border-radius: var(--raio-pequeno);
+  color: var(--texto);
+  font-size: 0.92rem;
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background var(--rapido) var(--curva);
+}
+.conversas-do-prosa li a:hover,
+.conversas-auditoria:hover {
+  background: var(--superficie-2);
+}
+.conversas-do-prosa li a[aria-current="page"] {
+  background: var(--destaque-suave);
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--acao);
+}
+.conversas-auditoria {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-top: 1px solid var(--borda);
+  border-radius: 0 0 var(--raio-pequeno) var(--raio-pequeno);
+  color: var(--suave);
+  font-size: 0.88rem;
+}
+.conversas-vazio {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0.4rem 0.6rem;
+  font-size: 0.88rem;
+}
+.prosa-conversa {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.titulo-do-chat {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+  min-height: 2.75rem;
+}
+.titulo-do-chat h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 1.05rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.titulo-do-chat[data-mudando] form {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.titulo-do-chat[data-mudando] input {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+.titulo-do-chat .confirmacao {
+  max-width: 22rem;
+}
+
+/* A conversa ocupa a altura que sobra; o campo de escrever fica sempre à vista, embaixo. */
+.chat-do-prosa.inteiro {
+  /* Ao rolar até o campo, ele para acima da barra de baixo do celular. */
+  scroll-margin-bottom: calc(var(--barra) + env(safe-area-inset-bottom) + 0.75rem);
+  grid-template-rows: minmax(0, 1fr);
+  grid-auto-rows: auto;
+  height: var(--altura, clamp(20rem, 100dvh - 24.75rem, 60rem));
+}
+.prosa-conversa:has(.titulo-do-chat) .chat-do-prosa.inteiro {
+  height: var(--altura, clamp(20rem, 100dvh - 28rem, 60rem));
+}
+.chat-do-prosa.inteiro .chat-falas {
+  max-height: none;
+  min-height: 0;
+  padding-right: 0.25rem;
+}
+.chat-do-prosa.inteiro .chat-fala {
+  max-width: min(88%, 42rem);
+}
+.chat-convite {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.5rem;
+  min-height: 0;
+  padding: 0.5rem;
+  text-align: center;
+  animation: chegar 320ms var(--curva);
+}
+.chat-convite h2 {
+  margin: 0;
+  font-size: clamp(1.25rem, 1rem + 1.4vw, 1.9rem);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.chat-convite p {
+  max-width: 34rem;
+  margin: 0;
+  text-wrap: balance;
+}
+.chat-convite-marca {
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 50%;
+  background: var(--destaque-suave);
+  color: var(--destaque);
+  animation: respirar 3.2s ease-in-out infinite;
+}
+@keyframes respirar {
+  50% {
+    transform: scale(1.08);
+    box-shadow: 0 0 0 10px color-mix(in srgb, var(--acao) 10%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat-convite-marca {
+    animation: none;
+  }
+}
+.chat-sugestoes button:active {
+  transform: scale(0.97);
+}
+@media (min-width: 640px) {
+  .chat-sugestoes.em-grade {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    width: min(100%, 46rem);
+    margin-inline: auto;
+  }
+  .chat-sugestoes.em-grade button {
+    min-height: 3.25rem;
+    border-radius: var(--raio);
+    background: var(--superficie-2);
+    border-color: transparent;
+    text-align: left;
+  }
+  .chat-sugestoes.em-grade button:hover {
+    border-color: var(--destaque);
+    transform: translateY(-1px);
+  }
+  .chat-do-prosa.inteiro .chat-envio {
+    width: min(100%, 46rem);
+    margin-inline: auto;
+  }
+}
+@media (min-width: 960px) {
+  .prosa-inteiro {
+    grid-template-columns: 16.5rem minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+  }
+  .conversas-abrir {
+    display: none;
+  }
+  .conversas-do-prosa nav,
+  .conversas-do-prosa[data-aberta] nav {
+    display: grid;
+    max-height: clamp(18rem, 100dvh - 19rem, 56rem);
+    animation: none;
+  }
+  .chat-do-prosa.inteiro {
+    height: var(--altura, clamp(24rem, 100dvh - 17rem, 60rem));
+  }
+  .prosa-conversa:has(.titulo-do-chat) .chat-do-prosa.inteiro {
+    height: var(--altura, clamp(24rem, 100dvh - 20.25rem, 60rem));
+  }
+}
+@media (min-width: 960px) {
+  .chat-do-prosa.inteiro {
+    scroll-margin-bottom: 1rem;
+  }
+}
+.chat-falas[hidden] {
+  display: none;
+}
