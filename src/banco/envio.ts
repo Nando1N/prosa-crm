@@ -6,6 +6,8 @@ import { chaveDoCarro } from "@/motor/fipe";
 import {
   CAMPOS_DO_ASSISTENTE,
   comApresentacao,
+  type Consultor,
+  type TipoDeVeiculo,
   type FichaDoAssistente,
   fichaComPendentes,
   HISTORICO_MAXIMO,
@@ -19,9 +21,12 @@ import {
   prontoParaCotar,
   regraAntesDaIa,
   saidaSegura,
+  textoDeBarrada,
   textoDePassagemComFipe,
+  oConsultor,
   TAMANHO_MAXIMO_RESPOSTA,
 } from "@/motor/assistente";
+import { primeiroNomeDoContato } from "@/motor/triagem";
 import { type Buscar, consultarFipe } from "./fipe";
 import type { Cota, Leitor } from "./leitura";
 import type { Database } from "./tipos";
@@ -186,7 +191,7 @@ export async function assistenteResponde(
   const agora = opcoes.agora ?? new Date();
   const { data: c } = await banco
     .from("clientes")
-    .select("id, nome, consultor_id, whatsapp_id, whatsapp_janela_ate, atendimento, cidade, uf, veiculo_marca, veiculo_modelo, veiculo_ano, fipe_chave, fipe_minimo, fipe_maximo, fipe_referencia, consultor:perfis!clientes_consultor_id_fkey(nome)")
+    .select("id, nome, consultor_id, whatsapp_id, whatsapp_janela_ate, atendimento, cidade, uf, veiculo_marca, veiculo_modelo, veiculo_ano, fipe_chave, fipe_minimo, fipe_maximo, fipe_referencia, consultor:perfis!clientes_consultor_id_fkey(nome, genero)")
     .eq("id", entrada.clienteId)
     .maybeSingle();
   if (!c?.whatsapp_id) return { tipo: "calado", motivo: "Cliente sem WhatsApp." };
@@ -209,7 +214,8 @@ export async function assistenteResponde(
   // O cliente mandou várias mensagens seguidas: só a mais nova responde, já sabendo das outras.
   if (maisNova?.wamid && maisNova.wamid !== entrada.wamid) return { tipo: "calado", motivo: "Chegou uma mensagem mais nova; ela responde." };
 
-  const consultor = c.consultor?.nome ?? "consultor";
+  const consultor: Consultor = { nome: c.consultor?.nome ?? "consultor", genero: (c.consultor?.genero ?? null) as Consultor["genero"] };
+  const nomeDoCliente = primeiroNomeDoContato(c.nome);
   const confirmada: FichaDoAssistente = { nome: c.nome, veiculoMarca: c.veiculo_marca, veiculoModelo: c.veiculo_modelo, veiculoAno: c.veiculo_ano, cidade: c.cidade, uf: c.uf };
   const ficha = fichaComPendentes(confirmada, (pendentes ?? []).map((p) => ({ campo: p.campo, valor: p.valor_novo })));
   const primeira = !ultimaAutomatica;
@@ -219,7 +225,7 @@ export async function assistenteResponde(
   let passar: string | null = null;
   let deIa = false;
   const pronto = prontoParaCotar(ficha);
-  const regra = regraAntesDaIa(entrada.texto, ficha, consultor);
+  const regra = regraAntesDaIa(entrada.texto, ficha, consultor, agora);
   if (regra) {
     texto = regra.texto;
     if (regra.tipo === "passar") passar = regra.motivo;
@@ -240,14 +246,14 @@ export async function assistenteResponde(
   }
   if (pronto && (!passar || passar.startsWith("Pronto"))) {
     passar = "Pronto para cotar.";
-    // Com o carro completo, o valor FIPE vem do código, do carro que o cliente disse por último.
-    const carro = [ficha.veiculoModelo, ficha.veiculoAno].filter(Boolean).join(" ");
+    // Com o veículo completo, o valor FIPE vem do código, do veículo que o cliente disse por último.
     const fipe = await fipeDoCarro(banco, ficha, chaveDoCarro(confirmada.veiculoMarca, confirmada.veiculoModelo, confirmada.veiculoAno), c, opcoes.fipe);
-    const passagem = textoDePassagemComFipe(carro, fipe, consultor);
-    texto = deIa && texto ? `${texto.replace(/\s*$/, "")} ${passagem}` : passagem;
+    // Na primeira mensagem o nome já vem na saudação: não repete.
+    const passagem = textoDePassagemComFipe(ficha, fipe, consultor, primeira ? null : nomeDoCliente);
+    texto = deIa && texto ? `${texto.trim()}\n\n${passagem}` : passagem;
   }
 
-  const final = comApresentacao(texto, consultor, primeira).slice(0, TAMANHO_MAXIMO_RESPOSTA + 200);
+  const final = comApresentacao(texto, consultor, primeira, nomeDoCliente, agora).slice(0, TAMANHO_MAXIMO_RESPOSTA + 600);
   // Nunca manda a mesma resposta duas vezes seguidas.
   if (ultimaAutomatica && ultimaAutomatica.envio !== "falhou" && ultimaAutomatica.texto === final) {
     if (passar) await mudarAtendimento(banco, c.id, null, "consultor", passar);
@@ -266,17 +272,17 @@ async function fipeDoCarro(
   chaveDaFicha: string | null,
   c: { fipe_chave: string | null; fipe_minimo: number | null; fipe_maximo: number | null; fipe_referencia: string | null },
   buscar: Buscar | undefined,
-): Promise<{ minimo: number; maximo: number; referencia: string } | null> {
+): Promise<{ minimo: number; maximo: number; referencia: string; tipo?: TipoDeVeiculo } | null> {
   const chave = chaveDoCarro(ficha.veiculoMarca, ficha.veiculoModelo, ficha.veiculoAno);
   if (chave && (chave === c.fipe_chave || chave === chaveDaFicha) && c.fipe_minimo && c.fipe_maximo && c.fipe_referencia) {
     return { minimo: c.fipe_minimo, maximo: c.fipe_maximo, referencia: c.fipe_referencia };
   }
   if (!buscar) return null;
   const r = await consultarFipe(banco, { marca: ficha.veiculoMarca, modelo: ficha.veiculoModelo, ano: ficha.veiculoAno }, buscar);
-  return r.tipo === "achou" ? { minimo: r.faixa.minimo, maximo: r.faixa.maximo, referencia: r.faixa.referencia } : null;
+  return r.tipo === "achou" ? { minimo: r.faixa.minimo, maximo: r.faixa.maximo, referencia: r.faixa.referencia, tipo: r.veiculo } : null;
 }
 
-async function pensarComIa(banco: BancoDoServidor, clienteId: string, consultor: string, ficha: FichaDoAssistente, leitor: Leitor, cota: Cota) {
+async function pensarComIa(banco: BancoDoServidor, clienteId: string, consultor: Consultor, ficha: FichaDoAssistente, leitor: Leitor, cota: Cota) {
   if (!leitor.ligada) return null;
   const restantes = await cota.consumir(leitor.limite);
   if (restantes === null || restantes < 0) return null;
@@ -301,7 +307,7 @@ async function pensarComIa(banco: BancoDoServidor, clienteId: string, consultor:
     .filter(Boolean)
     .join("; ");
 
-  const r = await responderComIa(leitor.chamar, leitor.modelos, { consultor: primeiroNome(consultor), ficha: mascararDados(fichaEmTexto), falta: oQueFalta(ficha), conversa });
+  const r = await responderComIa(leitor.chamar, leitor.modelos, { consultor: oConsultor(consultor), ficha: mascararDados(fichaEmTexto), falta: oQueFalta(ficha), conversa });
   if (!r.ok) {
     await cota.devolver();
     return null;
@@ -309,7 +315,7 @@ async function pensarComIa(banco: BancoDoServidor, clienteId: string, consultor:
   const segura = saidaSegura(r.resposta.resposta);
   if (!segura.ok) {
     // A IA escreveu valor, link ou promessa: nada sai, e o consultor assume.
-    return { texto: `Já passei para ${primeiroNome(consultor)}, que te responde com a cotação certinha.`, passar: `A resposta da IA foi barrada (${segura.motivo.toLowerCase()})` };
+    return { texto: textoDeBarrada(consultor), passar: `A resposta da IA foi barrada (${segura.motivo.toLowerCase()})` };
   }
   return { texto: segura.texto, passar: r.resposta.passar_para_consultor ? r.resposta.motivo || "A IA pediu o consultor." : null };
 }

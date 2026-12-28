@@ -49,11 +49,11 @@ type Exemplo = {
   pendente?: { campo: string; valor: unknown; trecho: string; motivo: string };
 };
 
-const PESSOAS: Record<Pessoa, { nome: string; papel: "gestor" | "consultor"; whatsapp: string }> = {
-  helena: { nome: "Helena Moraes", papel: "gestor", whatsapp: "+5511900000001" },
-  rafael: { nome: "Rafael Souza", papel: "consultor", whatsapp: "+5511900000002" },
-  bianca: { nome: "Bianca Lopes", papel: "consultor", whatsapp: "+5511900000003" },
-  diego: { nome: "Diego Martins", papel: "consultor", whatsapp: "+5511900000004" },
+const PESSOAS: Record<Pessoa, { nome: string; papel: "gestor" | "consultor"; whatsapp: string; genero: "feminino" | "masculino" }> = {
+  helena: { nome: "Helena Moraes", papel: "gestor", whatsapp: "+5511900000001", genero: "feminino" },
+  rafael: { nome: "Rafael Souza", papel: "consultor", whatsapp: "+5511900000002", genero: "masculino" },
+  bianca: { nome: "Bianca Lopes", papel: "consultor", whatsapp: "+5511900000003", genero: "feminino" },
+  diego: { nome: "Diego Martins", papel: "consultor", whatsapp: "+5511900000004", genero: "masculino" },
 };
 
 const tel = (n: number) => `+5511900${String(n).padStart(6, "0")}`;
@@ -315,6 +315,8 @@ async function limpar() {
   const { data } = await banco.auth.admin.listUsers({ perPage: 200 });
   const antigos = (data?.users ?? []).filter((u) => u.email?.endsWith("@prosa.test"));
   if (antigos.length) await ou(banco.from("clientes").delete().in("consultor_id", antigos.map((u) => u.id)), "apagar clientes");
+  // A triagem do WhatsApp (RN-37) também recomeça do zero.
+  await ou(banco.from("contatos_whatsapp").delete().neq("wa_id", ""), "apagar triagem do WhatsApp");
   for (const u of antigos) await banco.auth.admin.deleteUser(u.id);
   return antigos.length;
 }
@@ -332,7 +334,7 @@ async function criarPessoas() {
     const { data, error } = await banco.auth.admin.createUser({ email: acesso.email, password: acesso.senha, email_confirm: true });
     if (error || !data.user) throw new Error(`criar ${chave}: ${error?.message}`);
     ids[chave] = data.user.id;
-    await ou(banco.from("perfis").insert({ id: data.user.id, nome: pessoa.nome, papel: pessoa.papel, whatsapp: pessoa.whatsapp }), `perfil ${chave}`);
+    await ou(banco.from("perfis").insert({ id: data.user.id, nome: pessoa.nome, papel: pessoa.papel, whatsapp: pessoa.whatsapp, genero: pessoa.genero }), `perfil ${chave}`);
   }
   return ids;
 }

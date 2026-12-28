@@ -1,19 +1,23 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { type TipoDeVeiculo, tipoDoVeiculo } from "@/motor/assistente";
 import { acharMarca, acharVersoes, chaveDoCarro, type Faixa, faixaDosPrecos, lerPreco, type Marca, type Modelo } from "@/motor/fipe";
 import type { Database } from "./tipos";
 
 /**
  * RN-28: consulta a tabela FIPE pela API pública (fipe.parallelum.com.br, sem
  * chave, 1.000 consultas por dia) e guarda a faixa na ficha. Cada resposta
- * fica em cache por 7 dias: a FIPE muda uma vez por mês.
+ * fica em cache por 7 dias: a FIPE muda uma vez por mês. Vale para carro, moto
+ * e caminhão: começa pela tabela que o nome sugere e tenta as outras.
  */
 
 type BancoDoServidor = SupabaseClient<Database>;
 /** Busca uma URL da FIPE. Os testes trocam por respostas gravadas. */
 export type Buscar = (url: string) => Promise<unknown>;
 
-const API = "https://fipe.parallelum.com.br/api/v2/cars";
+const BASE = "https://fipe.parallelum.com.br/api/v2";
+const TABELA: Record<TipoDeVeiculo, string> = { carro: "cars", moto: "motorcycles", caminhao: "trucks" };
+const NAO_RESPONDEU = "A FIPE não respondeu agora.";
 const CACHE_MS = 7 * 24 * 3600 * 1000;
 const MAXIMO_DE_VERSOES = 12;
 
@@ -34,10 +38,26 @@ async function comCache(banco: BancoDoServidor, buscar: Buscar, url: string): Pr
 const lista = (v: unknown): Record<string, unknown>[] => (Array.isArray(v) ? (v as Record<string, unknown>[]) : []);
 
 export type CarroDaFicha = { marca: string | null; modelo: string | null; ano: number | null };
-export type ResultadoDaFipe = { tipo: "achou"; faixa: Faixa } | { tipo: "nao_achou"; motivo: string };
+export type ResultadoDaFipe = { tipo: "achou"; faixa: Faixa; veiculo: TipoDeVeiculo } | { tipo: "nao_achou"; motivo: string };
 
 export async function consultarFipe(banco: BancoDoServidor, carro: CarroDaFicha, buscar: Buscar = buscarNaFipe): Promise<ResultadoDaFipe> {
-  if (!carro.modelo || !carro.ano) return { tipo: "nao_achou", motivo: "Falta o modelo ou o ano do carro." };
+  if (!carro.modelo || !carro.ano) return { tipo: "nao_achou", motivo: "Falta o modelo ou o ano do veículo." };
+  const primeiro = tipoDoVeiculo(carro.marca, carro.modelo);
+  const ordem: TipoDeVeiculo[] = [primeiro, ...(["carro", "moto", "caminhao"] as const).filter((t) => t !== primeiro)];
+  let motivo: string | null = null;
+  for (const [i, veiculo] of ordem.entries()) {
+    const r = await consultarNaTabela(banco, veiculo, carro, buscar);
+    if (r.tipo === "achou") return r;
+    // Fora do ar na primeira tabela: não adianta tentar as outras agora.
+    if (i === 0 && r.motivo === NAO_RESPONDEU) return r;
+    motivo ??= r.motivo;
+  }
+  return { tipo: "nao_achou", motivo: motivo ?? "Não achei o veículo na FIPE." };
+}
+
+async function consultarNaTabela(banco: BancoDoServidor, veiculo: TipoDeVeiculo, carro: CarroDaFicha, buscar: Buscar): Promise<ResultadoDaFipe> {
+  if (!carro.modelo || !carro.ano) return { tipo: "nao_achou", motivo: "Falta o modelo ou o ano do veículo." };
+  const API = `${BASE}/${TABELA[veiculo]}`;
   try {
     const marcas: Marca[] = lista(await comCache(banco, buscar, `${API}/brands`)).map((m) => ({ codigo: String(m.code), nome: String(m.name) }));
     const marca = acharMarca(marcas, carro.marca, carro.modelo);
@@ -63,10 +83,10 @@ export async function consultarFipe(banco: BancoDoServidor, carro: CarroDaFicha,
       }),
     );
     const faixa = faixaDosPrecos(precos.filter((p): p is NonNullable<typeof p> => p !== null));
-    return faixa ? { tipo: "achou", faixa } : { tipo: "nao_achou", motivo: "A FIPE não devolveu preço." };
+    return faixa ? { tipo: "achou", faixa, veiculo } : { tipo: "nao_achou", motivo: "A FIPE não devolveu preço." };
   } catch (e) {
     console.error("FIPE:", e instanceof Error ? e.message : e);
-    return { tipo: "nao_achou", motivo: "A FIPE não respondeu agora." };
+    return { tipo: "nao_achou", motivo: NAO_RESPONDEU };
   }
 }
 

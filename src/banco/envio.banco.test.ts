@@ -95,6 +95,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   if (numerosCriados.length) await servidor.from("clientes").delete().in("whatsapp_id", numerosCriados);
+  if (numerosCriados.length) await servidor.from("contatos_whatsapp").delete().in("wa_id", numerosCriados);
   if (!perfilId) return;
   await servidor.from("clientes").delete().eq("consultor_id", perfilId);
   await servidor.from("uso_ia").delete().eq("perfil_id", perfilId);
@@ -111,7 +112,7 @@ describe("RN-26: o assistente responde", () => {
     expect(l.chamadas).toBe(0);
     expect(enviar.enviadas).toHaveLength(1);
     expect(enviar.enviadas[0]!.para).toBe(c.whatsapp_id);
-    expect(enviar.enviadas[0]!.texto).toMatch(/^Oi! Aqui é o assistente de A, da proteção veicular\. .*cotação/);
+    expect(enviar.enviadas[0]!.texto).toMatch(/^(Bom dia|Boa tarde|Boa noite)! 😊\nAqui é o assistente virtual de A, da proteção veicular\.\n\n[\s\S]*cotação[\s\S]*responder SAIR\.$/);
     const [s] = await saidas(c.id);
     expect(s).toMatchObject({ autor_nome: "Assistente", automatica: true, envio: "enviada" });
     expect(s!.wamid).toMatch(/^wamid\.saida-/);
@@ -160,7 +161,8 @@ describe("RN-26: o assistente responde", () => {
     const r = await assistenteResponde(servidor, { clienteId: c.id, wamid: "wamid.d", texto: "e aí, consegue fazer?" }, { leitor: l, cota, enviar, digitando: semDigitar, ligadoNaEquipe: true });
     expect(r).toMatchObject({ tipo: "respondeu", passou: true, motivo: "Pronto para cotar.", deIa: false });
     expect(l.chamadas).toBe(0);
-    expect(enviar.enviadas[0]!.texto.replace(/\s/g, " ")).toContain("Pela tabela FIPE de dezembro de 2026, o seu Corolla 2022 vale de R$ 112.000 a R$ 129.077");
+    expect(enviar.enviadas[0]!.texto).toContain("🚗 Corolla 2022");
+    expect(enviar.enviadas[0]!.texto.replace(/\u00a0/g, " ")).toContain("📊 Tabela FIPE (dezembro de 2026): de R$ 112.000 a R$ 129.077");
     expect((await atendimento(c.id)).atendimento).toBe("consultor");
   });
 
@@ -220,7 +222,7 @@ describe("RN-26: o assistente responde", () => {
     expect(r.assistente).toMatchObject({ tipo: "respondeu", passou: true });
     // A leitura preencheu Onix 2019 e Campinas: a ficha está pronta para cotar e a IA não é chamada de novo.
     expect(l.chamadas).toBe(1);
-    expect(enviar.enviadas[0]!.texto).toMatch(/^Oi! Aqui é o assistente/);
+    expect(enviar.enviadas[0]!.texto).toMatch(/^(Bom dia|Boa tarde|Boa noite), Marcos! 😊\nAqui é o assistente virtual/);
   });
 });
 
@@ -297,7 +299,8 @@ describe("RN-26: o assistente entende a conversa", () => {
     expect(r).toMatchObject({ tipo: "respondeu", passou: true, deIa: false });
     expect(l.chamadas).toBe(0);
     const texto = enviar.enviadas[0]!.texto.replace(/\s/g, " ");
-    expect(texto).toContain("o seu Onix 2019 vale de R$ 52.300 a R$ 61.900");
+    expect(texto).toContain("🚗 Onix 2019");
+    expect(texto).toContain("de R$ 52.300 a R$ 61.900");
     expect(texto).not.toContain("Corolla");
     // A ficha não muda sozinha (RN-15): o Corolla continua até o consultor confirmar.
     const { data: ficha } = await servidor.from("clientes").select("veiculo_modelo").eq("id", c.id).single();
@@ -357,7 +360,7 @@ describe("RN-26: o assistente entende a conversa", () => {
     };
     const r = await assistenteResponde(servidor, { clienteId: c.id, wamid: "wamid.fora", texto: "vocês fazem pra Gol?" }, { leitor: foraDoAr, cota, enviar, digitando: semDigitar, ligadoNaEquipe: true });
     expect(r).toMatchObject({ tipo: "respondeu", deIa: false, passou: false });
-    expect(enviar.enviadas[0]!.texto).toContain("me conta o ano e em que cidade você mora?");
+    expect(enviar.enviadas[0]!.texto).toContain("• o ano do veículo\n• a cidade onde você mora");
   });
 
   it("a IA fora do ar com a ficha completa: sai a passagem com a FIPE", async () => {
@@ -366,7 +369,7 @@ describe("RN-26: o assistente entende a conversa", () => {
     const sem: Leitor = { modelos: ["m"], ligada: false, limite: 15, chamar: (async () => "") as Chamar };
     const r = await assistenteResponde(servidor, { clienteId: c.id, wamid: "wamid.fora2", texto: "cobre roubo?" }, { leitor: sem, cota, enviar, digitando: semDigitar, ligadoNaEquipe: true });
     expect(r).toMatchObject({ tipo: "respondeu", passou: true, deIa: false });
-    expect(enviar.enviadas[0]!.texto.replace(/\s/g, " ")).toContain("Corolla 2022 vale de R$ 109.476");
+    expect(enviar.enviadas[0]!.texto.replace(/\u00a0/g, " ")).toContain("de R$ 109.476 a R$ 129.077");
   });
 
   it("não manda a mesma resposta duas vezes seguidas", async () => {
@@ -380,21 +383,83 @@ describe("RN-26: o assistente entende a conversa", () => {
     expect(enviar.enviadas).toHaveLength(2);
   });
 
-  it("cumprimento pelo webhook não gasta leitura da IA", async () => {
+  it("RN-37: oi de número novo ganha a apresentação, não vira lead e não gasta IA; depois, o veículo vira lead com a conversa toda", async () => {
     const enviar = meta();
     const l = leitor([]);
-    const [r] = await receberDoWhatsapp(
+    const numero = waId();
+    const opcoes = { numeroId: "100000000000001", baixar: async () => null, leitor: l, assistente: { enviar, digitando: semDigitar, ligadoNaEquipe: true } };
+    const [oi] = await receberDoWhatsapp(
       servidor,
-      [{ wamid: `wamid.oi-${sufixo}`, waId: waId(), nomeDoPerfil: "Carla Teste", numeroId: "100000000000001", enviadaEm: new Date().toISOString(), tipo: "texto", texto: "Oi, bom dia!", midia: null }],
-      { numeroId: "100000000000001", baixar: async () => null, leitor: l, assistente: { enviar, digitando: semDigitar, ligadoNaEquipe: true } },
+      [{ wamid: `wamid.oi-${sufixo}`, waId: numero, nomeDoPerfil: "Carla Teste", numeroId: "100000000000001", enviadaEm: new Date(Date.now() - 60000).toISOString(), tipo: "texto", texto: "Oi, bom dia!", midia: null }],
+      opcoes,
     );
-    expect(r?.tipo).toBe("recebida");
-    if (r?.tipo !== "recebida") return;
+    expect(oi).toMatchObject({ tipo: "ignorada", motivo: "triagem: cumprimento, respondeu" });
     expect(l.chamadas).toBe(0);
-    expect(r.leitura).toBeNull();
-    expect(r.assistente).toMatchObject({ tipo: "respondeu" });
-    const { data: conversa } = await servidor.from("conversas").select("situacao").eq("id", r.conversaId).single();
-    expect(conversa?.situacao).toBe("sem_novidade");
+    expect(enviar.enviadas).toHaveLength(1);
+    expect(enviar.enviadas[0]!.texto).toMatch(/, Carla! 😊\nAqui é o assistente virtual do Prosa/);
+    expect((await servidor.from("clientes").select("id").eq("whatsapp_id", numero)).data).toEqual([]);
+    const { data: contato } = await servidor.from("contatos_whatsapp").select("situacao, respostas, recebidas").eq("wa_id", numero).single();
+    expect(contato).toEqual({ situacao: "triagem", respostas: 1, recebidas: 1 });
+
+    // A Meta reentrega o mesmo aviso: não responde de novo.
+    const [repetida] = await receberDoWhatsapp(servidor, [{ wamid: `wamid.oi-${sufixo}`, waId: numero, nomeDoPerfil: "Carla Teste", numeroId: "100000000000001", enviadaEm: new Date().toISOString(), tipo: "texto", texto: "Oi, bom dia!", midia: null }], opcoes);
+    expect(repetida).toMatchObject({ tipo: "ignorada", motivo: "repetida" });
+    expect(enviar.enviadas).toHaveLength(1);
+
+    const leitura = JSON.stringify({ resumo: "Quer proteger um Onix 2019 em Campinas.", mensagem_sugerida: "Oi!", duvidas: [], mudancas: [
+      { campo: "veiculo_modelo", valor: "Onix", trecho: "onix 2019" },
+      { campo: "veiculo_ano", valor: 2019, trecho: "onix 2019" },
+      { campo: "cidade", valor: "Campinas", trecho: "em campinas" },
+    ] });
+    const l2 = leitor([leitura]);
+    const [veiculo] = await receberDoWhatsapp(
+      servidor,
+      [{ wamid: `wamid.onix-${sufixo}`, waId: numero, nomeDoPerfil: "Carla Teste", numeroId: "100000000000001", enviadaEm: new Date().toISOString(), tipo: "texto", texto: "tenho um onix 2019 em campinas", midia: null }],
+      { ...opcoes, leitor: l2 },
+    );
+    expect(veiculo).toMatchObject({ tipo: "recebida", clienteNovo: true });
+    if (veiculo?.tipo !== "recebida") return;
+    const { data: msgs } = await servidor.from("mensagens").select("lado, texto, automatica").eq("cliente_id", veiculo.clienteId).order("enviada_em");
+    expect(msgs?.[0]).toMatchObject({ lado: "cliente", texto: "Oi, bom dia!" });
+    expect(msgs?.[1]).toMatchObject({ lado: "consultor", automatica: true });
+    expect(msgs?.[2]).toMatchObject({ lado: "cliente", texto: "tenho um onix 2019 em campinas" });
+    // Já se apresentou na triagem: a resposta seguinte não repete a apresentação.
+    expect(enviar.enviadas.at(-1)!.texto).not.toContain("Aqui é o assistente virtual");
+    expect((await servidor.from("contatos_whatsapp").select("wa_id").eq("wa_id", numero)).data).toEqual([]);
+  });
+
+  it("RN-37: bolo de 2 kg recebe uma resposta educada, não vira lead e, se insistir, fica sem resposta", async () => {
+    const enviar = meta();
+    const numero = waId();
+    const l = leitor(['{"assunto":"fora_do_assunto"}', '{"assunto":"fora_do_assunto"}']);
+    const opcoes = { numeroId: "100000000000001", baixar: async () => null, leitor: l, assistente: { enviar, digitando: semDigitar, ligadoNaEquipe: true } };
+    const msg = (n: number, texto: string) => ({ wamid: `wamid.bolo${n}-${sufixo}`, waId: numero, nomeDoPerfil: "Doces da Ana", numeroId: "100000000000001", enviadaEm: new Date().toISOString(), tipo: "texto" as const, texto, midia: null });
+    const [r1] = await receberDoWhatsapp(servidor, [msg(1, "Quero encomendar um bolo de 2kg de chocolate pra sábado")], opcoes);
+    expect(r1).toMatchObject({ tipo: "ignorada", motivo: "triagem: fora_do_assunto, respondeu" });
+    expect(enviar.enviadas[0]!.texto).toContain("não era para a gente");
+    const [r2] = await receberDoWhatsapp(servidor, [msg(2, "e de morango, tem?")], opcoes);
+    expect(r2).toMatchObject({ tipo: "ignorada", motivo: "triagem: fora_do_assunto, calado" });
+    expect(enviar.enviadas).toHaveLength(1);
+    expect((await servidor.from("clientes").select("id").eq("whatsapp_id", numero)).data).toEqual([]);
+  });
+
+  it("RN-37: golpe e spam ficam sem resposta e sem IA; veículo que não atendemos recebe o aviso", async () => {
+    const enviar = meta();
+    const l = leitor([]);
+    const opcoes = { numeroId: "100000000000001", baixar: async () => null, leitor: l, assistente: { enviar, digitando: semDigitar, ligadoNaEquipe: true } };
+    const msg = (numero: string, n: string, texto: string) => ({ wamid: `wamid.${n}-${sufixo}`, waId: numero, nomeDoPerfil: null, numeroId: "100000000000001", enviadaEm: new Date().toISOString(), tipo: "texto" as const, texto, midia: null });
+    const golpista = waId();
+    const [g] = await receberDoWhatsapp(servidor, [msg(golpista, "golpe", "Oi, me passa o código de verificação que chegou aí, foi engano")], opcoes);
+    expect(g).toMatchObject({ tipo: "ignorada", motivo: "triagem: golpe, calado" });
+    const [g2] = await receberDoWhatsapp(servidor, [msg(golpista, "golpe2", "quero cotar meu carro")], opcoes);
+    expect(g2).toMatchObject({ tipo: "ignorada" });
+    const [s] = await receberDoWhatsapp(servidor, [msg(waId(), "spam", "Ganhe dinheiro fácil! Clique aqui https://bit.ly/x")], opcoes);
+    expect(s).toMatchObject({ tipo: "ignorada", motivo: "triagem: spam, calado" });
+    expect(enviar.enviadas).toHaveLength(0);
+    const [b] = await receberDoWhatsapp(servidor, [msg(waId(), "barco", "Vocês fazem proteção pra barco?")], opcoes);
+    expect(b).toMatchObject({ tipo: "ignorada", motivo: "triagem: nao_atendido, respondeu" });
+    expect(enviar.enviadas[0]!.texto).toContain("só para carros, motos e caminhões");
+    expect(l.chamadas).toBe(0);
   });
 });
 
