@@ -79,6 +79,19 @@
   font-size: 0.8rem;
   flex: none;
 }
+.avatar.grande {
+  width: 3.75rem;
+  height: 3.75rem;
+  font-size: 1.25rem;
+}
+.abrir-perfil {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  text-decoration: none;
+}
 .quem-nome {
   display: flex;
   flex-direction: column;

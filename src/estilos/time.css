@@ -1,4 +1,4 @@
-/* Time e Pessoas */
+/* Tabelas e desempenho do time */
 .tabela-rolavel {
   overflow-x: auto;
 }
@@ -26,16 +26,6 @@
 .numero-alerta {
   color: var(--alerta);
   font-weight: 700;
-}
-.pessoa {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-.pessoa p {
-  margin: 0.2rem 0 0;
 }
 .posicao {
   display: inline-flex;

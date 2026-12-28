@@ -45,6 +45,8 @@ Situação de todas: **planejado**.
 | RN-32 | O período dos painéis e a comparação com o período anterior equivalente | [painéis e listas](paineis-e-listas.md#rn-32--período-e-comparação) |
 | RN-33 | O Radar do time: aviso, prova em número e ação | [painéis e listas](paineis-e-listas.md#rn-33--radar-do-time) |
 | RN-34 | A lista de clientes: busca, filtros, ordem e páginas | [painéis e listas](paineis-e-listas.md#rn-34--lista-de-clientes) |
+| RN-35 | Cada um cuida do próprio perfil; o gestor cuida dos dados, da carteira e do acesso do time | [permissões](permissoes.md#rn-35--perfil-e-equipe) |
+| RN-36 | O gestor edita a tabela de preços e vê a situação real das ligações | [permissões](permissoes.md#rn-36--ajustes) |
 | RN-29 | Contar ao Prosa: o relato do consultor atualiza a ficha pela leitura, com prova e confirmação | [leitura da IA](leitura-da-ia.md) |
 
 ## Onde a regra vive no código

@@ -22,14 +22,18 @@ Todas funcionam de 320 px a monitor largo, com teclado, em tema claro e escuro. 
 | Painel | `/time` | gestor | Filtros de período (com datas livres) e de consultor, valendo para tudo; seis números com a diferença para o período anterior (RN-32); **Radar Prosa** com motivo, prova e ação (RN-33); gráfico de leads e vendas, com mouse, toque, teclado e tabela; metas do mês e previsão; desempenho do time em ordem de resultado; funil, perdas e objeções; quentes esfriando. É a página inicial do gestor | H20, H22 | conferido no app; e2e |
 | Meu desempenho | `/desempenho` | consultor | Os mesmos filtros, números, gráfico e resumo, só com os clientes dele (RLS), e a meta dele do mês | — | conferido no app; e2e |
 | Política de privacidade | `/privacidade` | todos, sem login | O que o Prosa guarda, para quê, com quem divide (Supabase, Vercel, Gemini, Meta) e como pedir para apagar. A Meta pede esta página | — | conferido no app |
-| Pessoas | `/pessoas` | gestor | Criar consultor (senha provisória mostrada uma vez), desativar e reativar | H23 | conferido no app |
+| Pessoas | `/pessoas` | gestor | Quem tem acesso, com clientes ativos; criar consultor (senha provisória mostrada uma vez, com Copiar acesso) | H23 | conferido no app; e2e |
+| Pessoa | `/pessoas/[id]` | gestor | O painel daquela pessoa (mesmos filtros), dados, passar a carteira, gerar senha nova, desativar e reativar (RN-35) | H22, H23 | conferido no app; e2e |
+| Meu perfil | `/perfil` | todos | Nome, WhatsApp, tema (do aparelho, claro, escuro), senha e Sair (RN-35). Abre pelas iniciais | — | conferido no app; e2e |
+| Ajustes | `/ajustes` | gestor | Tabela de preços da cotação e situação do WhatsApp e da IA (RN-36) | — | conferido no app; e2e |
+| Só para o gestor | `/sem-acesso` | consultor | Explica por que a tela não abriu | — | conferido no app; e2e |
 
 **Aviso de cota (RN-31):** em toda tela logada, quando a cota gratuita da IA acaba, um recado âmbar no topo diz que não é falha do Prosa, o que segue funcionando e quando volta. Conferido no app em 320, 390 e 1280 px.
 
 ## Navegação
 
-- **Consultor:** Hoje, Clientes, **+**, Funil, Conversa. O **+** abre uma folha com Trazer conversa e Cliente novo. A conversa também entra pela ficha do cliente.
-- **Gestor:** Time, Clientes (com filtro por consultor), Funil, Pessoas.
-- **No celular**, a barra fica embaixo, com ícones e o **+** redondo no meio; no topo, a marca, as iniciais de quem entrou e Sair. Sem rolagem lateral em 320 px.
+- **Consultor:** Hoje, Clientes, **+**, Funil, Desempenho. O **+** abre uma folha com Trazer conversa e Cliente novo. A conversa também entra pela ficha do cliente.
+- **Gestor:** Painel, Clientes (com filtro por consultor), Funil, Pessoas, Ajustes.
+- **No celular**, a barra fica embaixo, com ícones e o **+** redondo no meio; no topo, a marca, as iniciais de quem entrou (abrem Meu perfil) e Sair. Sem rolagem lateral em 320 px.
 - **No computador** (a partir de 960 px), menu lateral com a marca, o botão **+ Novo**, os itens e, no pé, quem entrou e Sair.
 - **Visual** ([0014](../05-decisoes/adr/0014-identidade-da-marca.md)): laranja, carbono e marfim; Manrope nos títulos e Inter no texto; ícones Lucide. Regras em [identidade visual](../04-padroes/identidade-visual.md).

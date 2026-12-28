@@ -6,7 +6,7 @@ import { bancoDoUsuario } from "@/banco/servidor";
 import { exigirPerfil } from "@/banco/sessao";
 import { iaConfigurada } from "@/ia/gemini";
 import { AvisoDaCota } from "@/componentes/aviso-da-cota";
-import { iniciais } from "@/componentes/iniciais";
+import { Avatar } from "@/componentes/base";
 import { Logo } from "@/componentes/marca";
 import { type ItemDoMenu, Navegacao } from "@/componentes/menu";
 import { sair } from "../entrar/acoes";
@@ -22,6 +22,7 @@ const DO_GESTOR: ItemDoMenu[] = [
   { href: "/clientes", rotulo: "Clientes", icone: "clientes" },
   { href: "/funil", rotulo: "Funil", icone: "funil" },
   { href: "/pessoas", rotulo: "Pessoas", icone: "pessoas" },
+  { href: "/ajustes", rotulo: "Ajustes", icone: "ajustes" },
 ];
 
 export default async function Sistema({ children }: LayoutProps<"/">) {
@@ -39,9 +40,9 @@ export default async function Sistema({ children }: LayoutProps<"/">) {
           <Logo altura={30} />
         </Link>
         <div className="quem">
-          <span className="avatar" role="img" title={`${perfil.nome} · ${papel}`} aria-label={`${perfil.nome}, ${papel}`}>
-            {iniciais(perfil.nome)}
-          </span>
+          <Link href="/perfil" className="abrir-perfil" aria-label={`Meu perfil: ${perfil.nome}, ${papel}`}>
+            <Avatar nome={perfil.nome} />
+          </Link>
           <form action={sair}>
             <button className="botao claro pequeno" aria-label="Sair">
               <LogOut className="icone" aria-hidden />

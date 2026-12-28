@@ -1,48 +1,24 @@
 "use server";
 
-import { randomInt } from "node:crypto";
 import { revalidatePath } from "next/cache";
-import { z } from "zod";
+import { emailDe, senhaProvisoria } from "@/banco/pessoas";
+import { bancoDoServidor, bancoDoUsuario } from "@/banco/servidor";
 import { exigirGestor } from "@/banco/sessao";
-import { bancoDoServidor } from "@/banco/servidor";
 import type { Retorno } from "@/componentes/formulario";
-import { normalizarTelefone } from "@/motor/telefone";
+import { ETAPAS_ATIVAS } from "@/motor/funil";
+import { eContaDeDemonstracao, esquemaDadosDaPessoa, esquemaPessoaNova, lerFormulario } from "@/motor/pessoa";
 
-/** Os acessos que vão na entrega do teste: ninguém desativa, para todo avaliador conseguir entrar. */
-const CONTAS_DE_DEMONSTRACAO = new Set(["helena.gestora@prosa.test", "rafael.consultor@prosa.test"]);
 /** O link é público: um teto evita que alguém encha o banco de contas. */
 const MAXIMO_DE_PESSOAS = 30;
-
-const esquemaPessoa = z.object({
-  nome: z.string().trim().min(2, "Escreva o nome.").max(80, "Use no máximo 80 caracteres."),
-  email: z.string().trim().toLowerCase().email("E-mail inválido.").max(120),
-  whatsapp: z.string().trim().max(30),
-});
-
-/** Senha provisória legível: quatro blocos, sem letras que se confundem. */
-function senhaProvisoria(): string {
-  const letras = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789";
-  const bloco = () => Array.from({ length: 4 }, () => letras[randomInt(letras.length)]).join("");
-  return `${bloco()}-${bloco()}-${bloco()}`;
-}
 
 export type RetornoPessoa = (NonNullable<Retorno> & { senha?: string; email?: string }) | null;
 
 /** RN-03: só o gestor cria acesso, e pelo servidor, porque o banco não deixa ninguém criar perfil. */
 export async function criarConsultor(_: RetornoPessoa, dados: FormData): Promise<RetornoPessoa> {
   await exigirGestor();
-  const lido = esquemaPessoa.safeParse({
-    nome: dados.get("nome") ?? "",
-    email: dados.get("email") ?? "",
-    whatsapp: dados.get("whatsapp") ?? "",
-  });
-  if (!lido.success) {
-    const erro = lido.error.issues[0];
-    return { erro: erro?.message ?? "Confira os campos.", campo: String(erro?.path[0] ?? "") };
-  }
-  const { nome, email } = lido.data;
-  const whatsapp = lido.data.whatsapp ? normalizarTelefone(lido.data.whatsapp) : null;
-  if (lido.data.whatsapp && !whatsapp) return { erro: "WhatsApp inválido. Use DDD e número.", campo: "whatsapp" };
+  const lido = lerFormulario(esquemaPessoaNova, dados);
+  if (!lido.dados) return lido;
+  const { nome, email, whatsapp } = lido.dados;
 
   const servidor = bancoDoServidor();
   const { count } = await servidor.from("perfis").select("id", { count: "exact", head: true });
@@ -61,8 +37,7 @@ export async function criarConsultor(_: RetornoPessoa, dados: FormData): Promise
     console.error("Erro ao criar perfil:", perfil.error.message);
     return { erro: "Não foi possível criar o acesso agora. Tente de novo." };
   }
-  revalidatePath("/pessoas");
-  revalidatePath("/time");
+  revalidatePath("/", "layout");
   return { ok: `${nome} já pode entrar.`, senha, email };
 }
 
@@ -71,15 +46,55 @@ export async function mudarAcesso(id: string, ativo: boolean): Promise<Retorno> 
   const gestor = await exigirGestor();
   if (id === gestor.id) return { erro: "Você não pode desativar o próprio acesso." };
 
-  const servidor = bancoDoServidor();
-  const { data: alvo } = await servidor.auth.admin.getUserById(id);
-  if (!alvo.user) return { erro: "Pessoa não encontrada." };
-  if (!ativo && CONTAS_DE_DEMONSTRACAO.has(alvo.user.email ?? "")) {
+  const email = await emailDe(id);
+  if (!email) return { erro: "Pessoa não encontrada." };
+  if (!ativo && eContaDeDemonstracao(email)) {
     return { erro: "Este é um acesso de demonstração da entrega e fica sempre ativo." };
   }
-  const { data, error } = await servidor.from("perfis").update({ ativo }).eq("id", id).select("id");
+  const { data, error } = await bancoDoServidor().from("perfis").update({ ativo }).eq("id", id).select("id");
   if (error || !data?.length) return { erro: "Não foi possível mudar o acesso agora." };
-  revalidatePath("/pessoas");
-  revalidatePath("/time");
-  return { ok: ativo ? "Acesso devolvido." : "Acesso desativado. Os clientes continuam com ele até você passar para outro consultor." };
+  revalidatePath("/", "layout");
+  return { ok: ativo ? "Acesso devolvido." : "Acesso desativado. Os clientes continuam na carteira até você passar para outra pessoa." };
+}
+
+/** RN-35: o gestor corrige o nome e o WhatsApp de alguém do time. */
+export async function salvarPessoa(id: string, _: Retorno, dados: FormData): Promise<Retorno> {
+  await exigirGestor();
+  const lido = lerFormulario(esquemaDadosDaPessoa, dados);
+  if (!lido.dados) return lido;
+  const { nome, whatsapp } = lido.dados;
+  const { data, error } = await bancoDoServidor().from("perfis").update({ nome, whatsapp }).eq("id", id).select("id");
+  if (error) return { erro: "Não foi possível salvar agora. Tente de novo." };
+  if (!data.length) return { erro: "Pessoa não encontrada." };
+  revalidatePath("/", "layout");
+  return { ok: "Dados salvos." };
+}
+
+/** RN-35: senha nova para quem esqueceu. A própria senha se troca no Perfil, conferindo a atual. */
+export async function gerarSenha(id: string): Promise<RetornoPessoa> {
+  const gestor = await exigirGestor();
+  if (id === gestor.id) return { erro: "A sua senha você troca em Meu perfil." };
+  const email = await emailDe(id);
+  if (!email) return { erro: "Pessoa não encontrada." };
+  if (eContaDeDemonstracao(email)) return { erro: "A senha dos acessos de demonstração não muda." };
+  const senha = senhaProvisoria();
+  const { error } = await bancoDoServidor().auth.admin.updateUserById(id, { password: senha });
+  if (error) {
+    console.error("Erro ao gerar senha:", error.code);
+    return { erro: "Não foi possível gerar a senha agora. Tente de novo." };
+  }
+  return { ok: "Senha nova pronta.", senha, email };
+}
+
+/** RN-02: passa todos os clientes em andamento para outro consultor. O gatilho registra cada um no histórico. */
+export async function passarCarteira(de: string, _: Retorno, dados: FormData): Promise<Retorno> {
+  await exigirGestor();
+  const para = String(dados.get("para") ?? "");
+  const banco = await bancoDoUsuario();
+  const { data: destino } = await banco.from("perfis").select("id, nome, ativo, papel").eq("id", para).maybeSingle();
+  if (!destino?.ativo || destino.papel !== "consultor" || para === de) return { erro: "Escolha um consultor ativo.", campo: "para" };
+  const { data, error } = await banco.from("clientes").update({ consultor_id: para }).eq("consultor_id", de).in("etapa", ETAPAS_ATIVAS).select("id");
+  if (error) return { erro: "Não foi possível passar a carteira agora. Tente de novo." };
+  revalidatePath("/", "layout");
+  return data.length ? { ok: `${data.length} ${data.length === 1 ? "cliente passou" : "clientes passaram"} para ${destino.nome}.` } : { erro: "Não há clientes em andamento para passar." };
 }

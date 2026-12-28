@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useActionState, useState } from "react";
+import { startTransition, type ReactNode, useActionState, useState } from "react";
 import type { Retorno } from "./formulario";
 import { Pontos } from "./marca";
 
@@ -8,19 +8,23 @@ import { Pontos } from "./marca";
  * Um botão que chama uma ação do servidor e diz o resultado ao lado.
  * Com `confirmar`, pede um segundo toque na própria tela, sem janela do navegador.
  */
-export function BotaoDeAcao({
+export function BotaoDeAcao<R extends NonNullable<Retorno>>({
   acao,
   rotulo,
   classe = "claro",
   confirmar,
+  mostrar,
 }: {
-  acao: (anterior: Retorno) => Promise<Retorno>;
+  acao: (anterior: R | null) => Promise<R | null>;
   rotulo: string;
   classe?: string;
   /** Texto da pergunta antes de agir. */
   confirmar?: string;
+  /** Um resultado que precisa de mais que uma frase. Quando devolve algo, toma o lugar do recado. */
+  mostrar?: (retorno: R) => ReactNode;
 }) {
-  const [retorno, agir, agindo] = useActionState(acao, null);
+  const [retorno, agir, agindo] = useActionState<R | null>(acao as (anterior: Awaited<R> | null) => Promise<R | null>, null);
+  const detalhe = retorno && mostrar?.(retorno);
   const [perguntando, setPerguntando] = useState(false);
   const executar = () => {
     setPerguntando(false);
@@ -57,7 +61,8 @@ export function BotaoDeAcao({
           {retorno.erro}
         </small>
       )}
-      {retorno?.ok && (
+      {detalhe}
+      {retorno?.ok && !detalhe && (
         <small className="recado-curto ok" role="status">
           {retorno.ok}
         </small>

@@ -1,13 +1,13 @@
 "use client";
 
-import { BarChart3, Columns3, Home, LogOut, MessageSquarePlus, Plus, UserPlus, Users, UsersRound, X } from "lucide-react";
+import { BarChart3, Columns3, Home, LogOut, MessageSquarePlus, Plus, Settings, UserPlus, Users, UsersRound, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef } from "react";
-import { iniciais } from "./iniciais";
+import { Avatar } from "./base";
 import { Logo } from "./marca";
 
-const ICONES = { hoje: Home, clientes: Users, funil: Columns3, time: BarChart3, pessoas: UsersRound, conversa: MessageSquarePlus } as const;
+const ICONES = { hoje: Home, clientes: Users, funil: Columns3, time: BarChart3, pessoas: UsersRound, conversa: MessageSquarePlus, ajustes: Settings } as const;
 
 export type ItemDoMenu = { href: string; rotulo: string; icone: keyof typeof ICONES };
 
@@ -110,15 +110,13 @@ export function Navegacao({
         ))}
       </ul>
       <div className="navegacao-rodape">
-        <div className="quem">
-          <span className="avatar" aria-hidden>
-            {iniciais(nome)}
-          </span>
+        <Link href="/perfil" className="quem" aria-current={caminho === "/perfil" ? "page" : undefined}>
+          <Avatar nome={nome} />
           <span className="quem-nome">
             {nome}
-            <small>{papel}</small>
+            <small>{papel} · Meu perfil</small>
           </span>
-        </div>
+        </Link>
         <form action={sair}>
           <button className="botao claro pequeno largo-total">
             <LogOut className="icone" aria-hidden />
