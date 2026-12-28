@@ -68,9 +68,9 @@ test("o Radar leva à lista já filtrada, e limpar volta para todos", async ({ p
   await page.waitForURL(/\/clientes$/);
 
   await page.getByRole("searchbox").fill("nome que ninguém tem");
-  await expect(page.getByText("Nenhum cliente com esses filtros.")).toBeVisible();
+  await expect(page.getByText("Nada com “nome que ninguém tem” e esses filtros.")).toBeVisible();
   await page.getByRole("link", { name: "Ver todos" }).click();
   await expect(page.getByRole("link", { name: /Próxima/ })).toBeVisible();
   await page.getByRole("link", { name: /Próxima/ }).click();
-  await expect(page.getByText(/Página 2 de/)).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Páginas" }).getByText(/^26–\d+ de \d+$/)).toBeVisible();
 });

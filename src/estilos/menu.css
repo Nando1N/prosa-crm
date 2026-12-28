@@ -1,0 +1,235 @@
+/* RN-39: o sino, os selos com número, a conta, os avisos e a ajuda */
+
+.selo {
+  min-width: 1.25rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: var(--acao);
+  color: var(--acao-texto);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.25rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.sino {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--moldura-borda);
+  border-radius: var(--raio-pequeno);
+  background: none;
+  color: var(--moldura-texto);
+  cursor: pointer;
+}
+.sino:hover {
+  background: var(--moldura-2);
+}
+.sino .selo {
+  position: absolute;
+  top: -0.35rem;
+  right: -0.35rem;
+  box-shadow: 0 0 0 2px var(--moldura);
+}
+/* Na barra de baixo, o número fica no canto do ícone. */
+.navegacao a {
+  position: relative;
+}
+.navegacao a .selo {
+  position: absolute;
+  top: 0.1rem;
+  left: calc(50% + 0.35rem);
+  box-shadow: 0 0 0 2px var(--superficie);
+}
+
+/* A conta */
+.abrir-conta {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.cartao-da-conta,
+.abrir-ajuda {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  width: 100%;
+  border: 1px solid transparent;
+  border-radius: var(--raio-pequeno);
+  background: none;
+  color: var(--moldura-suave);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--rapido) var(--curva), color var(--rapido) var(--curva);
+}
+.abrir-ajuda {
+  min-height: 2.75rem;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+.cartao-da-conta {
+  padding: 0.6rem;
+  border-color: var(--moldura-borda);
+  color: var(--moldura-texto);
+}
+.cartao-da-conta .quem-nome {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.cartao-da-conta > .icone {
+  width: 1.05rem;
+  height: 1.05rem;
+  color: var(--moldura-suave);
+}
+.abrir-ajuda:hover,
+.cartao-da-conta:hover,
+.cartao-da-conta[aria-expanded="true"] {
+  background: var(--moldura-2);
+  color: var(--moldura-texto);
+}
+/* Com o fundo do item aceso, o círculo clareia para não sumir. */
+.cartao-da-conta:is(:hover, [aria-expanded="true"]) .avatar {
+  background: var(--moldura-borda);
+}
+
+.navegacao .menu-de-acoes a {
+  gap: 0.7rem;
+  color: inherit;
+  font-weight: inherit;
+}
+
+/* Avisos e ajuda */
+.lista-de-avisos {
+  display: grid;
+  gap: 0.6rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.aviso-do-menu {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.85rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  color: var(--texto);
+  text-decoration: none;
+  transition: border-color var(--rapido) var(--curva);
+}
+.aviso-do-menu:hover {
+  border-color: var(--destaque);
+}
+.aviso-do-menu span {
+  display: grid;
+  line-height: 1.35;
+}
+.aviso-do-menu small,
+.aviso-do-menu > .icone {
+  color: var(--suave);
+}
+.aviso-do-menu > .icone:first-child {
+  box-sizing: content-box;
+  padding: 0.55rem;
+  border-radius: var(--raio-pequeno);
+  background: var(--superficie-2);
+}
+.aviso-atrasados > .icone:first-child {
+  background: var(--perigo-suave);
+  color: var(--perigo);
+}
+.aviso-esfriando > .icone:first-child {
+  background: var(--frio-suave);
+  color: var(--frio);
+}
+.sem-avisos {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  padding: 2rem 1rem;
+  color: var(--suave);
+  text-align: center;
+}
+.sem-avisos p,
+.gaveta .folha-conteudo > p {
+  margin: 0;
+}
+.sem-avisos .icone {
+  width: 2rem;
+  height: 2rem;
+  color: var(--ok);
+}
+.folha h3 {
+  margin: 0 0 0.6rem;
+  font-size: 1rem;
+}
+.palavras,
+.atalhos {
+  margin: 0;
+}
+.palavras dt {
+  font-weight: 600;
+}
+.palavras dd {
+  margin: 0 0 0.75rem;
+  color: var(--suave);
+  font-size: 0.92rem;
+}
+.atalhos div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2.5rem;
+}
+.atalhos div + div {
+  border-top: 1px solid var(--borda);
+}
+.atalhos dd {
+  display: flex;
+  gap: 0.3rem;
+  margin: 0;
+}
+.atalhos kbd {
+  min-width: 1.75rem;
+  padding: 0.15rem 0.45rem;
+  border: 1px solid var(--borda);
+  border-radius: 5px;
+  background: var(--superficie-2);
+  font: inherit;
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+@media (max-width: 959px) {
+  .so-com-teclado,
+  .navegacao [data-na-conta] {
+    display: none;
+  }
+}
+@media (min-width: 960px) {
+  .navegacao-topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .navegacao a .selo {
+    position: static;
+    margin-left: auto;
+    box-shadow: none;
+  }
+}

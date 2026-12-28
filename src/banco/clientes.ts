@@ -3,7 +3,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { ClienteDoDia } from "@/motor/esfriando";
 import type { Dia } from "@/motor/datas";
 import { ETAPAS_ATIVAS, type Etapa, type Temperatura } from "@/motor/funil";
-import { type ClienteDaLista, digitosDoTelefone, type FiltrosDaLista, type Ordem, type RespostaDaLista } from "@/motor/lista-de-clientes";
+import type { ContagemDosAvisos } from "@/motor/avisos";
+import { type ClienteDaLista, digitosDoTelefone, type FiltrosDaLista, lerFiltros, type Ordem, type RespostaDaLista } from "@/motor/lista-de-clientes";
 import { emPaginas } from "./em-paginas";
 import type { Database } from "./tipos";
 
@@ -33,6 +34,18 @@ export async function buscarLista(banco: SupabaseClient<Database>, filtros: Omit
   const { data, error } = await banco.rpc("lista_de_clientes", { p: { ...filtros, digitos: digitosDoTelefone(filtros.q) } });
   if (error) throw error;
   return data as unknown as RespostaDaLista;
+}
+
+/** RN-39: as contas dos avisos do menu. Sem resposta do banco, o menu segue sem número: ele nunca derruba a tela. */
+export async function contarAvisos(banco: SupabaseClient<Database>): Promise<ContagemDosAvisos | null> {
+  const contar = async () => (await buscarLista(banco, lerFiltros({}))).contagem.situacao as ContagemDosAvisos;
+  try {
+    // Uma segunda chance: o menu fica na tela por muito tempo, e um tropeço da rede o deixaria sem número.
+    return await contar().catch(contar);
+  } catch (erro) {
+    console.error("Avisos do menu:", (erro as { code?: string }).code || "sem resposta");
+    return null;
+  }
 }
 
 /** RN-05: os clientes em andamento e os decididos desde `desde`, do mexido há menos tempo para o mais antigo. */
