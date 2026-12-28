@@ -11,6 +11,7 @@ import {
   nomeParaCadastrar,
   periodoDaPergunta,
   responderPergunta,
+  resumoDoCliente,
 } from "./pergunta";
 
 describe("RN-38: entender a pergunta sem IA", () => {
@@ -168,5 +169,18 @@ describe("RN-38: a resposta sai dos números, nunca da IA", () => {
   });
   it("o consultor não vê ranking: vê os números dele", () => {
     expect(responderPergunta("ranking", { ...dados, papel: "consultor" }).texto).toMatch(/^O ranking é do painel do gestor\. Os seus números/);
+  });
+});
+
+describe("anotar e motivo de perda pelo chat (#125)", () => {
+  it("\"anota na ficha do Fulano: …\" é relato, não pedido de resumo", () => {
+    expect(eRelato("anota na ficha do Eduardo Lima: ele prefere contato à tarde")).toBe(true);
+    expect(eRelato("registra que o Eduardo Lima prefere e-mail")).toBe(true);
+    expect(eRelato("como está o Eduardo Lima agora?")).toBe(false);
+  });
+  it("o resumo do cliente perdido diz o motivo", () => {
+    const base = { id: "1", nome: "Larissa Monteiro", temperatura: "frio", proximoPasso: null, proximoContatoEm: null, resumo: null };
+    expect(resumoDoCliente({ ...base, etapa: "perdido", motivoPerda: "Preço" }).texto).toContain("Motivo da perda: Preço.");
+    expect(resumoDoCliente({ ...base, etapa: "negociando", motivoPerda: null }).texto).not.toContain("Motivo da perda");
   });
 });

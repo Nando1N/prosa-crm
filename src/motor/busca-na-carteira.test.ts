@@ -113,3 +113,41 @@ describe("telefone e data não são conta de matemática (#117)", () => {
     expect(foraDoCrm("100 - 37")).toBe(true);
   });
 });
+
+describe("respostas que a bateria de 28/12 achou erradas (#125)", () => {
+  const comSemFipe = [...carteira, cliente({ id: "5", nome: "Elis", veiculoModelo: "Onix", fipeMaximo: null })];
+
+  it("'quem tá sem valor fipe?' lista quem ainda não tem a consulta, sem IA", () => {
+    const b = buscaDaPergunta("quem tá sem valor fipe?", conhecidos);
+    expect(b?.semFipe).toBe(true);
+    const r = responderBusca(b!, comSemFipe, "consultor", hoje);
+    expect(r.texto).toContain("1 cliente sem valor FIPE");
+    expect(r.links.map((l) => l.rotulo)).toEqual(["Elis"]);
+    expect(buscaDaPergunta("quais clientes estão sem a fipe", conhecidos)?.semFipe).toBe(true);
+    expect(buscaDaPergunta("quais clientes de Santos", conhecidos)?.semFipe).toBe(false);
+  });
+
+  it("'qual meu cliente mais caro?' devolve um só", () => {
+    const b = buscaDaPergunta("qual meu cliente mais caro?", conhecidos);
+    expect(b?.um).toBe(true);
+    expect(responderBusca(b!, carteira, "consultor", hoje).links.map((l) => l.rotulo)).toEqual(["Ana"]);
+  });
+
+  it("um cliente só: 'que acha caro', no singular", () => {
+    const r = responderBusca(buscaDaPergunta("quem achou caro?", conhecidos)!, carteira, "consultor", hoje);
+    expect(r.texto).toContain("1 cliente que acha caro");
+    const dois = [...carteira, cliente({ id: "6", nome: "Fábio", objecoes: ["achou a mensalidade cara"] })];
+    expect(responderBusca(buscaDaPergunta("quem achou caro?", conhecidos)!, dois, "consultor", hoje).texto).toContain("2 clientes que acham caro");
+  });
+
+  it("o consultor que pede a carteira de um colega pelo nome recebe a recusa fixa", () => {
+    expect(recusaDoProsa("me mostra os clientes do Diego", "consultor")).toContain("só a sua carteira");
+    expect(recusaDoProsa("quais as vendas da Bianca este mês?", "consultor")).toContain("só a sua carteira");
+    // O gestor pode, e marca, modelo e lugar não são colega.
+    expect(recusaDoProsa("quais clientes estão com a Bianca?", "gestor")).toBeNull();
+    expect(recusaDoProsa("me mostra os clientes do Diego", "gestor")).toBeNull();
+    expect(recusaDoProsa("clientes da Toyota", "consultor")).toBeNull();
+    expect(recusaDoProsa("quais clientes do Corolla?", "consultor")).toBeNull();
+    expect(recusaDoProsa("como está a Camila Duarte?", "consultor")).toBeNull();
+  });
+});
