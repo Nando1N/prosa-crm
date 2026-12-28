@@ -34,7 +34,23 @@ A ordem segue uma regra: **publicar cedo**. O app vai para a Vercel no fim do di
 - [x] **T15** (P1) Funil em colunas.
 - [x] **T16** (P1) Pessoas: criar e desativar consultores (RN-03).
 
-## Dia 28 · Prosa 2
+## Dia 28 · plano revisto à meia-noite
+
+O PDF pede: **"Faça pouco, completo e funcionando, em vez de muito pela metade."** O WhatsApp oficial já funciona de verdade (mensagem real em 27/12, às 23h13). Então o dia 28 fecha o que impressiona em volta dele e corta o resto. Ordem:
+
+1. **Manhã · WhatsApp completo**
+   - [ ] **T43** (P0) Token do usuário do sistema (longa duração), na Vercel; cadastrar o número do dono como destinatário. Precisa do dono.
+   - [ ] **T32** (P0) Caixa de conversa na ficha (entrada e saída) e **Responder pelo Prosa** na janela de 24 horas, com "lido" e "digitando".
+   - [ ] **T44** (P0) **Assistente responde o lead** ([0012](../05-decisoes/adr/0012-ia-responde-no-whatsapp.md)): regra antes da IA, filtro de número e link, tetos, passagem para o consultor, liga e desliga por cliente.
+   - [ ] **T45** (P0) **FIPE e cotação** ([0013](../05-decisoes/adr/0013-fipe-e-cotacao.md)): consulta com cache, faixa quando há várias versões, tabela de preços do gestor, proposta na ficha e na resposta do copiloto.
+2. **Tarde · Painéis**
+   - [ ] **T34**, **T35**, **T36**, **T39** (P0) Eventos, metas, painel do gestor e semente com história. **T37** (Eu) se der tempo.
+3. **Fim da tarde · Entregar** (até umas 20h)
+   - [ ] **T41**, **T42**, **T19** (P0) Testes, manual e observações (com o limite do número de teste explicado), vídeo da mensagem chegando, semear, conferência no celular e em aba anônima. Entregar.
+
+**Cortados do dia 28** (ficam nas observações como próximos passos): T26 print, T27 Fale com o Prosa, T28 campos novos além de FIPE, T31 foto, T38 Radar do gestor (o pessoal já existe), T40 app instalável. Se sobrar tempo, T26 é o primeiro a voltar.
+
+## Dia 28 · Prosa 2 (plano original)
 
 O plano está em [Prosa 2](../01-produto/prosa-2.md). Ordem por impacto; cada bloco termina com testes passando e PR no `main`, para que, se o tempo acabar, o que entrou já esteja publicado. **Regra de contingência:** se a Meta travar, seguir para o próximo bloco; nada do resto depende dela.
 
@@ -53,8 +69,8 @@ O plano está em [Prosa 2](../01-produto/prosa-2.md). Ordem por impacto; cada bl
 
 ### Bloco 3 · WhatsApp oficial (com o dono, assim que ele acordar)
 
-- [ ] **T29** (P0) Configurar o app na Meta, número de teste, usuário do sistema e webhook, seguindo o [passo a passo](../03-tecnico/whatsapp-oficial.md#passo-a-passo-da-configuração-dia-28-com-o-dono). Precisa do dono (conta e códigos). Nenhum cartão.
-- [x] **T30** (P0) Rota `/api/whatsapp`: desafio, assinatura, sem repetição pelo `wamid`, cliente pelo telefone ou lead novo distribuído, mensagem gravada, leitura pela IA. Migração (`origem` whatsapp, `wamid`, janela de 24 h). Testes com payloads da documentação. *Feito (RN-25); a mensagem real chegando depende da T29.*
+- [x] **T29** (P0) Configurar o app na Meta, número de teste, usuário do sistema e webhook, seguindo o [passo a passo](../03-tecnico/whatsapp-oficial.md#passo-a-passo-da-configuração-dia-28-com-o-dono). Precisa do dono (conta e códigos). Nenhum cartão. *Feito em 27/12 à noite: app publicado, número de teste, webhook verificado e assinado em `messages`, segredo e token temporário na Vercel. Falta o token de longa duração (T43).*
+- [x] **T30** (P0) Rota `/api/whatsapp`: desafio, assinatura, sem repetição pelo `wamid`, cliente pelo telefone ou lead novo distribuído, mensagem gravada, leitura pela IA. Migração (`origem` whatsapp, `wamid`, janela de 24 h). Testes com payloads da documentação. *Feito (RN-25) e conferido com mensagem real.*
 - [ ] **T31** (P0) Áudio e foto que chegam pelo WhatsApp: baixar a mídia e transcrever ou ler. *Áudio feito junto com a T30; foto ainda entra só como "[foto]".*
 - [ ] **T32** (P1) Caixa de conversa na ficha e **Responder pelo Prosa** (texto livre na janela de 24 horas; "digitando" e lido). Fora da janela, avisar e oferecer o `wa.me`.
 - [x] **T33** (P1) Página `/privacidade` (pedida pela Meta para o modo Live) e aviso de LGPD.
