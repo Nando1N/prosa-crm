@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { guardarAudio, guardarConversa, lerConversa, TAMANHO_MAXIMO_AUDIO, TIPOS_DE_AUDIO } from "@/banco/leitura";
+import { guardarAudio, guardarConversa, guardarRelato, lerConversa, TAMANHO_MAXIMO_AUDIO, TIPOS_DE_AUDIO } from "@/banco/leitura";
 import { exigirPerfil } from "@/banco/sessao";
 import { bancoDoUsuario } from "@/banco/servidor";
 import type { Json, TablesUpdate } from "@/banco/tipos";
@@ -119,6 +119,20 @@ export async function trazerAudio(clienteId: string, _: Retorno, dados: FormData
   atualizarTelas(clienteId);
   if (r.leitura.tipo === "lida") redirect(`/clientes/${clienteId}/leituras/${r.leitura.leituraId}`);
   return { aviso: `O áudio foi transcrito e está no histórico como Não lida. ${r.leitura.motivo}` };
+}
+
+/** RN-29: o consultor conta como foi, e a leitura propõe a etapa, a objeção e o próximo passo. */
+export async function contarAoProsa(clienteId: string, _: Retorno, dados: FormData): Promise<Retorno> {
+  const perfil = await exigirPerfil();
+  const texto = String(dados.get("texto") ?? "").trim();
+  if (!texto) return { erro: "Conte como foi.", campo: "texto" };
+  if (texto.length > 2000) return { erro: "Use no máximo 2.000 caracteres.", campo: "texto" };
+  const r = await guardarRelato(await bancoDoUsuario(), { perfilId: perfil.id, clienteId, texto, nomeDoConsultor: perfil.nome });
+  if (r.tipo === "erro") return { erro: r.erro, campo: "texto" };
+  if (r.tipo === "nada_novo") return { aviso: "Isso já estava no histórico." };
+  atualizarTelas(clienteId);
+  if (r.leitura.tipo === "lida") redirect(`/clientes/${clienteId}/leituras/${r.leitura.leituraId}`);
+  return { aviso: `Guardado no histórico como Não lida. ${r.leitura.motivo}` };
 }
 
 /** "Ler de novo" uma conversa que ficou Não lida (RN-19). */

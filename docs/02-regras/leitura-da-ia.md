@@ -133,3 +133,13 @@ flowchart LR
 - **Limites:** API pública e gratuita (`fipe.parallelum.com.br`, 1.000 consultas por dia, sem chave); cada resposta fica 7 dias em cache (`fipe_consultas`). Só consulta de novo se o carro mudar, ou no botão **Consultar de novo**. Se a FIPE não responde ou não tem o carro, a ficha diz por quê e não mostra valor.
 - **Código:** `src/motor/fipe.ts` (puro), `src/banco/fipe.ts`, `src/componentes/cartao-fipe.tsx`.
 - **Situação:** pronto; testado em `fipe.test.ts` (10) e `fipe.banco.test.ts` (4, com respostas no formato real da API); conferido no app com a FIPE de verdade (Corolla 2022: 6 versões, R$ 109.476 a R$ 129.077, dezembro de 2026).
+
+## RN-29 · Contar ao Prosa
+
+- **Regra:** na ficha, o cartão **Contar ao Prosa** (antes, Anotar) recebe o relato do consultor com as palavras dele: "liguei, achou a adesão cara, vai ver com a esposa e me responde quarta". O relato vira uma mensagem do consultor e passa pela **mesma leitura** de qualquer conversa: o Prosa propõe a etapa, a temperatura, as objeções, o próximo passo e a data, cada um com o trecho do relato que prova (RN-14). O que é sensível espera confirmação (RN-15), e tudo tem Desfazer.
+- **Para quê:** depois que o consultor assume o atendimento, a ficha continua certa sem ele preencher campo por campo. O áudio "Eu, contando como foi" faz o mesmo falando.
+- **Sem IA:** o relato fica no histórico como Não lida, com Ler de novo (RN-19), e não gasta cota.
+- **Limites:** até 2.000 letras; gasta uma leitura do dia (RN-18).
+- **Código:** `guardarRelato` em `src/banco/leitura.ts`, `contarAoProsa` em `src/app/(sistema)/clientes/leitura-acoes.ts`; regra 10 das instruções em `src/ia/pedido.ts`.
+- **Situação:** pronto; testado em `leitura.banco.test.ts` (3 novos) e conferido no app com o Gemini de verdade: o relato de uma ligação virou objeção, temperatura, próximo passo e a data certa da quarta-feira, cada um com o trecho.
+

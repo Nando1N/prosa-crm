@@ -40,6 +40,7 @@ Situação de todas: **planejado**.
 | RN-26 | O assistente responde o primeiro atendimento no WhatsApp, com travas | [leitura da IA](leitura-da-ia.md) |
 | RN-27 | O consultor responde pelo Prosa, dentro da janela de 24 horas | [leitura da IA](leitura-da-ia.md) |
 | RN-28 | Valor FIPE do carro e cotação pela tabela da associação | [leitura da IA](leitura-da-ia.md) |
+| RN-29 | Contar ao Prosa: o relato do consultor atualiza a ficha pela leitura, com prova e confirmação | [leitura da IA](leitura-da-ia.md) |
 
 ## Onde a regra vive no código
 

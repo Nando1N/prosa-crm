@@ -20,8 +20,8 @@ import { NovoAudio } from "@/componentes/novo-audio";
 import { valorLegivel } from "@/componentes/valor-legivel";
 import { ROTULO_CAMPO } from "@/componentes/linha-do-tempo";
 import { conversaDeExemplo } from "@/motor/exemplo";
-import { anotar, mudarEtapa, registrarContato, salvarFicha, transferirCliente } from "../acoes";
-import { confirmarMudanca, lerDeNovo, recusarMudanca, trazerAudio, trazerConversa } from "../leitura-acoes";
+import { mudarEtapa, registrarContato, salvarFicha, transferirCliente } from "../acoes";
+import { confirmarMudanca, contarAoProsa, lerDeNovo, recusarMudanca, trazerAudio, trazerConversa } from "../leitura-acoes";
 import { consultarFipeDaFicha, mudarAtendimento, responderPeloWhatsapp } from "../whatsapp-acoes";
 import { CartaoFipe } from "@/componentes/cartao-fipe";
 import { ConversaWhatsapp } from "@/componentes/conversa-whatsapp";
@@ -282,11 +282,11 @@ export default async function FichaDoCliente({ params }: PageProps<"/clientes/[i
             </section>
           )}
 
-          <section className="cartao" aria-labelledby="titulo-anotar">
-            <h2 id="titulo-anotar">Anotar</h2>
-            <Formulario acao={anotar.bind(null, id)} botao="Guardar anotação" limparAoConcluir>
-              <Campo rotulo="O que aconteceu" dica="Uma ligação, uma visita. Conta como conversa.">
-                <textarea name="texto" rows={3} maxLength={2000} />
+          <section className="cartao" aria-labelledby="titulo-contar">
+            <h2 id="titulo-contar">Contar ao Prosa</h2>
+            <Formulario acao={contarAoProsa.bind(null, id)} botao="Contar ao Prosa" limparAoConcluir>
+              <Campo rotulo="Como foi" dica="Uma ligação, uma visita, com as suas palavras. O Prosa propõe a etapa, as objeções e o próximo passo; você confirma.">
+                <textarea name="texto" rows={3} maxLength={2000} placeholder="Ex.: liguei, achou a adesão cara, vai ver com a esposa e me responde sexta." />
               </Campo>
             </Formulario>
           </section>

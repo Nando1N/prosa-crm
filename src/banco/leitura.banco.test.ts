@@ -5,7 +5,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { ErroDoProvedor, type Chamar } from "@/ia/ler";
 import { diaEmSaoPaulo, hojeEmSaoPaulo, somarDias } from "@/motor/datas";
-import { guardarAudio, guardarConversa, type Leitor, lerConversa } from "./leitura";
+import { guardarAudio, guardarConversa, guardarRelato, type Leitor, lerConversa } from "./leitura";
 import type { Database } from "./tipos";
 
 /**
@@ -232,5 +232,43 @@ describe("RN-22: o áudio vira texto e o arquivo não é guardado", () => {
     const r = await guardarAudio(consultor, { perfilId, clienteId, audio, quemFala: "consultor", nomeDoConsultor: "Teste" }, l);
     expect(r.tipo).toBe("erro");
     expect(l.chamadas).toBe(0);
+  });
+});
+
+describe("RN-29: Contar ao Prosa", () => {
+  // O relato do consultor traz, com as palavras dele, os trechos que a leitura prova.
+  const RELATO =
+    "Liguei agora. Ele quer pra um Onix 2019, disse: Moro em Campinas. Achei meio salgado essa adesão, e perguntou se tem rastreador incluso? No fim: Me chama sexta que eu vejo com minha esposa.";
+
+  it("o relato vira mensagem do consultor e passa pela leitura, com prova", async () => {
+    const clienteId = await novoCliente("Marcos do relato");
+    const l = leitor([RESPOSTA]);
+    const r = await guardarRelato(consultor, { perfilId, clienteId, texto: RELATO, nomeDoConsultor: "Teste" }, l);
+    if (r.tipo !== "salva" || r.leitura.tipo !== "lida") throw new Error(JSON.stringify(r));
+    expect(l.chamadas).toBe(1);
+    const { data: conversa } = await consultor.from("conversas").select("origem, situacao").eq("id", r.conversaId).single();
+    expect(conversa).toEqual({ origem: "anotacao", situacao: "lida" });
+    const { data: mensagens } = await consultor.from("mensagens").select("autor_nome, lado, texto").eq("conversa_id", r.conversaId);
+    expect(mensagens).toEqual([{ autor_nome: "Teste", lado: "consultor", texto: RELATO }]);
+    const { data: cliente } = await consultor.from("clientes").select("cidade, veiculo_ano").eq("id", clienteId).single();
+    expect(cliente).toEqual({ cidade: "Campinas", veiculo_ano: 2019 });
+  });
+
+  it("sem IA, o relato fica no histórico como Não lida e não gasta cota", async () => {
+    const clienteId = await novoCliente("Relato sem IA");
+    const antes = await usadasHoje();
+    const l = leitor([], { ligada: false });
+    const r = await guardarRelato(consultor, { perfilId, clienteId, texto: "Liguei, não atendeu.", nomeDoConsultor: "Teste" }, l);
+    expect(r).toMatchObject({ tipo: "salva", leitura: { tipo: "nao_lida" } });
+    expect(l.chamadas).toBe(0);
+    expect(await usadasHoje()).toBe(antes);
+  });
+
+  it("relato vazio ou longo demais é recusado sem salvar", async () => {
+    const clienteId = await novoCliente("Relato vazio");
+    expect((await guardarRelato(consultor, { perfilId, clienteId, texto: "   ", nomeDoConsultor: "Teste" }, leitor([]))).tipo).toBe("erro");
+    expect((await guardarRelato(consultor, { perfilId, clienteId, texto: "x".repeat(2001), nomeDoConsultor: "Teste" }, leitor([]))).tipo).toBe("erro");
+    const { count } = await consultor.from("conversas").select("id", { count: "exact", head: true }).eq("cliente_id", clienteId);
+    expect(count).toBe(0);
   });
 });
