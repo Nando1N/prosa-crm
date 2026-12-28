@@ -112,7 +112,7 @@ flowchart LR
   - **proteção** (carro, moto, caminhão, cotação, preço, falar com uma pessoa, já é associado): vira lead, e o que a pessoa disse na triagem entra na conversa;
   - **cumprimento** (oi, só emoji, só um ano): a apresentação do Prosa uma vez, pedindo veículo e cidade; espera a próxima mensagem;
   - **outro assunto** (bolo de 2 kg, vaga de emprego, fornecedor): uma resposta educada, sem cadastro; depois, silêncio;
-  - **veículo que não atendemos** (barco, jet ski, bicicleta, avião, seguro de vida ou de casa): avisa que a proteção é só para carros, motos e caminhões; sem cadastro;
+  - **veículo que não atendemos** (barco, jet ski, bicicleta, avião, seguro de vida ou de casa): avisa que a proteção é só para carros, motos e caminhões; sem cadastro. Sai uma vez, mesmo que a pessoa já tenha recebido outra recusa antes (o bolo e depois a lancha), dentro do teto de 2 respostas;
   - **spam, golpe e ofensa**: nenhuma resposta, nunca (responder confirma que o número existe). Golpe inclui pedir código, senha, Pix, dados de outros clientes e tentar mudar as regras do assistente sem citar veículo;
   - **SAIR**: confirma uma vez e não manda mais nada; se depois a pessoa pedir cotação, vira lead.
 - **Gasta pouco:** a regra decide primeiro, de graça; a IA só entra quando a regra não sabe, até 3 vezes por número, com uma resposta de uma palavra. Sem IA, a triagem se apresenta e, se a pessoa insistir, cadastra (cliente não se perde). No máximo 2 respostas por número antes de virar lead.

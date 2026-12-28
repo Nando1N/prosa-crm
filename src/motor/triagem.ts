@@ -92,6 +92,8 @@ export type SituacaoDoContato = {
   situacao: "triagem" | "fora_do_assunto" | "spam" | "golpe" | "saiu";
   respostas: number;
   triagensComIa: number;
+  /** O motivo gravado na última decisão; diz se o "não atendemos" já foi mandado. */
+  motivo?: string | null;
 };
 
 export type DecisaoDaTriagem =
@@ -120,7 +122,9 @@ export function decidirTriagem(assunto: Assunto, contato: SituacaoDoContato | nu
     return { tipo: "calar", motivo: "Já se apresentou; espera o cliente dizer o que precisa.", marcar: "triagem" };
   }
   if (assunto === "nao_atendido") {
-    if (!podeResponder || contato?.situacao === "fora_do_assunto") return { tipo: "calar", motivo: "Veículo que não atendemos, já avisado.", marcar: "fora_do_assunto" };
+    // Mesmo depois de outra recusa (o bolo), o "não atendemos" sai uma vez: é outra resposta.
+    const jaAvisou = /nao_atendido|Veículo que não atendemos/.test(contato?.motivo ?? "");
+    if (!podeResponder || jaAvisou) return { tipo: "calar", motivo: "Veículo que não atendemos, já avisado.", marcar: "fora_do_assunto" };
     return { tipo: "responder", texto: "nao_atendido", marcar: "fora_do_assunto" };
   }
   // Outro assunto: avisa uma vez, com educação; depois, silêncio.

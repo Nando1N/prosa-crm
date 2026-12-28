@@ -93,7 +93,10 @@ describe("RN-37 · o que fazer com cada assunto", () => {
 
   it("veículo que não atendemos: avisa uma vez", () => {
     expect(decidirTriagem("nao_atendido", novo)).toMatchObject({ tipo: "responder", texto: "nao_atendido" });
-    expect(decidirTriagem("nao_atendido", { situacao: "fora_do_assunto", respostas: 1, triagensComIa: 0 }).tipo).toBe("calar");
+    // Depois do bolo, a lancha ainda recebe o "não atendemos" uma vez (teste real de 28/12).
+    expect(decidirTriagem("nao_atendido", { situacao: "fora_do_assunto", respostas: 1, triagensComIa: 0, motivo: "Assunto: fora_do_assunto." })).toMatchObject({ tipo: "responder", texto: "nao_atendido" });
+    expect(decidirTriagem("nao_atendido", { situacao: "fora_do_assunto", respostas: 1, triagensComIa: 0, motivo: "Assunto: nao_atendido." }).tipo).toBe("calar");
+    expect(decidirTriagem("nao_atendido", { situacao: "fora_do_assunto", respostas: 2, triagensComIa: 0, motivo: "Assunto: fora_do_assunto." }).tipo).toBe("calar");
   });
 
   it("spam e golpe nunca recebem resposta, nem depois", () => {

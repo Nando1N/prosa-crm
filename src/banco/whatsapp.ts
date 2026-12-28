@@ -128,7 +128,7 @@ async function triar(
     else assunto = (contato?.respostas ?? 0) === 0 ? "cumprimento" : "protecao";
   }
 
-  const situacao = contato ? { situacao: contato.situacao as "triagem" | "fora_do_assunto" | "spam" | "golpe" | "saiu", respostas: contato.respostas, triagensComIa: contato.triagens_com_ia } : null;
+  const situacao = contato ? { situacao: contato.situacao as "triagem" | "fora_do_assunto" | "spam" | "golpe" | "saiu", respostas: contato.respostas, triagensComIa: contato.triagens_com_ia, motivo: contato.motivo } : null;
   const decisao = decidirTriagem(assunto, situacao);
   if (decisao.tipo === "virar_lead") return { seguir: true, anteriores: historico };
 
