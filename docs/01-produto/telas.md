@@ -6,7 +6,7 @@ atualizado: 2026-12-27
 
 # Telas
 
-> As telas do dia 28 (barra embaixo com **+**, Hoje refeito, ficha em abas, Eu, Painel, Radar, Metas) estão planejadas em [Prosa 2](prosa-2.md#telas). Esta tabela descreve o que existe hoje.
+> As próximas telas do dia 28 (Hoje refeito, ficha em abas, Eu, Painel, Radar, Metas) estão planejadas em [Prosa 2](prosa-2.md#telas). Esta tabela descreve o que existe hoje.
 
 Todas funcionam de 320 px a monitor largo, com teclado, em tema claro e escuro. A situação de cada uma segue o [mapa](../000-inicio.md#situação-de-cada-coisa).
 
@@ -24,6 +24,8 @@ Todas funcionam de 320 px a monitor largo, com teclado, em tema claro e escuro. 
 
 ## Navegação
 
-- **Consultor:** Hoje, Conversa, Clientes, Funil. A conversa também entra pela ficha do cliente.
+- **Consultor:** Hoje, Clientes, **+**, Funil, Conversa. O **+** abre uma folha com Trazer conversa e Cliente novo. A conversa também entra pela ficha do cliente.
 - **Gestor:** Time, Clientes (com filtro por consultor), Funil, Pessoas.
-- **No celular**, o mesmo menu no topo, sem rolagem lateral em 320 px.
+- **No celular**, a barra fica embaixo, com ícones e o **+** redondo no meio; no topo, a marca, as iniciais de quem entrou e Sair. Sem rolagem lateral em 320 px.
+- **No computador** (a partir de 960 px), menu lateral com a marca, o botão **+ Novo**, os itens e, no pé, quem entrou e Sair.
+- **Visual** ([0010](../05-decisoes/adr/0010-visual-mobile-first.md)): grafite, off-white e violeta; Geist nos títulos e Inter no texto; ícones Lucide. Conferido no app em 390 e 1280 px.

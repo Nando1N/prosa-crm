@@ -34,7 +34,7 @@ test("o .zip exportado pelo iPhone vira conversa, e o consultor é achado sozinh
   await expect(page.getByText("Conversa tirada do .zip: _chat.txt")).toBeVisible();
   await expect(page.locator('textarea[name="conversa"]')).toHaveValue(/Marcos Lima: Boa tarde!/);
   await expect(page.getByText("3 mensagens. Quem é você nesta conversa?")).toBeVisible();
-  await expect(page.getByLabel("Rafael Souza")).toBeChecked();
+  await expect(page.getByRole("radio", { name: "Rafael Souza" })).toBeChecked();
 });
 
 test("Trazer conversa pelo menu sugere o cliente pelo nome que aparece na conversa", async ({ page }) => {
