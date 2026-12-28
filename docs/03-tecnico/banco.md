@@ -24,12 +24,12 @@ erDiagram
 | Tabela | Campos principais | Observações |
 |---|---|---|
 | `perfis` | `id` (= `auth.users.id`), `nome`, `papel` (`gestor`, `consultor`), `whatsapp`, `ativo` | |
-| `clientes` | `id`, `consultor_id`, `nome`, `telefone` (único, RN-04), `whatsapp_id` (único, o wa_id), `whatsapp_janela_ate`, `cidade`, `uf`, `veiculo_marca`, `veiculo_modelo`, `veiculo_ano`, `etapa`, `motivo_perda`, `motivo_perda_texto`, `temperatura`, `temperatura_manual_em`, `resumo`, `objecoes` (text[]), `interesses` (text[]), `proximo_passo`, `proximo_contato_em` (date), `mensagem_sugerida`, `ultima_conversa_em`, `criado_em`, `atualizado_em` | `check` da etapa e do motivo (RN-05, RN-06) |
-| `conversas` | `id`, `cliente_id`, `autor_id`, `origem` (`colada`, `arquivo`, `audio`, `anotacao`, `contato_whatsapp`, `whatsapp`), `texto`, `situacao` (`lida`, `nao_lida`, `sem_novidade`), `criada_em` | O texto colado ou a transcrição |
-| `mensagens` | `id`, `conversa_id`, `cliente_id`, `enviada_em`, `autor_nome`, `lado` (`cliente`, `consultor`), `texto`, `tipo` (`texto`, `midia`, `apagada`), `impressao`, `wamid` | `unique (cliente_id, impressao)` (RN-17); `wamid` único (RN-25) |
+| `clientes` | `id`, `consultor_id`, `nome`, `telefone` (único, RN-04), `whatsapp_id` (único, o wa_id), `whatsapp_janela_ate`, `atendimento` (`assistente`, `consultor`, RN-26), `atendimento_motivo`, `cidade`, `uf`, `veiculo_marca`, `veiculo_modelo`, `veiculo_ano`, `etapa`, `motivo_perda`, `motivo_perda_texto`, `temperatura`, `temperatura_manual_em`, `resumo`, `objecoes` (text[]), `interesses` (text[]), `proximo_passo`, `proximo_contato_em` (date), `mensagem_sugerida`, `ultima_conversa_em`, `criado_em`, `atualizado_em` | `check` da etapa e do motivo (RN-05, RN-06) |
+| `conversas` | `id`, `cliente_id`, `autor_id`, `origem` (`colada`, `arquivo`, `audio`, `anotacao`, `contato_whatsapp`, `whatsapp`, `resposta_whatsapp`), `texto`, `situacao` (`lida`, `nao_lida`, `sem_novidade`), `criada_em` | O texto colado ou a transcrição |
+| `mensagens` | `id`, `conversa_id`, `cliente_id`, `enviada_em`, `autor_nome`, `lado` (`cliente`, `consultor`), `texto`, `tipo` (`texto`, `midia`, `apagada`), `impressao`, `wamid`, `envio` (`enviada`, `entregue`, `lida`, `falhou`), `envio_erro`, `automatica` | `unique (cliente_id, impressao)` (RN-17); `wamid` único (RN-25); `envio` e `automatica` só nas que saíram (RN-26, RN-27) |
 | `leituras` | `id`, `conversa_id`, `cliente_id`, `modelo`, `resumo`, `mensagem_sugerida`, `duvidas` (text[]), `resposta` (jsonb), `erro`, `criada_em` | A resposta crua, para depurar |
 | `mudancas` | `id`, `leitura_id`, `cliente_id`, `campo`, `valor_anterior` (jsonb), `valor_novo` (jsonb), `trecho`, `situacao` (`aplicada`, `pendente`, `recusada`, `desfeita`, `descartada`), `motivo`, `decidida_por`, `decidida_em` | RN-14 a RN-16 |
-| `eventos` | `id`, `cliente_id`, `autor_id`, `tipo`, `detalhe` (jsonb), `em` | Etapa, transferência, reabertura, edição à mão |
+| `eventos` | `id`, `cliente_id`, `autor_id`, `tipo`, `detalhe` (jsonb), `em` | Etapa, transferência, reabertura, edição à mão, `atendimento` (assistente ou consultor, RN-26) |
 | `uso_ia` | `perfil_id`, `dia` (date), `leituras` | `primary key (perfil_id, dia)` (RN-18) |
 | `whatsapp_eventos` | `id`, `recebido_em`, `corpo` (jsonb) | O aviso cru da Meta, para depurar. RLS ligada e sem política: só a chave do servidor |
 

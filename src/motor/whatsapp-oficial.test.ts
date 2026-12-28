@@ -130,3 +130,37 @@ describe("RN-25: quem recebe o lead novo", () => {
     expect(fimDaJanela("2026-12-28T10:00:00.000Z")).toBe("2026-12-29T10:00:00.000Z");
   });
 });
+
+describe("RN-27 · avisos de entrega", () => {
+  it("tira enviada, entregue, lida e falhou; ignora o resto", async () => {
+    const { extrairAvisosDeEnvio } = await import("./whatsapp-oficial");
+    const aviso = {
+      object: "whatsapp_business_account",
+      entry: [
+        {
+          changes: [
+            {
+              field: "messages",
+              value: {
+                statuses: [
+                  { id: "wamid.1", status: "sent" },
+                  { id: "wamid.1", status: "delivered" },
+                  { id: "wamid.1", status: "read" },
+                  { id: "wamid.2", status: "failed", errors: [{ code: 131030, title: "Recipient phone number not in allowed list" }] },
+                  { id: "wamid.3", status: "outro" },
+                ],
+              },
+            },
+          ],
+        },
+      ],
+    };
+    expect(extrairAvisosDeEnvio(aviso)).toEqual([
+      { wamid: "wamid.1", situacao: "enviada", erro: null },
+      { wamid: "wamid.1", situacao: "entregue", erro: null },
+      { wamid: "wamid.1", situacao: "lida", erro: null },
+      { wamid: "wamid.2", situacao: "falhou", erro: "Recipient phone number not in allowed list" },
+    ]);
+    expect(extrairAvisosDeEnvio({ object: "page" })).toEqual([]);
+  });
+});

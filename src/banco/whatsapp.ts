@@ -4,9 +4,10 @@ import { transcreverComIa } from "@/ia/ler";
 import { ETAPAS_ATIVAS } from "@/motor/funil";
 import { imprimir } from "@/motor/impressao";
 import { formatarTelefone } from "@/motor/telefone";
-import { escolherConsultor, fimDaJanela, type MensagemRecebida, telefoneDoWhatsapp, textoDaMensagem } from "@/motor/whatsapp-oficial";
+import { type AvisoDeEnvio, escolherConsultor, fimDaJanela, type MensagemRecebida, telefoneDoWhatsapp, textoDaMensagem } from "@/motor/whatsapp-oficial";
 import { type Cota, type Leitor, leitorDeVerdade, lerConversa, type ResultadoDaLeitura, TAMANHO_MAXIMO_AUDIO } from "./leitura";
 import type { Database } from "./tipos";
+import { assistenteResponde, type Digitando, type Enviar, type ResultadoDoAssistente } from "./envio";
 
 /**
  * RN-25: a mensagem que chega pelo número oficial vira conversa, e a IA lê.
@@ -23,7 +24,7 @@ export type BaixarMidia = (id: string) => Promise<{ base64: string; tipo: string
 
 export type ResultadoDoWhatsapp =
   | { tipo: "ignorada"; wamid: string; motivo: string }
-  | { tipo: "recebida"; wamid: string; clienteId: string; clienteNovo: boolean; conversaId: string; leitura: ResultadoDaLeitura | null };
+  | { tipo: "recebida"; wamid: string; clienteId: string; clienteNovo: boolean; conversaId: string; leitura: ResultadoDaLeitura | null; assistente: ResultadoDoAssistente | null };
 
 /** RN-18: a leitura do webhook conta na cota do consultor dono do cliente. */
 export function cotaDoConsultor(banco: BancoDoServidor, perfilId: string): Cota {
@@ -104,7 +105,13 @@ async function transcrever(m: MensagemRecebida, baixar: BaixarMidia, leitor: Lei
 export async function receberDoWhatsapp(
   banco: BancoDoServidor,
   mensagens: MensagemRecebida[],
-  opcoes: { numeroId: string; baixar: BaixarMidia; leitor?: Leitor },
+  opcoes: {
+    numeroId: string;
+    baixar: BaixarMidia;
+    leitor?: Leitor;
+    /** RN-26: sem isto (testes antigos), o assistente fica calado. */
+    assistente?: { enviar: Enviar; digitando: Digitando; ligadoNaEquipe?: boolean };
+  },
 ): Promise<ResultadoDoWhatsapp[]> {
   const leitor = opcoes.leitor ?? leitorDeVerdade();
   const resultados: ResultadoDoWhatsapp[] = [];
@@ -167,9 +174,18 @@ export async function receberDoWhatsapp(
     await banco.from("clientes").update({ whatsapp_janela_ate: fimDaJanela(m.enviadaEm) }).eq("id", cliente.id);
 
     const leitura = ehTexto ? await lerConversa(banco, conversa.id, { ...leitor, cota }) : null;
-    resultados.push({ tipo: "recebida", wamid: m.wamid, clienteId: cliente.id, clienteNovo: novo, conversaId: conversa.id, leitura });
+    // Depois da leitura, a ficha já tem o que a mensagem trouxe: o assistente não pergunta de novo.
+    const assistente = ehTexto && opcoes.assistente ? await assistenteResponde(banco, { clienteId: cliente.id, wamid: m.wamid, texto }, { leitor, cota, ...opcoes.assistente }) : null;
+    resultados.push({ tipo: "recebida", wamid: m.wamid, clienteId: cliente.id, clienteNovo: novo, conversaId: conversa.id, leitura, assistente });
   }
   return resultados;
+}
+
+/** RN-27: a Meta avisa quando a mensagem que saiu foi entregue e lida. */
+export async function atualizarEnvios(banco: BancoDoServidor, avisos: AvisoDeEnvio[]): Promise<void> {
+  for (const a of avisos) {
+    await banco.from("mensagens").update({ envio: a.situacao, envio_erro: a.erro }).eq("wamid", a.wamid).eq("lado", "consultor");
+  }
 }
 
 const GRAPH = "https://graph.facebook.com/v25.0";
