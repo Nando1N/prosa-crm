@@ -1,19 +1,25 @@
-# Observações da entrega (rascunho)
+# Observações da entrega
 
-> Texto para o campo de observações da página de entrega. Revisar no dia 28: se a chave do Gemini estiver funcionando, apagar o parágrafo "Sobre a IA nesta demonstração".
+> Texto para o campo de observações da página de entrega. Os acessos de teste vão nos campos próprios da página, nunca aqui nem no repositório.
 
-**Prosa, o CRM que se preenche sozinho.** Feito para consultores de proteção veicular, que vendem pelo WhatsApp e não preenchem planilha. O consultor cola a conversa (ou importa o `.txt` do WhatsApp) e a IA atualiza a ficha: veículo, cidade, objeções, temperatura, próximo passo e a próxima mensagem. A tela Hoje diz quem chamar, por quê, e abre o WhatsApp com a mensagem escrita.
+**Prosa, o CRM que se preenche sozinho.** Para consultores de proteção veicular, que vendem pelo WhatsApp e não preenchem planilha.
 
-**O que mostra o produto em 1 minuto:** entre como consultor, abra a Fernanda Costa na tela Hoje ou em Clientes, veja a mudança "Fechado" esperando confirmação com o trecho da conversa, e clique em "Ver a leitura". Depois, em qualquer cliente, use "Usar uma conversa de exemplo" e "Salvar e ler". Como gestor, o Time mostra quem está usando o CRM e quais clientes quentes estão esfriando.
+**Teste em 1 minuto, pelo seu celular:** mande "oi" para o WhatsApp do Prosa, **+55 11 96335-9114**, e depois o seu carro e a sua cidade (ex.: "tenho um HB20 2021, moro em Santos"). O assistente se apresenta, pergunta o que falta, consulta a tabela FIPE e passa para um especialista. Entre como gestor: o lead já está lá, com a ficha preenchida e a conversa na aba Conversa. Mande "SAIR" para parar as mensagens. Tente também "quero encomendar um bolo" ou "tenho um barco": não vira lead.
 
-**Decisões que importam:**
-- A IA sugere, o código decide: toda mudança precisa de um trecho literal da conversa como prova; etapa, telefone e motivo de perda esperam o consultor; a IA nunca fecha nem perde uma venda sozinha; tudo pode ser desfeito.
-- O CRM funciona sem a IA: se ela falhar ou a cota acabar, a conversa fica salva como Não lida, com o botão Ler de novo.
-- Permissões no banco (RLS): um consultor não vê o cliente do outro, e um acesso desativado cai na hora.
-- Custo zero: Gemini no nível gratuito, WhatsApp sem API paga (colar, importar e link `wa.me`), Supabase e Vercel gratuitos.
+**A ideia.** O consultor perde vendas porque não registra nada: a conversa está no WhatsApp e o CRM fica vazio. No Prosa, o lead chega pelo WhatsApp oficial e a ficha se preenche sozinha. A conversa de um WhatsApp pessoal também entra (colar, `.txt`, `.zip` ou áudio), e a tela Hoje diz quem chamar, por quê, com a mensagem pronta.
 
-**Sobre a IA nesta demonstração:** os clientes de exemplo já vêm com leituras prontas, marcadas como "Leitura de exemplo". Se a cota gratuita do Gemini acabar durante a avaliação, a conversa nova fica Não lida e a tela explica o motivo.
+**O que é diferente:**
+- **Assistente no WhatsApp oficial** (Cloud API da Meta, número real): responde em segundos, em português cuidadoso, diz o horário de atendimento e nunca promete preço.
+- **Triagem antes de virar lead:** pedido fora do assunto recebe uma resposta educada; spam, golpe e ofensa ficam sem resposta e não ocupam ninguém.
+- **FIPE de carros, motos e caminhões** e proposta pronta com a tabela de preços que o gestor edita.
+- **A IA sugere, o código decide:** toda mudança na ficha vem com o trecho da conversa que a prova; etapa, telefone e motivo de perda esperam um toque; tudo pode ser desfeito. A IA nunca fecha nem perde uma venda sozinha.
+- **Radar:** o consultor vê o que fazer hoje e por quê; o gestor vê aviso, prova em número e ação para o time.
+- **Painel do gestor** com período, comparação, metas e previsão; **funil que arrasta**, com Desfazer.
 
-**Qualidade:** 99 testes das regras, 19 testes de permissão contra o banco real e 22 testes de tela (gestor e consultor, de 320 px a 1280 px, tema claro e escuro, acessibilidade com axe). CI no GitHub em todo PR. Toda a documentação (23 regras de negócio, decisões, diário) está em `docs/`, e todos os commits têm o Claude Code como coautor.
+**Funciona de verdade:** sem tela de mentira. O app funciona sem a IA: se ela falhar, a conversa fica salva como Não lida, com Ler de novo. Se a cota gratuita da IA acabar durante a avaliação, toda tela avisa que não é falha do Prosa. Permissões no banco (RLS): o consultor só vê os próprios clientes, e um acesso desativado cai na hora.
 
-Todos os dados são fictícios.
+**Qualidade:** 351 testes das regras, 61 testes contra o banco real, testes de tela nos dois perfis de 320 px a 1280 px, temas claro e escuro, acessibilidade com axe, e testes de ponta a ponta com o Gemini de verdade. CI no GitHub em todo PR. As 37 regras de negócio, decisões e o diário estão em `docs/`. Todos os commits têm o Claude Code como coautor.
+
+**O que ficou de fora:** templates aprovados pela Meta para escrever primeiro ao cliente depois de 24 horas (hoje o consultor usa o próprio WhatsApp pelo botão da tela Hoje); app instalável; integração com sistemas de vistoria e de cobrança.
+
+**Custo zero:** Gemini, Supabase, Vercel e a Cloud API da Meta no nível gratuito. Todos os dados de exemplo são fictícios.
