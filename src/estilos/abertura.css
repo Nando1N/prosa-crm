@@ -50,7 +50,8 @@
   margin: 0;
   padding: 0.65rem 1rem;
   border-radius: var(--raio-pequeno);
-  background: var(--moldura);
+  border: 1px solid var(--moldura-borda);
+  background: var(--moldura-2);
   color: var(--moldura-texto);
   box-shadow: var(--sombra-alta);
 }
