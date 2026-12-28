@@ -39,8 +39,6 @@ test("o telefone se arruma ao digitar e ao colar, e o erro mantém o que foi esc
   await expect(telefone).toHaveValue("(11) 98765-4321");
   await telefone.fill("+55 (16) 3456-7890");
   await expect(telefone).toHaveValue("(16) 3456-7890");
-  await page.locator('input[name="veiculo_ano"]').pressSequentially("20ab199");
-  await expect(page.locator('input[name="veiculo_ano"]')).toHaveValue("2019");
 
   await page.locator('input[name="nome"]').fill("Só um teste");
   await telefone.fill("119");
@@ -48,6 +46,47 @@ test("o telefone se arruma ao digitar e ao colar, e o erro mantém o que foi esc
   await expect(page.locator(".recado.erro")).toContainText("Telefone inválido");
   await expect(telefone).toBeFocused();
   await expect(page.locator('input[name="nome"]')).toHaveValue("Só um teste");
+});
+
+test("o cadastro em passos avança, volta sem perder nada e mostra tudo na revisão", async ({ page }) => {
+  await entrar(page);
+  await page.goto("/clientes/novo");
+  const passo = (nome: string) => expect(page.getByRole("heading", { name: nome, level: 2 })).toBeVisible();
+  const proximo = page.getByRole("button", { name: "Próximo" });
+
+  await proximo.click();
+  await expect(page.locator(".recado.erro")).toContainText("Diga o nome do cliente.");
+  await page.locator('input[name="nome"]').fill("Só um teste");
+  await expect(page.locator(".recado.erro")).toHaveCount(0);
+  await page.keyboard.press("Enter");
+  await passo("Veículo");
+
+  const ano = page.locator('input[name="veiculo_ano"]');
+  await ano.pressSequentially("20ab199");
+  await expect(ano).toHaveValue("2019");
+  await ano.fill("19");
+  await proximo.click();
+  await expect(ano).toBeFocused();
+  await ano.fill("2019");
+  await page.locator('input[name="veiculo_modelo"]').fill("Onix");
+  await proximo.click();
+  await passo("Relacionamento");
+
+  await page.goBack();
+  await passo("Veículo");
+  await expect(ano).toHaveValue("2019");
+  await proximo.click();
+  await passo("Relacionamento");
+  await proximo.click();
+  await passo("Revisão");
+  await expect(page.locator(".passos-revisao")).toContainText("Onix 2019");
+  await expect(page.locator(".passos-revisao")).toContainText("Só um teste");
+  await page.getByRole("button", { name: "Mudar nome" }).click();
+  await passo("Dados do cliente");
+
+  await page.getByRole("button", { name: "Cancelar" }).click();
+  await page.getByRole("link", { name: "Descartar" }).click();
+  await page.waitForURL(/\/clientes$/);
 });
 
 test("endereço errado e cliente que não existe têm saída", async ({ page }) => {
