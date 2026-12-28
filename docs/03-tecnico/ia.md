@@ -57,6 +57,8 @@ A chamada usa saída em JSON com esquema. O mesmo esquema existe em Zod, que é 
 }
 ```
 
+- **Resumo:** do cliente inteiro (ficha atual, mensagens já lidas e novas), sem citar etapa nem temperatura. Conferido no teste real de 28/12: antes, o resumo falava só da última mensagem.
+- **Marca deduzida:** quando o cliente cita só o modelo e a marca é óbvia (HB20, Onix, Biz), a IA propõe a marca com confiança média e o modelo como trecho.
 - **Campos permitidos:** `nome`, `telefone`, `cidade`, `uf`, `veiculo_marca`, `veiculo_modelo`, `veiculo_ano`, `etapa`, `motivo_perda`, `temperatura`, `objecoes`, `interesses`, `proximo_passo`, `proximo_contato_em`. Campo fora da lista é descartado.
 - **`confianca` baixa** sempre vira pendente, mesmo em campo seguro.
 - **`duvidas`** aparecem na tela da leitura, para o consultor perguntar ao cliente.
