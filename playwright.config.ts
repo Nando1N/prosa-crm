@@ -14,6 +14,8 @@ try {
 export default defineConfig({
   testDir: "e2e",
   timeout: 60_000,
+  // As telas falam com o banco de verdade, em São Paulo: a rede pode passar dos 5 s padrão.
+  expect: { timeout: 15_000 },
   workers: 1,
   reporter: [["list"]],
   use: {

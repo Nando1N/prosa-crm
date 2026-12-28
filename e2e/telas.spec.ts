@@ -9,8 +9,8 @@ import { expect, type Page, test } from "@playwright/test";
 const LARGURAS = [320, 390, 768, 1280] as const;
 
 const PERFIS = {
-  consultor: { email: process.env.SEED_CONSULTOR_EMAIL, senha: process.env.SEED_CONSULTOR_SENHA, telas: ["/", "/conversa", "/clientes", "/funil", "/desempenho", "/clientes/novo"] },
-  gestor: { email: process.env.SEED_GESTOR_EMAIL, senha: process.env.SEED_GESTOR_SENHA, telas: ["/time", "/time?periodo=90d", "/clientes", "/funil", "/pessoas"] },
+  consultor: { email: process.env.SEED_CONSULTOR_EMAIL, senha: process.env.SEED_CONSULTOR_SENHA, telas: ["/", "/conversa", "/clientes", "/funil", "/desempenho", "/clientes/novo", "/perfil"] },
+  gestor: { email: process.env.SEED_GESTOR_EMAIL, senha: process.env.SEED_GESTOR_SENHA, telas: ["/time", "/time?periodo=90d", "/clientes", "/funil", "/pessoas", "/ajustes", "/perfil"] },
 } as const;
 
 async function entrar(page: Page, email: string, senha: string) {

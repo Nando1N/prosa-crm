@@ -37,7 +37,7 @@ export function Classificacao({ resultados, carteiras }: { resultados: LinhaDoCo
               return (
                 <tr key={r.id}>
                   <th scope="row">
-                    <Link href={`/time?consultor=${r.id}`} className="posicao">
+                    <Link href={`/pessoas/${r.id}`} className="posicao">
                       <span className="posicao-numero">{i + 1}º</span>
                       <Avatar nome={r.nome} />
                       {r.nome}

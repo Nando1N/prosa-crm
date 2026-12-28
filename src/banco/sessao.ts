@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 import { bancoDoUsuario } from "./servidor";
 
-export type Perfil = { id: string; nome: string; papel: "gestor" | "consultor"; whatsapp: string | null };
+export type Perfil = { id: string; nome: string; papel: "gestor" | "consultor"; whatsapp: string | null; email: string };
 
 /** Quem está usando, ou null se não entrou ou foi desativado (RN-03). */
 export const perfilAtual = cache(async (): Promise<Perfil | null> => {
@@ -12,7 +12,7 @@ export const perfilAtual = cache(async (): Promise<Perfil | null> => {
   if (!sessao) return null;
   const { data } = await banco.from("perfis").select("id, nome, papel, whatsapp, ativo").eq("id", sessao.claims.sub).maybeSingle();
   if (!data?.ativo) return null;
-  return { id: data.id, nome: data.nome, papel: data.papel as Perfil["papel"], whatsapp: data.whatsapp };
+  return { id: data.id, nome: data.nome, papel: data.papel as Perfil["papel"], whatsapp: data.whatsapp, email: sessao.claims.email ?? "" };
 });
 
 export async function exigirPerfil() {
@@ -21,6 +21,6 @@ export async function exigirPerfil() {
 
 export async function exigirGestor() {
   const perfil = await exigirPerfil();
-  if (perfil.papel !== "gestor") redirect("/");
+  if (perfil.papel !== "gestor") redirect("/sem-acesso");
   return perfil;
 }

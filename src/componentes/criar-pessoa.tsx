@@ -5,6 +5,7 @@ import type { RetornoPessoa } from "@/app/(sistema)/pessoas/acoes";
 import { EntradaComMascara } from "./entradas";
 import { Campo } from "./formulario";
 import { BotaoEnviar } from "./base";
+import { SenhaProvisoria } from "./senha-provisoria";
 
 /** Cria o acesso e mostra a senha provisória uma vez só, para o gestor passar ao consultor. */
 export function CriarPessoa({ acao }: { acao: (anterior: RetornoPessoa, dados: FormData) => Promise<RetornoPessoa> }) {
@@ -45,17 +46,7 @@ export function CriarPessoa({ acao }: { acao: (anterior: RetornoPessoa, dados: F
           {retorno.erro}
         </p>
       )}
-      {retorno?.senha && (
-        <div className="recado ok" role="status">
-          <p>
-            <strong>{retorno.ok}</strong>
-          </p>
-          <p>
-            Login: <code>{retorno.email}</code> · Senha provisória: <code>{retorno.senha}</code>
-          </p>
-          <p className="suave">Anote agora: a senha não aparece de novo.</p>
-        </div>
-      )}
+      {retorno?.senha && retorno.email && <SenhaProvisoria recado={retorno.ok} email={retorno.email} senha={retorno.senha} />}
       <div className="acoes">
         <BotaoEnviar enviando={enviando}>Criar acesso</BotaoEnviar>
       </div>

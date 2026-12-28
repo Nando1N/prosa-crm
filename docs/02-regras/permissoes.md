@@ -49,3 +49,20 @@ Quem vê e quem muda o quê. Tudo aqui é garantido **no banco** (RLS), além do
 - **Comportamento:** a lista "Precisa de atenção" mostra os clientes quentes esfriando do time todo, com o consultor de cada um.
 - **Detalhes:** "fechados no mês" conta as mudanças de etapa para fechado no mês de São Paulo, atribuídas ao dono atual do cliente; "conversas trazidas" conta conversas coladas, importadas ou de áudio. Código: `src/motor/time.ts`, tela `/time`.
 - **Aceite:** os números batem com uma contagem direta no banco dos dados de exemplo.
+
+## RN-35 · Perfil e equipe
+
+- **Regra:** cada pessoa muda o próprio nome, WhatsApp, tema e senha. O gestor muda nome e WhatsApp de qualquer um, gera senha nova, passa a carteira ativa para outro consultor e desativa ou reativa o acesso.
+- **Comportamento:** `perfis` não aceita escrita de quem usa o app. A ação do servidor confere quem pede e só então grava: no Perfil, sempre na linha da própria pessoa. Trocar a senha exige a atual, conferida sem mexer na sessão. A senha gerada aparece uma vez e não fica guardada. O tema fica no aparelho.
+- **Passar a carteira:** só clientes em andamento; o gatilho registra cada transferência no histórico (RN-02).
+- **Exceções:** as contas de demonstração não trocam de senha nem são desativadas ([0008](../05-decisoes/decisoes.md)). Ninguém desativa o próprio acesso.
+- **Fora:** recuperar a senha por e-mail. O Prosa não envia e-mail; quem esqueceu pede ao gestor.
+- **Consultor em tela de gestor** cai em `/sem-acesso`, que explica. Cliente de outra carteira continua como não encontrado, sem dizer que existe (RN-01).
+- **Testes:** `src/motor/pessoa.test.ts` e `e2e/pessoas.spec.ts`.
+
+## RN-36 · Ajustes
+
+- **Regra:** só o gestor abre Ajustes. Ele edita as faixas da tabela de preços que a cotação usa (RN-28): valor de carro único por faixa, mensalidade acima de zero, adesão a partir de zero, de 1 a 20 faixas.
+- **Comportamento:** as faixas novas entram antes de as antigas saírem, para a cotação nunca ficar sem tabela. A RLS confere de novo.
+- **Ligações:** a tela só afirma o que o sistema sabe: se o WhatsApp e a IA estão configurados, quando chegou o último aviso da Meta e quantas leituras cada um usou hoje.
+- **Testes:** `src/motor/tabela-de-precos.test.ts` e `e2e/pessoas.spec.ts`.

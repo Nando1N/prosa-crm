@@ -30,3 +30,6 @@ export async function bancoDoUsuario() {
  */
 export const bancoDoServidor = () =>
   createClient<Database>(url, process.env.SUPABASE_SECRET_KEY!, { auth: { persistSession: false, autoRefreshToken: false } });
+
+/** Sem sessão e sem cookie: serve para conferir a senha atual sem mexer no login de quem pede. */
+export const bancoAvulso = () => createClient<Database>(url, chavePublica, { auth: { persistSession: false, autoRefreshToken: false } });

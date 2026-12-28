@@ -1,19 +1,12 @@
 import { z } from "zod";
+import { telefoneOpcional, textoOpcional } from "./campos";
 import { eDiaValido } from "./datas";
 import { ETAPAS, MOTIVOS_PERDA, TEMPERATURAS } from "./funil";
-import { normalizarTelefone } from "./telefone";
 
 /**
  * O que o consultor digita na ficha, conferido antes de ir para o banco.
  * As mensagens de erro são as que a tela mostra.
  */
-
-const textoOpcional = (maximo: number) =>
-  z
-    .string()
-    .trim()
-    .max(maximo, `Use no máximo ${maximo} caracteres.`)
-    .transform((t) => (t === "" ? null : t));
 
 const lista = z
   .string()
@@ -27,18 +20,7 @@ const lista = z
 
 export const esquemaFicha = z.object({
   nome: z.string().trim().min(1, "Diga o nome do cliente.").max(80, "Use no máximo 80 caracteres."),
-  telefone: z
-    .string()
-    .trim()
-    .transform((t, ctx) => {
-      if (t === "") return null;
-      const normalizado = normalizarTelefone(t);
-      if (!normalizado) {
-        ctx.addIssue({ code: "custom", message: "Telefone inválido. Use DDD e número, como (11) 98765-4321." });
-        return z.NEVER;
-      }
-      return normalizado;
-    }),
+  telefone: telefoneOpcional,
   cidade: textoOpcional(80),
   uf: z
     .string()
