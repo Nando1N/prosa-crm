@@ -106,8 +106,13 @@ flowchart LR
 - **Tetos:** só dentro da janela de 24 horas; até **5 respostas automáticas por cliente em 24 horas**; uma por mensagem. O consultor desliga o assistente por cliente (Assumir a conversa) e liga de novo; a equipe toda para com `ASSISTENTE_WHATSAPP=desligado`.
 - **Transparente:** a primeira resposta diz "Aqui é o assistente do Diego". No Prosa, cada resposta automática aparece como **Assistente**.
 - **Cota e falhas:** a IA gasta uma leitura do consultor (RN-18). Sem IA ou sem cota, o assistente fica calado e o consultor atende (RN-19). Se a Meta recusa (por exemplo, o número de teste só envia para 5 números cadastrados), a resposta fica na ficha marcada como não entregue, com o motivo.
+- **Entende a conversa:** o assistente conversa com o que o cliente disse **por último**, mesmo o que ainda espera a confirmação do consultor. Se a ficha diz Corolla e o cliente acaba de falar de um Onix 2019, a resposta é sobre o Onix (com a FIPE do Onix); a ficha só muda quando o consultor confirma (RN-15).
+- **Várias mensagens seguidas:** só a mais nova recebe resposta, que já considera as anteriores. Nunca manda a mesma resposta duas vezes seguidas.
+- **Ficha completa:** preço, dado do carro ou recado recebem a passagem com a FIPE, sem IA. Pergunta sobre cobertura, pagamento ou como funciona vai para a IA, que responde em termos gerais, e o código acrescenta a FIPE.
+- **Privacidade e isolamento:** a IA só recebe as mensagens **deste** cliente (busca por `cliente_id`), as últimas 8, cada uma cortada em 280 letras, e o primeiro nome. CPF, CNPJ, cartão, telefone, e-mail e placa viram marcadores (`[cpf]`, `[telefone]`) antes de sair do servidor.
+- **Gasta pouco:** cumprimento sozinho não passa pela leitura nem pela IA; a regra responde. A IA só entra quando a regra não sabe responder.
 - **Código:** `src/motor/assistente.ts` (puro), `src/ia/responder.ts`, `src/banco/envio.ts`.
-- **Situação:** pronto no código; testado em `assistente.test.ts` (23), `responder.test.ts` (3) e `envio.banco.test.ts` (9, contra o Supabase, com a Meta trocada).
+- **Situação:** pronto no código; testado em `assistente.test.ts` (33), `responder.test.ts` (3) e `envio.banco.test.ts` (14, contra o Supabase, com a Meta trocada).
 
 ## RN-27 · O consultor responde pelo Prosa
 
