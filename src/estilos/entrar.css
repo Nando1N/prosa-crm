@@ -1,4 +1,4 @@
-/* Entrar: carbono de ponta a ponta, com o campo de pontos em conversa, nos dois temas */
+/* Entrar: a moldura de ponta a ponta, com o campo de pontos em conversa */
 
 .entrada {
   position: relative;
@@ -78,7 +78,7 @@
   color: var(--moldura-texto);
 }
 .entrada-pausa:focus-visible {
-  box-shadow: 0 0 0 2px var(--moldura), 0 0 0 4px var(--laranja);
+  box-shadow: 0 0 0 2px var(--moldura), 0 0 0 4px var(--destaque);
 }
 /* Quem pede menos movimento já recebe tudo parado. */
 @media (prefers-reduced-motion: reduce) {
@@ -126,8 +126,8 @@
     max-width: 24rem;
     padding: 0.8rem 1rem;
     border-radius: 4px 16px 16px 16px;
-    background: var(--laranja);
-    color: var(--moldura);
+    background: var(--acao);
+    color: var(--acao-texto);
     font-weight: 500;
     transform-origin: left bottom;
     animation: balao 280ms var(--curva);

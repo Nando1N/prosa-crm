@@ -1,4 +1,4 @@
-/* O topo das telas. Em destaque: faixa carbono com o campo de pontos. */
+/* O topo das telas. Em destaque: faixa com o campo de pontos. */
 .cabecalho {
   display: flex;
   flex-wrap: wrap;
@@ -44,11 +44,11 @@
   color: var(--moldura-texto);
 }
 .cabecalho.destaque .avatar {
-  background: var(--laranja);
-  color: var(--moldura);
+  background: var(--acao);
+  color: var(--acao-texto);
 }
 .cabecalho.destaque :focus-visible {
-  box-shadow: 0 0 0 2px var(--moldura), 0 0 0 4px var(--laranja);
+  box-shadow: 0 0 0 2px var(--moldura), 0 0 0 4px var(--destaque);
 }
 /* No celular a faixa emenda na barra de cima; com um aviso no topo, fica solta. */
 @media (max-width: 959px) {

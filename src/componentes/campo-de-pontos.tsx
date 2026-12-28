@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { BALAO, PONTOS } from "./marca";
+import { observarTema } from "./tema";
 
 /**
  * O fundo da marca: uma grade de pontos onde balões de conversa se formam, "digitam" e
@@ -59,8 +60,13 @@ export function CampoDePontos({ conversa = false, parado = false }: { conversa?:
     if (!canvas || !area || !ctx) return;
 
     const semMovimento = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const cores = getComputedStyle(document.documentElement);
-    const cor = { base: cores.getPropertyValue("--ponto"), fala: cores.getPropertyValue("--laranja"), resposta: cores.getPropertyValue("--ponto-claro") };
+    // A variável guarda os dois temas; só a cor já aplicada a um elemento diz qual deles vale agora.
+    const tinta = (variavel: string) => {
+      canvas.style.color = `var(${variavel})`;
+      return getComputedStyle(canvas).color;
+    };
+    const lerCores = () => ({ base: tinta("--ponto"), fala: tinta("--laranja"), resposta: tinta("--ponto-claro") });
+    let cor = lerCores();
     const forma = new Path2D(BALAO);
     const passo = conversa ? PASSO.conversa : PASSO.parado;
     const mouse = { x: -999, y: -999 };
@@ -158,7 +164,7 @@ export function CampoDePontos({ conversa = false, parado = false }: { conversa?:
       const raioBase = conversa ? 1.15 : 0.9;
       const raioCheio = passo * 0.34;
 
-      const cheio = new Map<number, { raio: number; cor: string }>();
+      const cheio = new Map<number, { raio: number; resposta: boolean }>();
       for (const f of falas) {
         const idade = relogio - f.inicio;
         const saida = conversa ? limitar((idade - (DURACAO - 1300)) / 1300) : 0;
@@ -168,13 +174,13 @@ export function CampoDePontos({ conversa = false, parado = false }: { conversa?:
           let raio = raioCheio * entrada * resta;
           raio *= calma[p.i]!;
           if (raio > raioBase && raio > (cheio.get(p.i)?.raio ?? 0)) {
-            cheio.set(p.i, { raio, cor: f.resposta ? cor.resposta : cor.fala });
+            cheio.set(p.i, { raio, resposta: f.resposta });
           }
         }
       }
 
-      const desenhar = (tinta: string, lista: Iterable<[number, number]>) => {
-        ctx.fillStyle = tinta;
+      const desenhar = (cheia: string, lista: Iterable<[number, number]>) => {
+        ctx.fillStyle = cheia;
         ctx.beginPath();
         for (const [i, raio] of lista) {
           // Ponto miúdo vira quadradinho: a olho é igual, e desenhar milhares fica leve.
@@ -201,7 +207,9 @@ export function CampoDePontos({ conversa = false, parado = false }: { conversa?:
         if (calma[i]! > 0.15) base.push([i, Math.max(0.4, raio * calma[i]!)]);
       }
       desenhar(cor.base, base);
-      for (const tinta of [cor.resposta, cor.fala]) desenhar(tinta, [...cheio].filter(([, c]) => c.cor === tinta).map(([i, c]) => [i, c.raio]));
+      for (const resposta of [true, false]) {
+        desenhar(resposta ? cor.resposta : cor.fala, [...cheio].filter(([, c]) => c.resposta === resposta).map(([i, c]) => [i, c.raio]));
+      }
 
       for (const f of falas) {
         const idade = relogio - f.inicio;
@@ -251,6 +259,10 @@ export function CampoDePontos({ conversa = false, parado = false }: { conversa?:
       andar();
     });
     redimensionar.observe(area);
+    const pararDeOlhar = observarTema(() => {
+      cor = lerCores();
+      pintar();
+    });
     document.addEventListener("visibilitychange", andar);
     if (conversa) addEventListener("pointermove", mover, { passive: true });
     return () => {
@@ -258,6 +270,7 @@ export function CampoDePontos({ conversa = false, parado = false }: { conversa?:
       quadro = 0;
       acordar.current = undefined;
       redimensionar.disconnect();
+      pararDeOlhar();
       document.removeEventListener("visibilitychange", andar);
       removeEventListener("pointermove", mover);
     };

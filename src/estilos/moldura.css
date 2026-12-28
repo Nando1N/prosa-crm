@@ -127,7 +127,7 @@ p > .pontos {
 .topo :focus-visible,
 .navegacao-rodape :focus-visible,
 .navegacao-marca:focus-visible {
-  box-shadow: 0 0 0 2px var(--moldura), 0 0 0 4px var(--laranja);
+  box-shadow: 0 0 0 2px var(--moldura), 0 0 0 4px var(--destaque);
 }
 
 /* Navegação: barra de baixo (celular) */
@@ -210,14 +210,15 @@ main#conteudo {
   .sistema {
     display: grid;
     grid-template-columns: 15.5rem minmax(0, 1fr);
+    /* A coluna do menu vai até o fim da página, mesmo com o menu parado na janela. */
+    background: linear-gradient(to right, var(--moldura) calc(15.5rem - 1px), var(--moldura-borda) 0) 0 0 / 15.5rem 100% no-repeat;
   }
   .sistema > .topo {
     display: none;
   }
   .navegacao {
     position: sticky;
-    top: 0;
-    inset: auto;
+    inset: 0 auto auto;
     height: 100dvh;
     overflow-y: auto;
     border-top: none;
@@ -268,7 +269,7 @@ main#conteudo {
     color: var(--moldura-texto);
   }
   .navegacao a[aria-current="page"] .icone {
-    color: var(--laranja);
+    color: var(--destaque);
   }
   .navegacao li.mais {
     order: -1;
@@ -324,7 +325,7 @@ main#conteudo {
   box-shadow: var(--sombra-alta);
 }
 .folha::backdrop {
-  background: rgb(10 11 16 / 45%);
+  background: var(--veu);
 }
 @media (min-width: 640px) {
   .folha {

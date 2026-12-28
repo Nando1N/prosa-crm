@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Manrope } from "next/font/google";
 import { Abertura } from "@/componentes/abertura";
+import { CorDaBarra } from "@/componentes/cor-da-barra";
 import { SemConexao } from "@/componentes/sem-conexao";
 import "./globals.css";
 
@@ -19,8 +20,6 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   colorScheme: "light dark",
-  // A moldura do app é carbono nos dois temas.
-  themeColor: "#0f0f12",
   viewportFit: "cover",
 };
 
@@ -35,6 +34,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       </head>
       {/* Extensões do navegador às vezes põem atributos no body antes do React; isso não é erro do app. */}
       <body suppressHydrationWarning>
+        <CorDaBarra />
         <Abertura />
         {children}
         <SemConexao />
