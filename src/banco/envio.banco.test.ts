@@ -186,6 +186,12 @@ describe("RN-26: o assistente responde", () => {
     const recado = await assistenteResponde(servidor, { clienteId: comConsultor.id, wamid: "w", texto: "oi" }, opcoes);
     expect(recado).toMatchObject({ tipo: "respondeu", motivo: expect.stringContaining("especialista") });
     expect((await assistenteResponde(servidor, { clienteId: comConsultor.id, wamid: "w", texto: "oi de novo" }, opcoes)).tipo).toBe("calado");
+    // Logo depois da passagem automática, o cliente que escreve também recebe o recado (#110).
+    const recemPassado = await novoCliente({ atendimento: "consultor" });
+    const { data: conversaDaPassagem } = await servidor.from("conversas").insert({ cliente_id: recemPassado.id, autor_id: perfilId, origem: "resposta_whatsapp", texto: "Já anotei tudo", situacao: "sem_novidade" }).select("id").single();
+    const { error: erroDaPassagem } = await servidor.from("mensagens").insert({ conversa_id: conversaDaPassagem!.id, cliente_id: recemPassado.id, enviada_em: new Date(Date.now() - 60e3).toISOString(), autor_nome: "Assistente", lado: "consultor", texto: "Já anotei tudo", tipo: "texto", impressao: randomBytes(32).toString("hex"), automatica: true });
+    expect(erroDaPassagem).toBeNull();
+    expect(await assistenteResponde(servidor, { clienteId: recemPassado.id, wamid: "w", texto: "quanto fica?" }, opcoes)).toMatchObject({ tipo: "respondeu", motivo: expect.stringContaining("especialista") });
     opcoes.enviar.enviadas.length = 0;
     const foraDaJanela = await novoCliente({ whatsapp_janela_ate: new Date(Date.now() - 60e3).toISOString() });
     expect((await assistenteResponde(servidor, { clienteId: foraDaJanela.id, wamid: "w", texto: "oi" }, opcoes)).tipo).toBe("calado");

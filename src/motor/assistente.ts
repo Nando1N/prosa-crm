@@ -361,7 +361,7 @@ export const TEXTO_DO_RECADO = "Recebi a sua mensagem e já avisei o especialist
 export function recadoDoAtendimento(s: {
   janelaAberta: boolean;
   pediuParaSair: boolean;
-  /** Última mensagem nossa (do consultor ou automática), em ISO. */
+  /** Última mensagem escrita por alguém da equipe (as automáticas não contam), em ISO. */
   ultimaNossaEm: string | null;
   /** Último recado deste tipo, em ISO. */
   ultimoRecadoEm: string | null;

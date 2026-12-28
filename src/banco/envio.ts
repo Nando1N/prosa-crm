@@ -228,7 +228,8 @@ export async function assistenteResponde(
   if (!pode.ok && c.atendimento === "consultor" && (opcoes.ligadoNaEquipe ?? assistenteLigadoNaEquipe())) {
     // O cliente voltou e o especialista está com ele: o assistente confirma que recebeu, sem sumir.
     const [{ data: ultimaNossa }, { data: ultimoRecado }] = await Promise.all([
-      banco.from("mensagens").select("enviada_em").eq("cliente_id", c.id).neq("lado", "cliente").order("enviada_em", { ascending: false }).limit(1).maybeSingle(),
+      // Só a fala de gente segura o recado: a passagem automática não conta como equipe na conversa.
+      banco.from("mensagens").select("enviada_em").eq("cliente_id", c.id).neq("lado", "cliente").eq("automatica", false).order("enviada_em", { ascending: false }).limit(1).maybeSingle(),
       banco.from("mensagens").select("enviada_em").eq("cliente_id", c.id).eq("automatica", true).like("texto", `%${TEXTO_DO_RECADO}%`).order("enviada_em", { ascending: false }).limit(1).maybeSingle(),
     ]);
     const janelaAberta = !!c.whatsapp_janela_ate && new Date(c.whatsapp_janela_ate).getTime() > agora.getTime();
