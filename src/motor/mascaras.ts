@@ -1,9 +1,11 @@
+import { formatarPlaca } from "./placa";
+
 /**
  * O que a pessoa vê enquanto digita. A máscara só arruma a escrita: quem decide se o
  * valor vale continua sendo o esquema de cada formulário, no servidor.
  */
 
-export type Mascara = "telefone" | "ano" | "inteiro" | "reais";
+export type Mascara = "placa" | "telefone" | "ano" | "inteiro" | "reais";
 
 const digitos = (texto: string) => texto.replace(/\D/g, "");
 
@@ -25,6 +27,7 @@ function telefone(texto: string): string {
 const inteiro = (texto: string, maximo: number) => digitos(texto).slice(0, maximo);
 
 export function mascarar(tipo: Mascara, texto: string): string {
+  if (tipo === "placa") return formatarPlaca(texto);
   if (tipo === "telefone") return telefone(texto);
   if (tipo === "ano") return inteiro(texto, 4);
   if (tipo === "inteiro") return inteiro(texto, 5);
@@ -33,12 +36,15 @@ export function mascarar(tipo: Mascara, texto: string): string {
     .replace(/\B(?=(\d{3})+$)/g, ".");
 }
 
-/** Onde o cursor fica depois da máscara: logo após o mesmo número de dígitos de antes. */
-export function cursorDepoisDe(mascarado: string, digitosAntes: number): number {
+/** O que conta como escrito em cada máscara; o resto é enfeite dela. */
+export const contaNaMascara = (tipo: Mascara) => (tipo === "placa" ? /[a-z0-9]/i : /\d/);
+
+/** Onde o cursor fica depois da máscara: logo após o mesmo número de caracteres escritos de antes. */
+export function cursorDepoisDe(mascarado: string, digitosAntes: number, conta = /\d/): number {
   if (digitosAntes <= 0) return 0;
   let vistos = 0;
   for (let i = 0; i < mascarado.length; i++) {
-    if (/\d/.test(mascarado[i]!) && ++vistos === digitosAntes) return i + 1;
+    if (conta.test(mascarado[i]!) && ++vistos === digitosAntes) return i + 1;
   }
   return mascarado.length;
 }

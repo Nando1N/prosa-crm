@@ -8,6 +8,7 @@ import { dizerPassado, dizerRetorno, enderecoDaLista, type FiltrosDaLista, type 
 import { formatarTelefone } from "@/motor/telefone";
 import { AcaoEmVarios, type TipoDeAcao } from "./acao-em-varios";
 import { Avatar, EtiquetaDaEtapa, EtiquetaDaTemperatura } from "./base";
+import { EtiquetaDoMarcador } from "./marcadores";
 import { type Acao, MenuDeAcoes } from "./menu-de-acoes";
 
 export type Visao = "tabela" | "cartoes";
@@ -159,6 +160,18 @@ export function TabelaDeClientes({
                   <div>
                     <Link href={`/clientes/${c.id}`}>{c.nome}</Link>
                     <span className="suave">{[veiculoDaLinha(c), c.cidade].filter(Boolean).join(" · ") || "Sem veículo ainda"}</span>
+                    {c.marcadores.length > 0 && (
+                      <span className="marcadores-da-linha">
+                        {c.marcadores.slice(0, 2).map((m) => (
+                          <EtiquetaDoMarcador key={m.id} marcador={m} />
+                        ))}
+                        {c.marcadores.length > 2 && (
+                          <span className="marcador" title={c.marcadores.slice(2).map((m) => m.nome).join(", ")}>
+                            +{c.marcadores.length - 2}
+                          </span>
+                        )}
+                      </span>
+                    )}
                   </div>
                 </td>
                 <td role="cell" className="coluna-telefone" data-rotulo="WhatsApp" data-vazio={c.telefone ? undefined : ""}>
@@ -177,7 +190,7 @@ export function TabelaDeClientes({
                   </span>
                 </td>
                 <td role="cell" data-rotulo="Próximo contato" data-vazio={retorno || estaAtiva(c.etapa) ? undefined : ""}>
-                  {retorno ? <span className={`retorno-${retorno.tom}`}>{retorno.texto}</span> : <Vazio>{estaAtiva(c.etapa) ? "Sem data" : "Encerrado"}</Vazio>}
+                  {retorno ? <span className={`retorno-${retorno.tom}`}>{[retorno.texto, c.proximoContatoHora].filter(Boolean).join(", ")}</span> : <Vazio>{estaAtiva(c.etapa) ? "Sem data" : "Encerrado"}</Vazio>}
                 </td>
                 {consultores && (
                   <td role="cell" className="celula-consultor" data-rotulo="Consultor">

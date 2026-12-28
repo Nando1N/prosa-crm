@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode, useId, useRef, useState, useSyncExternalStore } from "react";
+import { grupoDoCampo, useAoEditar } from "./editar-ficha";
 
 function assinarEndereco(avisar: () => void) {
   window.addEventListener("hashchange", avisar);
@@ -14,12 +15,14 @@ export type Aba = { id: string; rotulo: string; contador?: number; conteudo: Rea
  * (#conversa) para voltar nela. As abas escondidas continuam montadas, então
  * um formulário pela metade não se perde ao trocar.
  */
-export function Abas({ abas, inicial }: { abas: Aba[]; inicial?: string }) {
+export function Abas({ abas, inicial, abaDaEdicao }: { abas: Aba[]; inicial?: string; /** A aba que se abre quando alguém pede para editar um campo. */ abaDaEdicao?: string }) {
   const base = useId();
   const doEndereco = useSyncExternalStore(assinarEndereco, () => window.location.hash.slice(1), () => "");
   const [escolhida, setAtiva] = useState<string | null>(null);
   const ativa = escolhida ?? (abas.some((a) => a.id === doEndereco) ? doEndereco : (inicial ?? abas[0]?.id));
   const botoes = useRef<(HTMLButtonElement | null)[]>([]);
+
+  useAoEditar((campo) => abaDaEdicao && grupoDoCampo(campo) !== "retorno" && setAtiva(abaDaEdicao));
 
   function escolher(id: string, focar = false) {
     setAtiva(id);

@@ -25,7 +25,7 @@ export function MudarEtapa({
 
   if (final) {
     return (
-      <Formulario acao={acao} botao="Reabrir cliente" classe="etapa-final">
+      <Formulario acao={acao} botao="Reabrir cliente" classe="etapa-final" aoConcluir={aoConcluir}>
         <p className="suave">
           Este cliente está em <strong>{ROTULO_ETAPA[etapaAtual]}</strong>. Reabrir volta para Conversando e apaga o motivo de perda.
         </p>

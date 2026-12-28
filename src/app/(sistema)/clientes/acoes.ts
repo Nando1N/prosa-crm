@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { exigirGestor, exigirPerfil } from "@/banco/sessao";
 import { bancoDoUsuario } from "@/banco/servidor";
 import type { Retorno } from "@/componentes/formulario";
-import { CAMPOS_DA_FICHA, esquemaEtapa, esquemaFicha, lerFormulario, primeiroErro } from "@/motor/ficha";
+import { type CampoDaFicha, CAMPOS_DA_FICHA, conferirFicha, esquemaEtapa, esquemaFicha, type GrupoDaFicha, GRUPOS_DA_FICHA, lerFormulario, primeiroErro } from "@/motor/ficha";
 
 const TELEFONE_REPETIDO = "Este número já é cliente de outro consultor. Fale com o gestor.";
 
@@ -19,13 +19,13 @@ function erroDoBanco(error: { code?: string; message?: string }): Retorno {
 /** Cadastra um cliente em nome de quem pede. */
 export async function cadastrarCliente(_: Retorno, dados: FormData): Promise<Retorno> {
   const perfil = await exigirPerfil();
-  const lido = esquemaFicha.safeParse(lerFormulario(dados, CAMPOS_DA_FICHA));
-  if (!lido.success) return primeiroErro(lido.error);
+  const lido = conferirFicha(CAMPOS_DA_FICHA, lerFormulario(dados, CAMPOS_DA_FICHA));
+  if (!lido.dados) return lido;
 
   const banco = await bancoDoUsuario();
   const { data, error } = await banco
     .from("clientes")
-    .insert({ ...lido.data, consultor_id: perfil.id, etapa: "novo" })
+    .insert({ ...lido.dados, consultor_id: perfil.id, etapa: "novo" })
     .select("id")
     .single();
   if (error || !data) return erroDoBanco(error ?? {});
@@ -33,27 +33,71 @@ export async function cadastrarCliente(_: Retorno, dados: FormData): Promise<Ret
   redirect(`/clientes/${data.id}`);
 }
 
-/** Salva a ficha editada à mão. Mudar a temperatura à mão vale mais que a IA (RN-12). */
-export async function salvarFicha(id: string, _: Retorno, dados: FormData): Promise<Retorno> {
+/** RN-41: salva uma parte da ficha. Mudar a temperatura à mão vale mais que a IA (RN-12). */
+export async function salvarGrupo(id: string, grupo: GrupoDaFicha, _: Retorno, dados: FormData): Promise<Retorno> {
   await exigirPerfil();
-  const lido = esquemaFicha.safeParse(lerFormulario(dados, CAMPOS_DA_FICHA));
-  if (!lido.success) return primeiroErro(lido.error);
+  const campos = GRUPOS_DA_FICHA[grupo];
+  if (!campos) return { erro: "Parte da ficha desconhecida." };
+  const lido = conferirFicha<CampoDaFicha>(campos, lerFormulario(dados, campos));
+  if (!lido.dados) return lido;
 
   const banco = await bancoDoUsuario();
   const { data: atual } = await banco.from("clientes").select("temperatura").eq("id", id).maybeSingle();
   if (!atual) return { erro: "Cliente não encontrado." };
-
-  const mudouTemperatura = atual.temperatura !== lido.data.temperatura;
+  const mudouTemperatura = grupo === "negocio" && atual.temperatura !== lido.dados.temperatura;
   const { data, error } = await banco
     .from("clientes")
-    .update({ ...lido.data, ...(mudouTemperatura ? { temperatura_manual_em: new Date().toISOString() } : {}) })
+    .update({ ...lido.dados, ...(mudouTemperatura ? { temperatura_manual_em: new Date().toISOString() } : {}) })
     .eq("id", id)
     .select("id");
   if (error) return erroDoBanco(error);
   if (!data?.length) return { erro: "Cliente não encontrado." };
   revalidatePath(`/clientes/${id}`);
+  revalidatePath("/clientes");
   revalidatePath("/");
-  return { ok: "Ficha salva." };
+  return { ok: "Salvo." };
+}
+
+/** RN-41: põe ou tira um marcador do cliente. A RLS confere se o cliente é de quem pede. */
+export async function marcarCliente(id: string, marcadorId: string, marcar: boolean): Promise<Retorno> {
+  await exigirPerfil();
+  const banco = await bancoDoUsuario();
+  const ligacao = { cliente_id: id, marcador_id: marcadorId };
+  const { error } = marcar
+    ? await banco.from("clientes_marcadores").upsert(ligacao, { ignoreDuplicates: true })
+    : await banco.from("clientes_marcadores").delete().match(ligacao);
+  if (error) return erroDoBanco(error);
+  revalidatePath(`/clientes/${id}`);
+  revalidatePath("/clientes");
+  return { ok: "Marcadores atualizados." };
+}
+
+const esquemaVeiculo = esquemaFicha.pick({ veiculo_marca: true, veiculo_modelo: true, veiculo_ano: true, veiculo_placa: true });
+const MAXIMO_DE_VEICULOS = 10;
+
+/** RN-41: outro veículo do mesmo cliente. O principal continua sendo o da ficha. */
+export async function acrescentarVeiculo(id: string, _: Retorno, dados: FormData): Promise<Retorno> {
+  await exigirPerfil();
+  const lido = esquemaVeiculo.safeParse(lerFormulario(dados, Object.keys(esquemaVeiculo.shape)));
+  if (!lido.success) return primeiroErro(lido.error);
+  const { veiculo_marca: marca, veiculo_modelo: modelo, veiculo_ano: ano, veiculo_placa: placa } = lido.data;
+  if (!modelo) return { erro: "Diga o modelo do veículo.", campo: "veiculo_modelo" };
+  const banco = await bancoDoUsuario();
+  const { count } = await banco.from("veiculos").select("id", { count: "exact", head: true }).eq("cliente_id", id);
+  if ((count ?? 0) >= MAXIMO_DE_VEICULOS) return { erro: `São no máximo ${MAXIMO_DE_VEICULOS} veículos por cliente.` };
+  const { error } = await banco.from("veiculos").insert({ cliente_id: id, marca, modelo, ano, placa });
+  if (error) return erroDoBanco(error);
+  revalidatePath(`/clientes/${id}`);
+  return { ok: "Veículo acrescentado." };
+}
+
+export async function tirarVeiculo(id: string, veiculoId: string): Promise<Retorno> {
+  await exigirPerfil();
+  const { data, error } = await (await bancoDoUsuario()).from("veiculos").delete().match({ id: veiculoId, cliente_id: id }).select("id");
+  if (error) return erroDoBanco(error);
+  if (!data.length) return { erro: "Veículo não encontrado." };
+  revalidatePath(`/clientes/${id}`);
+  return { ok: "Veículo tirado." };
 }
 
 /** Muda a etapa (RN-05 a RN-07). Fechar ou perder limpa o próximo passo no banco (RN-09). */

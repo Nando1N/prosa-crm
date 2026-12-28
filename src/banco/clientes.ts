@@ -19,6 +19,7 @@ export function paraClienteDoDia(c: LinhaCliente): ClienteDoDia & { telefone: st
     temperatura: c.temperatura as Temperatura,
     proximoPasso: c.proximo_passo,
     proximoContatoEm: c.proximo_contato_em,
+    proximoContatoHora: c.proximo_contato_hora?.slice(0, 5) ?? null,
     ultimaConversaEm: c.ultima_conversa_em,
     criadoEm: c.criado_em,
     telefone: c.telefone,

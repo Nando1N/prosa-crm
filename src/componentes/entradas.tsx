@@ -2,25 +2,27 @@
 
 import { Eye, EyeOff } from "lucide-react";
 import { type ComponentProps, useId, useState } from "react";
-import { cursorDepoisDe, mascarar, type Mascara } from "@/motor/mascaras";
+import { contaNaMascara, cursorDepoisDe, mascarar, type Mascara } from "@/motor/mascaras";
 
 /** Campo que se arruma enquanto a pessoa digita ou cola, sem jogar o cursor para o fim. */
 export function EntradaComMascara({ mascara, ...resto }: { mascara: Mascara } & Omit<ComponentProps<"input">, "type" | "inputMode" | "onInput">) {
   return (
     <input
       type={mascara === "telefone" ? "tel" : "text"}
-      inputMode={mascara === "telefone" ? "tel" : "numeric"}
+      inputMode={mascara === "telefone" ? "tel" : mascara === "placa" ? "text" : "numeric"}
+      autoCapitalize={mascara === "placa" ? "characters" : undefined}
       autoComplete="off"
       {...resto}
       onInput={(e) => {
         const el = e.currentTarget;
+        const conta = contaNaMascara(mascara);
         const cursor = el.selectionStart ?? el.value.length;
         const noFim = cursor === el.value.length;
-        const antes = el.value.slice(0, cursor).replace(/\D/g, "").length;
+        const antes = [...el.value.slice(0, cursor)].filter((c) => conta.test(c)).length;
         const novo = mascarar(mascara, el.value);
         if (novo === el.value) return;
         el.value = novo;
-        const lugar = noFim ? novo.length : cursorDepoisDe(novo, antes);
+        const lugar = noFim ? novo.length : cursorDepoisDe(novo, antes, conta);
         el.setSelectionRange(lugar, lugar);
       }}
     />

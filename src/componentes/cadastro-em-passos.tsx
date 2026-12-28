@@ -25,21 +25,26 @@ const ULTIMO = PASSOS_DO_CADASTRO.length - 1;
 const LINHAS: { passo: number; campo: string; rotulo: string }[] = [
   { passo: 0, campo: "nome", rotulo: "Nome" },
   { passo: 0, campo: "telefone", rotulo: "WhatsApp" },
+  { passo: 0, campo: "email", rotulo: "E-mail" },
   { passo: 0, campo: "cidade", rotulo: "Cidade" },
+  { passo: 0, campo: "origem", rotulo: "De onde veio" },
   { passo: 1, campo: "veiculo", rotulo: "Veículo" },
+  { passo: 1, campo: "veiculo_placa", rotulo: "Placa" },
   { passo: 2, campo: "temperatura", rotulo: "Temperatura" },
   { passo: 2, campo: "proximo_passo", rotulo: "Próximo passo" },
   { passo: 2, campo: "proximo_contato_em", rotulo: "Quando" },
   { passo: 2, campo: "objecoes", rotulo: "Objeções" },
   { passo: 2, campo: "interesses", rotulo: "Interesses" },
+  { passo: 2, campo: "observacoes", rotulo: "Observações" },
 ];
 
 function dizer(campo: string, v: Valores): string {
   if (campo === "cidade") return [v.cidade?.trim(), v.uf].filter(Boolean).join("/");
-  if (campo === "veiculo") return [v.veiculo_marca, v.veiculo_modelo?.trim(), v.veiculo_ano].filter(Boolean).join(" ");
+  if (campo === "veiculo") return [v.veiculo_marca, v.veiculo_modelo?.trim(), v.veiculo_ano, v.veiculo_cor?.trim().toLowerCase()].filter(Boolean).join(" ");
+  if (campo === "proximo_contato_em") return v[campo] ? `${valorLegivel(campo, v[campo])}${v.proximo_contato_hora ? ` às ${v.proximo_contato_hora}` : ""}` : "";
   if (campo === "objecoes" || campo === "interesses") return (v[campo] ?? "").split(/[\n;]/).map((i) => i.trim()).filter(Boolean).join(", ");
   const valor = v[campo]?.trim() ?? "";
-  return valor && (campo === "temperatura" || campo === "proximo_contato_em") ? valorLegivel(campo, valor) : valor;
+  return valor && ["temperatura", "origem"].includes(campo) ? valorLegivel(campo, valor) : valor;
 }
 
 /**
