@@ -14,7 +14,7 @@
 - **FIPE de carros, motos e caminhões** e proposta pronta com a tabela de preços que o gestor edita.
 - **A IA sugere, o código decide:** toda mudança na ficha vem com o trecho da conversa que a prova; etapa, telefone e motivo de perda esperam um toque; tudo pode ser desfeito. A IA nunca fecha nem perde uma venda sozinha.
 - **Radar:** o consultor vê o que fazer hoje e por quê; o gestor vê aviso, prova em número e ação para o time.
-- **Pergunte ao Prosa:** chat interno. O gestor pergunta "quem vendeu mais este mês?" ou "quantos quentes perdemos?"; o consultor conta "liguei pro Roberto, ele fecha sexta" e a ficha se atualiza, ou cadastra um cliente numa frase. Os números são do banco, nunca da IA, e a maioria das perguntas nem gasta IA.
+- **Pergunte ao Prosa:** chat interno. O gestor pergunta "quem vendeu mais este mês?" ou "quantos quentes perdemos?"; o consultor conta "liguei pro Roberto, ele fecha sexta" e a ficha se atualiza, ou cadastra um cliente numa frase. Os números são do banco, nunca da IA, e a maioria das perguntas nem gasta IA. O consultor também manda o print da conversa e a ficha se preenche. Fica em toda tela ("Vamos bater uma prosa?"), guarda o histórico e o gestor audita o que cada um perguntou.
 - **Painel do gestor** com período, comparação, metas e previsão; **funil que arrasta**, com Desfazer.
 
 **Funciona de verdade:** sem tela de mentira. O app funciona sem a IA: se ela falhar, a conversa fica salva como Não lida, com Ler de novo. Se a cota gratuita da IA acabar durante a avaliação, toda tela avisa que não é falha do Prosa. Permissões no banco (RLS): o consultor só vê os próprios clientes, e um acesso desativado cai na hora.

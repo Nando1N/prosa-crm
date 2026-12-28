@@ -82,7 +82,7 @@ export async function carregarConsultores(banco: Banco): Promise<Pessoa[]> {
 /** RN-23: as conversas trazidas nos últimos 7 dias, que mostram quem está usando o Prosa. */
 export async function carregarConversasTrazidas(banco: Banco, hoje: Dia): Promise<ConversaTrazida[]> {
   const linhas = await emPaginas((de, fim) =>
-    banco.from("conversas").select("autor_id, criada_em").in("origem", ["colada", "arquivo", "audio"]).gte("criada_em", inicioDoDia(somarDias(hoje, -6))).order("id").range(de, fim),
+    banco.from("conversas").select("autor_id, criada_em").in("origem", ["colada", "arquivo", "audio", "print"]).gte("criada_em", inicioDoDia(somarDias(hoje, -6))).order("id").range(de, fim),
   );
   return linhas.map((c) => ({ autorId: c.autor_id, criadaEm: c.criada_em }));
 }

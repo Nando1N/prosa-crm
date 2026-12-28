@@ -179,7 +179,22 @@ O chat interno (`/pergunte`), para o gestor e o consultor ([decisão 0017](../05
 - **Cliente citado** pelo nome inteiro, pelo primeiro nome (quando só um cliente o tem) ou pelo veículo da ficha. Pergunta ("como está o Roberto?") mostra etapa, temperatura, resumo e próximo passo. Relato ("liguei pro Roberto, ele fecha sexta") vira a leitura do Contar ao Prosa (RN-29): o sensível espera a confirmação (RN-15). Dois clientes com o mesmo nome: o Prosa pergunta qual.
 - **Cadastrar:** "Cadastrar Ana Souza, Onix 2020, Santos" cria o cliente para quem pede e, com mais que o nome, a leitura preenche o resto da ficha.
 - **IA só quando a regra não entende:** ela escolhe a pergunta de uma lista fechada e o período, sem nenhum dado do banco no pedido; nunca escreve número. Conta 1 leitura do dia (RN-18) e a tela avisa. Sem IA ou sem cota, o Prosa mostra a ajuda com exemplos.
-- **Nada da conversa é guardado**; só o relato e o cadastro ficam, como qualquer anotação.
+- **Listas de clientes com filtro, sem IA:** "o cliente mais caro" (pela FIPE consultada; quem não tem FIPE fica de fora e a resposta diz quantos), "os mais baratos", "clientes de Santos", "quem tem Onix", "carros 2020", "quais clientes quentes", "quantos frios", "quem acha caro", "parados há mais tempo", "os mais recentes". Sem etapa dita, só quem está em negociação. Até 5 nomes, com link para a ficha. Cidade e veículo valem quando existem na carteira de quem pergunta.
+- **Ranking só com verbo de venda** ("quem vendeu mais", "qual consultor fechou mais"): "quem é o cliente mais caro" não é ranking.
+- **Fora do CRM, sem IA:** clima, piada, receita, futebol, política, programação, conta, tradução e texto sem sentido recebem uma recusa educada com exemplos, sem gastar a cota.
+- **Histórico e auditoria:** cada pergunta e cada resposta ficam em `conversas_do_prosa`, com quem perguntou, se usou a IA e se mudou dados. O chat abre de onde parou. Cada um vê só as suas; o gestor vê as de todos em `/pergunte/auditoria`. Ninguém edita nem apaga pelo app.
+- **Em toda tela:** o botão "Vamos bater uma prosa?", no canto de baixo, abre o mesmo chat num painel.
 
-Testes: `src/motor/pergunta.test.ts`.
+Testes: `src/motor/pergunta.test.ts`, `src/motor/busca-na-carteira.test.ts`.
+
+## RN-39 · Print da conversa no chat
+
+O consultor manda até 4 prints da conversa do WhatsApp no chat do Prosa (PNG, JPG ou WebP, até 4 MB no total; o navegador reduz os grandes antes de mandar).
+
+- **A IA transcreve os balões** (lado, hora e texto) e o nome do topo; o código monta a conversa no formato do WhatsApp exportado e ela segue para a mesma leitura do Trazer conversa (RN-07, RN-15). Conta 1 leitura para transcrever e 1 para ler.
+- **De quem é:** o nome escrito junto vale mais que o topo do print. Sem cliente com esse nome, o Prosa cadastra (só o consultor). Dois clientes com o mesmo nome: pede o nome inteiro.
+- **Na ficha**, a conversa aparece com a origem "Print da conversa", e dá para ler de novo.
+- **As imagens não ficam guardadas**: só passam pela memória do servidor.
+
+Testes: `src/motor/print.test.ts`.
 

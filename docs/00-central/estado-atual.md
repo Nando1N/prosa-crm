@@ -44,7 +44,7 @@ Entrega pela página do teste até **segunda-feira, 28/12/2026, às 23h59** (Bra
 - **Fotos finais do manual**, depois dos PRs de tela em andamento (#83 temas, Novo cliente em passos, #82 Clientes no banco, menu lateral).
 - **Vídeo** do fluxo pelo WhatsApp.
 - **T19:** aba anônima e celular no app publicado (o dono confere) e semear final.
-- Cortados: print da conversa, Fale com o Prosa, campos novos da T28, foto pelo WhatsApp, app instalável, templates da Meta para escrever depois de 24 horas.
+- Cortados: Fale com o Prosa, campos novos da T28, foto pelo WhatsApp, app instalável, templates da Meta para escrever depois de 24 horas.
 
 ## Bloqueios
 

@@ -58,7 +58,8 @@ export function periodoDaPergunta(texto: string): PeriodoDaPergunta {
 
 const REGRAS: [Consulta, RegExp][] = [
   ["cadastrar", /\b(cadastr\w*|cliente novo|novo cliente|lead novo|novo lead|adiciona(r)? (o |a )?cliente)\b/],
-  ["ranking", /\b(quem|qual (vendedor|consultor)|que (vendedor|consultor))\b.*\b(vend\w*|fech\w*|melhor|mais)\b|ranking|melhor (vendedor|consultor)|quem (esta|ta) (na frente|melhor)/],
+  // Ranking só com verbo de venda ou "vendedor/consultor": "quem é o cliente mais caro" não é ranking.
+  ["ranking", /\bquem\b(?:(?!\bclientes?\b).)*\b(vend\w*|fech\w*)\b|\b(qual|que) (vendedor|consultor)\b.*\b(vend\w*|fech\w*|melhor|mais)\b|ranking|melhor(es)? (vendedor|consultor)\w*|(vendedor|consultor) (que mais|campeao|do mes)|quem (esta|ta) (na frente|melhor)/],
   ["perdidos_quentes", /perd\w*.*quente|quente\w*.*perd/],
   ["perdidos_frios", /perd\w*.*fri[oa]|fri[oa]s?.*perd/],
   ["perdidos", /\bperd(a|as|ido|idos|emos|eu|i|endo)\b|motivo(s)? de perda|por que (a gente )?perde/],

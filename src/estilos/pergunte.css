@@ -68,3 +68,130 @@
 .chat-envio .botao {
   flex: 0 0 auto;
 }
+.chat-anexos {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0.7rem;
+  border-radius: var(--raio-pequeno);
+  background: var(--destaque-suave);
+  font-size: 0.88rem;
+}
+
+.chat-mais-ideias {
+  justify-self: start;
+  gap: 0.3rem;
+}
+
+/* RN-38: "Vamos bater uma prosa?", fixo no canto, acima da barra de baixo no celular */
+.botao-do-prosa {
+  position: fixed;
+  z-index: 25;
+  right: clamp(0.75rem, 3vw, 1.5rem);
+  bottom: calc(var(--barra) + env(safe-area-inset-bottom) + 0.75rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0.65rem 1rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--acao);
+  color: var(--acao-texto);
+  font: inherit;
+  font-weight: 600;
+  box-shadow: var(--sombra-alta);
+  cursor: pointer;
+  transition: transform 150ms var(--curva);
+}
+.botao-do-prosa:hover {
+  background: var(--acao-forte);
+  transform: translateY(-2px);
+}
+.botao-do-prosa:focus-visible {
+  outline: none;
+  box-shadow: var(--foco);
+}
+/* No celular estreito, só o ícone, para não cobrir a tela */
+@media (max-width: 479px) {
+  .botao-do-prosa {
+    width: 3.25rem;
+    height: 3.25rem;
+    padding: 0;
+    justify-content: center;
+  }
+  .botao-do-prosa span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+@media (min-width: 960px) {
+  .botao-do-prosa {
+    bottom: 1.5rem;
+  }
+}
+
+.painel-do-prosa {
+  width: min(26rem, calc(100vw - 1rem));
+  max-height: min(42rem, calc(100dvh - 2rem));
+  margin: auto 0.5rem 0.5rem auto;
+  padding: 0.75rem 1rem 1rem;
+  border: 1px solid var(--borda);
+  border-radius: 16px;
+  background: var(--superficie);
+  color: var(--texto);
+  box-shadow: var(--sombra-alta);
+}
+.painel-do-prosa::backdrop {
+  background: color-mix(in srgb, var(--fundo) 40%, transparent);
+}
+.painel-do-prosa[open] {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 0.5rem;
+}
+.painel-do-prosa > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.chat-do-prosa.compacto .chat-falas {
+  max-height: min(55dvh, 28rem);
+}
+@media (min-width: 960px) {
+  .painel-do-prosa {
+    margin: auto 1.5rem 1.5rem auto;
+  }
+}
+
+/* A auditoria do gestor */
+.auditoria-do-prosa {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+.auditoria-do-prosa p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.auditoria-quem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.auditoria-pergunta,
+.auditoria-resposta {
+  white-space: pre-wrap;
+}
+.auditoria-do-prosa li {
+  display: grid;
+  gap: 0.35rem;
+}
