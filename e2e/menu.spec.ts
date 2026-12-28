@@ -120,12 +120,15 @@ test("o Pergunte responde, e uma queda da rede não leva a conversa", async ({ p
   await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Pergunte" }).click();
   await page.waitForURL(/\/pergunte$/);
   const falas = page.locator(".chat-fala.do-prosa");
-  await expect(falas.first()).toBeVisible();
-  // A conversa guardada volta com a tela: conta a partir dela.
-  const antes = await falas.count();
+  // RN-42: o Pergunte abre numa conversa nova, com o convite.
+  await expect(page.getByRole("heading", { name: /No que posso ajudar\?/ })).toBeVisible();
+  const antes = 0;
   await page.getByRole("button", { name: "Quem está esfriando?" }).click();
   await expect(falas).toHaveCount(antes + 1);
   await expect(page.getByText("Pensando")).toBeHidden();
+  // A conversa nova ganha endereço; a tela volta com ela.
+  await page.waitForURL(/\/pergunte\?c=/);
+  await expect(falas).toHaveCount(antes + 1);
   // O campo segue acima da barra de baixo, sem precisar rolar.
   const campo = (await page.locator(".chat-envio").boundingBox())!;
   expect(campo.y + campo.height).toBeLessThan((await page.locator(".navegacao").boundingBox())!.y);
@@ -135,4 +138,9 @@ test("o Pergunte responde, e uma queda da rede não leva a conversa", async ({ p
   await expect(falas.last()).toContainText("Não deu para responder agora");
   await expect(falas).toHaveCount(antes + 2);
   await expect(page.getByLabel("Sua pergunta")).toHaveValue("Meus atrasados");
+  // A conversa da prova não fica na lista de quem demonstra.
+  await context.setOffline(false);
+  await page.getByRole("button", { name: "Apagar" }).click();
+  await page.getByRole("button", { name: "Sim, apagar" }).click();
+  await page.waitForURL(/\/pergunte$/);
 });

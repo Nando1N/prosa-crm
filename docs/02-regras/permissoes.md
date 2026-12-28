@@ -73,6 +73,14 @@ Quem vê e quem muda o quê. Tudo aqui é garantido **no banco** (RLS), além do
 - O que o Prosa responde passa pela RLS de quem pergunta: o consultor só recebe números e listas dos próprios clientes, e o ranking do time é só do gestor.
 - Cadastrar cliente, pelo chat ou pelo print, é do consultor.
 
+## RN-42 · Cada assunto na sua conversa
+
+- **Regra:** as falas com o Prosa ficam em conversas (`chats_do_prosa`). Cada pessoa abre, lê, renomeia e apaga só as próprias; nem o gestor abre a conversa de outra pessoa como conversa (ele vê as falas na auditoria, RN-38).
+- **Comportamento:** `/pergunte` abre numa conversa nova. A primeira pergunta cria a conversa, com o nome tirado da pergunta (até 60 letras, cortado numa palavra inteira; no print, o que veio escrito junto). A lista vem da usada por último para a mais antiga, em Hoje, Ontem, Nos últimos 7 dias e Antes, pelo dia de São Paulo. O botão flutuante continua a conversa usada por último.
+- **Apagar** tira a conversa da lista de quem apaga. As falas continuam em `conversas_do_prosa`, sem conversa, para a auditoria do gestor; a tela avisa antes de confirmar.
+- **Limites:** a tela mostra as 60 conversas mais recentes e as últimas 100 falas de cada uma.
+- **Testes:** `src/motor/chat.test.ts`, `src/banco/ficha.banco.test.ts` (RLS) e `e2e/conversas-do-prosa.spec.ts`.
+
 ## RN-43 · Foto de perfil
 
 - **Cada um muda a própria foto**, em Meu perfil. **O gestor muda a de qualquer pessoa**, em Pessoas.

@@ -380,9 +380,10 @@ export type FalaGuardada = { id: number; pergunta: string; resposta: string; lin
 /** Histórico e auditoria (RN-38): cada pergunta e resposta ficam guardadas. Falha aqui não derruba a resposta. */
 export async function guardarNoHistorico(
   banco: Banco,
-  fala: { pergunta: string; resposta: RespostaDoChat; tipo: "texto" | "print" },
+  fala: { pergunta: string; resposta: RespostaDoChat; tipo: "texto" | "print"; chatId?: string | null },
 ): Promise<void> {
   const { error } = await banco.from("conversas_do_prosa").insert({
+    chat_id: fala.chatId ?? null,
     pergunta: fala.pergunta.slice(0, 2100) || "(print)",
     resposta: fala.resposta.texto.slice(0, 4000),
     links: fala.resposta.links.slice(0, 10),
