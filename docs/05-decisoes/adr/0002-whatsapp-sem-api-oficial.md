@@ -1,10 +1,12 @@
 ---
 tags: [decisao, whatsapp]
-situacao: aceita
+situacao: substituída em parte por 0009
 data: 2026-12-25
 ---
 
 # 0002 · WhatsApp sem API oficial: colar, importar e `wa.me`
+
+> Substituída em parte pela [0009](0009-whatsapp-api-oficial.md) em 27/12: a API oficial vira o caminho principal, e colar e importar ficam como reserva.
 
 **Contexto.** O consultor vive no WhatsApp. O ideal seria o CRM ler as mensagens sozinho.
 

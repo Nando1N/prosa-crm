@@ -12,6 +12,7 @@ O CRM que se preenche sozinho, para consultores de proteção veicular que vende
 1. [Estado atual](00-central/estado-atual.md): o que existe de fato hoje.
 2. [Passagem de turno](00-central/passagem.md): onde a última sessão parou e o que fazer agora.
 3. [Regras para quem programa](04-padroes/regras-para-ia.md): rituais, o que não se negocia e como commitar.
+4. [Prosa 2](01-produto/prosa-2.md): o plano do dia 28 (WhatsApp oficial, print, voz, metas, painéis, Radar, visual novo).
 
 ## Do porquê ao como
 

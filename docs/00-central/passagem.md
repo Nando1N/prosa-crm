@@ -32,12 +32,14 @@ atualizado: 2026-12-27
 - `.zip` lido no navegador, sem biblioteca; fotos e áudios do `.zip` não saem do aparelho.
 - Sugestão do cliente não adivinha com sobrenome diferente nem com dois clientes de mesmo primeiro nome.
 
-## Próxima tarefa
+## Próxima tarefa: o Prosa 2
 
-1. **Dono testa tudo** em http://localhost:4360 ou no app publicado (dados recém-semeados em 27/12).
-2. **Identidade visual** com o dono, depois do teste. Se o visual mudar, gerar as imagens do manual de novo (`FOTOS=1 npm run e2e -- manual --project=claro`) e acrescentar ao manual as telas novas (Conversa e Áudio).
-3. **Revisar as [observações](../manual/observacoes.md)**: a IA agora funciona, e há áudio e `.zip`.
-4. **Manhã do dia 28:** `npm run semear` e **T19**, a lista de [antes de entregar](../03-tecnico/publicacao.md#antes-de-entregar), em aba anônima e no celular.
+O dono testou e achou trabalhoso exportar ou colar conversa. Decidimos, com sugestões do ChatGPT, o **[Prosa 2](../01-produto/prosa-2.md)**: WhatsApp pela API oficial, print, voz, campos novos, metas, painéis, Radar, visual mobile-first e app instalável. Tarefas **T22 a T42** no [backlog](../06-execucao/backlog.md#dia-28-prosa-2), em seis blocos, por impacto.
+
+1. **Começar pelo Bloco 1** (visual e navegação), que não depende de ninguém.
+2. **Assim que o dono estiver disponível:** T29, configurar a Meta junto com ele ([passo a passo](../03-tecnico/whatsapp-oficial.md#passo-a-passo-da-configuração-dia-28-com-o-dono)). Ele entra com a conta e digita os códigos; nenhum cartão.
+3. Um PR por bloco, com testes, para que o que entrou já esteja publicado se o tempo acabar.
+4. **Até umas 20h:** Bloco 6 (testes, manual novo, observações, vídeo, semear, T19) e entregar antes das 23h59.
 
 ## Comandos
 

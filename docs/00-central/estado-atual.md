@@ -37,7 +37,14 @@ Entrega pela página do teste até **segunda-feira, 28/12/2026, às 23h59** (Bra
 
 ## Não existe ainda
 
-- **Identidade visual:** neutra de propósito, para decidir com o dono depois de ele testar tudo.
+O dono testou e pediu mais: integração de verdade com o WhatsApp, visual bonito e mobile-first, e metas e painéis. O plano completo está em [Prosa 2](../01-produto/prosa-2.md), com as tarefas T22 a T42 no [backlog](../06-execucao/backlog.md#dia-28-prosa-2). Tudo abaixo é **planejado**:
+
+- **WhatsApp pela API oficial da Meta** ([0009](../05-decisoes/adr/0009-whatsapp-api-oficial.md), [pesquisa](../03-tecnico/whatsapp-oficial.md)): sem verificação nem App Review para o número de teste.
+- **Print da conversa e Fale com o Prosa** (voz global).
+- **Campos novos** que a IA captura (veículo, negócio, inteligência).
+- **Metas, painéis e Radar** ([0011](../05-decisoes/adr/0011-metas-paineis-e-radar.md)).
+- **Visual novo, mobile-first** ([0010](../05-decisoes/adr/0010-visual-mobile-first.md)), com barra embaixo e o botão **+**.
+- **App instalável** com compartilhar do Android.
 - **Lista de antes de entregar** no app publicado, em aba anônima e no celular (T19).
 
 ## Bloqueios
