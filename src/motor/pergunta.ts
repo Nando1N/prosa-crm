@@ -89,10 +89,13 @@ export function entenderPorRegra(texto: string): Intencao | null {
 const PALAVRAS_DE_RELATO =
   /\b(ligou|liguei|falei|falou|conversei|mandei|mandou|enviei|quer|querem|vai|vou|achou|acha|pediu|desistiu|fechou|fecha|topou|aceitou|recusou|sumiu|respondeu|visitei|reuniao|amanha|sexta|segunda|semana que vem|caro|barato|esposa|marido|carro reserva)\b/;
 
+/** "Anota na ficha do Eduardo: prefere contato à tarde": pedido de anotar é sempre relato. */
+const PEDE_PARA_ANOTAR = /^\s*(anota|anote|anotar|registra|registre|registrar|atualiza|atualize|atualizar|acrescenta|acrescente|coloca|coloque|poe|ponha)\b/;
+
 /** Um relato sobre o cliente (vira leitura) ou só a pergunta de como ele está. */
 export function eRelato(texto: string): boolean {
   const t = semAcento(texto);
-  return t.split(/\s+/).length >= 4 && PALAVRAS_DE_RELATO.test(t);
+  return t.split(/\s+/).length >= 4 && (PALAVRAS_DE_RELATO.test(t) || PEDE_PARA_ANOTAR.test(t));
 }
 
 /** O nome depois de "cadastra", "cliente novo" e afins. */
@@ -269,8 +272,9 @@ export function ajuda(papel: "gestor" | "consultor"): Resposta {
 }
 
 /** Como está um cliente: etapa, temperatura, próximo passo e resumo. */
-export function resumoDoCliente(c: { id: string; nome: string; etapa: Etapa; temperatura: string; proximoPasso: string | null; proximoContatoEm: Dia | null; resumo: string | null }): Resposta {
+export function resumoDoCliente(c: { id: string; nome: string; etapa: Etapa; temperatura: string; proximoPasso: string | null; proximoContatoEm: Dia | null; resumo: string | null; motivoPerda?: string | null }): Resposta {
   const partes = [`${c.nome}: ${ROTULO_ETAPA[c.etapa].toLowerCase()}, ${c.temperatura}.`];
+  if (c.etapa === "perdido" && c.motivoPerda) partes.push(`Motivo da perda: ${c.motivoPerda}.`);
   if (c.resumo) partes.push(c.resumo);
   if (c.proximoPasso) partes.push(`Próximo passo: ${c.proximoPasso}${c.proximoContatoEm ? ` (${c.proximoContatoEm.split("-").reverse().slice(0, 2).join("/")})` : ""}.`);
   return { texto: partes.join("\n"), links: [linkDo(c)] };

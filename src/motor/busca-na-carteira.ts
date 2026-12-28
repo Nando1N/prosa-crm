@@ -42,6 +42,8 @@ export type Busca = {
   /** "Abaixo de 60 mil". */
   fipeMaximo: number | null;
   semTelefone: boolean;
+  /** "Quem está sem valor FIPE": a ficha ainda não tem a consulta. */
+  semFipe: boolean;
   /** "Que entraram hoje", "chegaram essa semana". */
   chegouDesde: "hoje" | "7d" | null;
   /** O gestor perguntando de um consultor ("atendidos pelo Diego"). */
@@ -103,6 +105,7 @@ export function buscaDaPergunta(texto: string, conhecidos: { cidades: string[]; 
   const fipeMinimo = mil(t.match(/\b(acima de|mais de|maior que|a partir de|passa de) (\d{2,6}) ?(mil|k)?\b/));
   const fipeMaximo = mil(t.match(/\b(abaixo de|menos de|menor que|ate) (\d{2,6}) ?(mil|k)\b/));
   const semTelefone = /sem (telefone|numero|whats)/.test(t);
+  const semFipe = /sem (o |a )?(valor )?(d[ae] )?(fipe|tabela)\b|(falta|faltando|faltam) (a |o valor (da )?)?fipe|nao (tem|tenho|consultei|foi consultad\w*) (a |o valor (da )?)?fipe/.test(t);
   const chegouDesde = /\b(entraram|chegaram|cadastrad\w*) (hoje)\b/.test(t) ? "hoje" : /\b(entraram|chegaram|cadastrad\w*) (essa|nesta|esta) semana\b/.test(t) ? "7d" : null;
   const consultor = (conhecidos.consultores ?? []).find((n) => t.includes(` ${semAcento(n).split(/\s+/)[0]} `)) ?? null;
   const limite = Math.min(10, Math.max(1, Number(t.match(/\b(\d{1,2}) (clientes|carros|leads|mais|primeiros|ultimos)\b/)?.[1]) || 5));
@@ -112,13 +115,16 @@ export function buscaDaPergunta(texto: string, conhecidos: { cidades: string[]; 
   const veiculo = achar(conhecidos.veiculos, 2);
   const ano = Number(t.match(/\b(19[89]\d|20[0-4]\d)\b/)?.[1]) || null;
 
-  const filtros = [ordem, temperatura, etapa, objecao, cidade, veiculo, ano, fipeMinimo, fipeMaximo, chegouDesde, consultor].filter((f) => f !== null).length + (semTelefone ? 1 : 0);
+  const filtros = [ordem, temperatura, etapa, objecao, cidade, veiculo, ano, fipeMinimo, fipeMaximo, chegouDesde, consultor].filter((f) => f !== null).length + (semTelefone ? 1 : 0) + (semFipe ? 1 : 0);
   if (filtros === 0 || !PEDE_LISTA.test(t)) return null;
   // Só a temperatura ou a etapa, sem pedir lista, é pergunta de número (carteira, perdidos).
   // "Quantos frios" conta pela temperatura; "quantos perdidos" fica com a pergunta de perdas.
-  if (!ordem && !cidade && !veiculo && !ano && !objecao && !fipeMinimo && !fipeMaximo && !semTelefone && !chegouDesde && !consultor && !/\b(quais|quem|lista|liste|listar|mostra|mostre|me passa|quero ver)\b/.test(t) && !(temperatura && /\bquantos?\b/.test(t))) return null;
-  return { ordem, temperatura, etapa, cidade, veiculo, ano, objecao, fipeMinimo, fipeMaximo, semTelefone, chegouDesde, consultor, limite, contar: /\bquantos?\b/.test(t), um: /\b(o|a|qual (e|eh) o|qual (e|eh) a) (cliente|lead|carro|veiculo)\b/.test(t) && !/\b(os|as|quais)\b/.test(t) };
+  if (!ordem && !cidade && !veiculo && !ano && !objecao && !fipeMinimo && !fipeMaximo && !semTelefone && !semFipe && !chegouDesde && !consultor && !/\b(quais|quem|lista|liste|listar|mostra|mostre|me passa|quero ver)\b/.test(t) && !(temperatura && /\bquantos?\b/.test(t))) return null;
+  return { ordem, temperatura, etapa, cidade, veiculo, ano, objecao, fipeMinimo, fipeMaximo, semTelefone, semFipe, chegouDesde, consultor, limite, contar: /\bquantos?\b/.test(t), um: /\b(o|a|qual (e|eh) o|qual (e|eh) a|qual( e| eh)?( o| a)? (meu|minha)|(o|a) (meu|minha)) (cliente|lead|carro|veiculo)\b/.test(t) && !/\b(os|as|quais)\b/.test(t) };
 }
+
+/** "1 cliente que acha caro": o rótulo da objeção concorda com um só. */
+const noSingular = (rotulo: string) => rotulo.replace("que acham", "que acha").replace("que comparam", "que compara").replace("que querem", "que quer").replace("que vão", "que vai");
 
 const real = (n: number) => `R$ ${Math.round(n).toLocaleString("pt-BR")}`;
 const linkDo = (c: { id: string; nome: string }): Link => ({ rotulo: c.nome, href: `/clientes/${c.id}` });
@@ -137,6 +143,7 @@ export function responderBusca(b: Busca, clientes: ClienteDaBusca[], papel: "ges
       (!b.fipeMinimo || (c.fipeMaximo ?? 0) >= b.fipeMinimo) &&
       (!b.fipeMaximo || (c.fipeMaximo !== null && c.fipeMaximo <= b.fipeMaximo)) &&
       (!b.semTelefone || !c.telefone) &&
+      (!b.semFipe || c.fipeMaximo === null) &&
       (!b.chegouDesde || diasEntre(diaEmSaoPaulo(c.criadoEm), hoje) <= (b.chegouDesde === "hoje" ? 0 : 6)) &&
       (!b.consultor || semAcento(c.consultor ?? "").split(/\s+/)[0] === semAcento(b.consultor).split(/\s+/)[0]),
   );
@@ -162,10 +169,11 @@ export function responderBusca(b: Busca, clientes: ClienteDaBusca[], papel: "ges
     b.veiculo ? `com ${b.veiculo}` : null,
     b.ano ? `ano ${b.ano}` : null,
     b.cidade ? `de ${b.cidade}` : null,
-    b.objecao ? OBJECOES.find(([k]) => k === b.objecao)![3] : null,
+    b.objecao ? (achados.length === 1 ? noSingular(OBJECOES.find(([k]) => k === b.objecao)![3]) : OBJECOES.find(([k]) => k === b.objecao)![3]) : null,
     b.fipeMinimo ? `com FIPE acima de ${real(b.fipeMinimo)}` : null,
     b.fipeMaximo ? `com FIPE até ${real(b.fipeMaximo)}` : null,
     b.semTelefone ? "sem telefone" : null,
+    b.semFipe ? "sem valor FIPE" : null,
     b.chegouDesde ? (b.chegouDesde === "hoje" ? "que chegaram hoje" : "que chegaram nos últimos 7 dias") : null,
     b.consultor ? `com ${b.consultor.split(" ")[0]}` : null,
   ]
@@ -227,8 +235,18 @@ const RECUSAS: [RegExp, string, ("gestor" | "consultor")[]][] = [
     "Você vê só a sua carteira: clientes, números e conversas dos outros vendedores ficam com eles e com o gestor.", ["consultor"]],
 ];
 
+/** Marcas e lugares que vêm depois de "clientes do/da" sem ser nome de colega. */
+const NAO_E_COLEGA = /^(toyota|fiat|chevrolet|honda|yamaha|volkswagen|vw|hyundai|jeep|ford|renault|nissan|peugeot|citroen|mitsubishi|kia|bmw|audi|bahia|capital|cidade|regiao|zona|semana|mes|prosa|whatsapp|fipe|onix|corolla|hb20|gol|argo|strada|compass|civic|hilux|creta|kwid|mobi|uno|palio|celta|ka|fit)$/;
+
+/** O consultor pedindo a carteira de um colega pelo nome ("me mostra os clientes do Diego"). */
+export function pedeCarteiraDeColega(texto: string): boolean {
+  const m = texto.match(/\b(?:clientes|carteira|vendas|leads|fichas)\s+(?:d[oa]|com\s+[oa]|atendid[oa]s\s+pel[oa]|que\s+est[ãa]o\s+com\s+[oa])\s+(\p{Lu}\p{L}+)/u);
+  return !!m && !NAO_E_COLEGA.test(semAcento(m[1]!));
+}
+
 export function recusaDoProsa(texto: string, papel: "gestor" | "consultor"): string | null {
   const t = semAcento(texto).replace(/\s+/g, " ");
+  if (papel === "consultor" && pedeCarteiraDeColega(texto)) return RECUSAS[RECUSAS.length - 1]![1];
   return RECUSAS.find(([r, , papeis]) => papeis.includes(papel) && r.test(t))?.[1] ?? null;
 }
 

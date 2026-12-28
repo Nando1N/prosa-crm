@@ -5,7 +5,7 @@ import { type Busca, buscaDaPergunta, type ClienteDaBusca, foraDoCrm, recusaDoPr
 import type { Temperatura } from "@/motor/funil";
 import { lerPrintComIa } from "@/ia/print";
 import { type Dia, somarDias } from "@/motor/datas";
-import type { Etapa } from "@/motor/funil";
+import { type Etapa, type MotivoPerda, ROTULO_MOTIVO_PERDA } from "@/motor/funil";
 import {
   acharClienteNoTexto,
   acharClientePeloVeiculo,
@@ -53,10 +53,10 @@ const CONSULTAS_DE_NUMERO = new Set<Consulta>([
   "carteira",
 ]);
 
-type ClienteDoChat = { id: string; nome: string; veiculoModelo: string | null; etapa: Etapa; temperatura: string; proximoPasso: string | null; proximoContatoEm: Dia | null; resumo: string | null };
+type ClienteDoChat = { id: string; nome: string; veiculoModelo: string | null; etapa: Etapa; temperatura: string; proximoPasso: string | null; proximoContatoEm: Dia | null; resumo: string | null; motivoPerda: string | null };
 
 async function carregarNomes(banco: Banco): Promise<ClienteDoChat[]> {
-  const linhas = await emPaginas((de, fim) => banco.from("clientes").select("id, nome, veiculo_modelo, etapa, temperatura, proximo_passo, proximo_contato_em, resumo").order("id").range(de, fim));
+  const linhas = await emPaginas((de, fim) => banco.from("clientes").select("id, nome, veiculo_modelo, etapa, temperatura, proximo_passo, proximo_contato_em, resumo, motivo_perda, motivo_perda_texto").order("id").range(de, fim));
   return linhas.map((c) => ({
     id: c.id,
     nome: c.nome,
@@ -66,6 +66,7 @@ async function carregarNomes(banco: Banco): Promise<ClienteDoChat[]> {
     proximoPasso: c.proximo_passo,
     proximoContatoEm: c.proximo_contato_em,
     resumo: c.resumo,
+    motivoPerda: c.motivo_perda === "outro" ? (c.motivo_perda_texto ?? "Outro") : c.motivo_perda ? ROTULO_MOTIVO_PERDA[c.motivo_perda as MotivoPerda] : null,
   }));
 }
 
@@ -87,6 +88,12 @@ export async function responderNoChat(banco: Banco, perfil: Perfil, entrada: str
   let usouIa = false;
   let clientes: ClienteDoChat[] | null = null;
   const nomes = async () => (clientes ??= await carregarNomes(banco));
+
+  // "Por que perdi a Larissa Monteiro?": com o nome do cliente, a pergunta é dele, não do período.
+  if (intencao && PERGUNTAS_DE_PERDA.has(intencao.consulta)) {
+    const achado = acharClienteNoTexto(texto, await nomes());
+    if (achado?.tipo === "um") return responderSobreCliente(banco, perfil, texto, achado.cliente, "cliente", false, leitor);
+  }
 
   // Lista de clientes com filtro ("o cliente mais caro", "quentes de Santos"): sem IA.
   // Vence a regra quando tem filtro forte (cidade, veículo, FIPE, objeção, ordem...);
@@ -160,6 +167,9 @@ async function carregarBusca(banco: Banco): Promise<ClienteDaBusca[]> {
   }));
 }
 
+/** Perguntas de perda: com o nome de um cliente, respondem sobre ele. */
+const PERGUNTAS_DE_PERDA = new Set<Consulta>(["perdidos", "perdidos_quentes", "perdidos_frios"]);
+
 /** Perguntas de número do período: só perdem para a busca se ela tiver filtro forte. */
 const FICAM_COM_A_REGRA = new Set<Consulta>(["ranking", "meta", "previsao", "conversao", "tempo_resposta", "perdidos", "perdidos_quentes", "perdidos_frios", "vendas", "objecoes"]);
 
@@ -176,7 +186,7 @@ async function responderComBusca(banco: Banco, perfil: Perfil, texto: string, ho
   };
   const busca: Busca | null = buscaDaPergunta(texto, conhecidos);
   if (!busca) return null;
-  const forte = busca.ordem || busca.cidade || busca.veiculo || busca.ano || busca.objecao || busca.fipeMinimo || busca.fipeMaximo || busca.semTelefone || busca.chegouDesde || busca.consultor;
+  const forte = busca.ordem || busca.cidade || busca.veiculo || busca.ano || busca.objecao || busca.fipeMinimo || busca.fipeMaximo || busca.semTelefone || busca.semFipe || busca.chegouDesde || busca.consultor;
   if (consultaDaRegra && FICAM_COM_A_REGRA.has(consultaDaRegra) && !forte) return null;
   return responderBusca(busca, clientes, perfil.papel, hoje);
 }
