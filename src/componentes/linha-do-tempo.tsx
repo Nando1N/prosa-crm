@@ -27,6 +27,13 @@ export const ROTULO_CAMPO: Record<string, string> = {
   proximo_passo: "Próximo passo",
   proximo_contato_em: "Próximo contato",
   resumo: "Resumo",
+  email: "E-mail",
+  veiculo_placa: "Placa",
+  veiculo_cor: "Cor",
+  veiculo_uso: "Uso",
+  origem: "De onde veio",
+  observacoes: "Observações",
+  proximo_contato_hora: "Hora",
 };
 
 const ORIGEM: Record<string, string> = {

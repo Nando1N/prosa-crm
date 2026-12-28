@@ -11,6 +11,7 @@ import { Paginacao } from "@/componentes/paginacao";
 import { EscolherVisao, TabelaDeClientes } from "@/componentes/tabela-de-clientes";
 import { hojeEmSaoPaulo } from "@/motor/datas";
 import { enderecoDaLista, lerFiltros } from "@/motor/lista-de-clientes";
+import type { Marcador } from "@/motor/marcadores";
 
 export const metadata = { title: "Clientes · Prosa" };
 
@@ -19,8 +20,9 @@ export default async function Clientes({ searchParams }: PageProps<"/clientes">)
   const [perfil, parametros, banco, biscoitos] = await Promise.all([exigirPerfil(), searchParams, bancoDoUsuario(), cookies()]);
   const gestor = perfil.papel === "gestor";
   const filtros = lerFiltros(parametros);
-  const [resposta, time] = await Promise.all([
+  const [resposta, marcadores, time] = await Promise.all([
     buscarLista(banco, filtros),
+    banco.from("marcadores").select("id, nome, cor").order("nome"),
     gestor ? banco.from("perfis").select("id, nome, papel, ativo").order("nome") : null,
   ]);
   const { clientes, total, pagina, indicadores } = resposta;
@@ -58,7 +60,7 @@ export default async function Clientes({ searchParams }: PageProps<"/clientes">)
       ) : (
         <>
           <NumerosDaCarteira numeros={indicadores} filtros={filtros} />
-          <FiltrosDeClientes filtros={filtros} pessoas={pessoas} resposta={resposta}>
+          <FiltrosDeClientes filtros={filtros} pessoas={pessoas} marcadores={(marcadores.data ?? []) as Marcador[]} resposta={resposta}>
             <EscolherVisao visao={visao} />
           </FiltrosDeClientes>
           {total === 0 ? (

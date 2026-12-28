@@ -21,6 +21,8 @@ export type ClienteDoDia = {
   proximoPasso: string | null;
   /** Dia `AAAA-MM-DD` combinado para o próximo contato. */
   proximoContatoEm: Dia | null;
+  /** Hora combinada, "14:30". */
+  proximoContatoHora?: string | null;
   /** Instante da mensagem mais recente (de qualquer lado) ou do contato pelo WhatsApp (RN-21). */
   ultimaConversaEm: string | null;
   criadoEm: string;

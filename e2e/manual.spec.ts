@@ -49,9 +49,10 @@ test("imagens do consultor", async ({ page }) => {
   await foto(page, "04-ficha");
 
   await page.getByRole("tab", { name: /Conversa/ }).click();
+  await page.getByRole("radio", { name: /Trazer conversa/ }).check({ force: true });
   await page.getByRole("button", { name: "Usar uma conversa de exemplo" }).click();
-  await page.getByRole("heading", { name: "Trazer conversa do WhatsApp" }).scrollIntoViewIfNeeded();
-  await page.locator("section.cartao", { has: page.getByRole("heading", { name: "Trazer conversa do WhatsApp" }) }).screenshot({ path: `${PASTA}/07-trazer-conversa.png` });
+  await page.getByRole("heading", { name: "O que aconteceu?" }).scrollIntoViewIfNeeded();
+  await page.locator("section.cartao", { has: page.getByRole("heading", { name: "O que aconteceu?" }) }).screenshot({ path: `${PASTA}/07-trazer-conversa.png` });
 
   await page.getByRole("tab", { name: /Histórico/ }).click();
   await page.getByRole("link", { name: "Ver a leitura" }).first().click();

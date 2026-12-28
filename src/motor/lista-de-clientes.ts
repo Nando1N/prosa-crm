@@ -1,6 +1,7 @@
 import { contarDias, type Dia, diaEmSaoPaulo, diasEntre, eDiaValido } from "./datas";
 import type { ClienteDoDia } from "./esfriando";
 import { ETAPAS, type Etapa, ROTULO_ETAPA, ROTULO_TEMPERATURA, TEMPERATURAS, type Temperatura } from "./funil";
+import type { Marcador } from "./marcadores";
 import { formatarTelefone } from "./telefone";
 
 /**
@@ -44,6 +45,8 @@ export type FiltrosDaLista = {
   temperatura: Temperatura | "";
   situacao: Situacao | "";
   consultor: string;
+  /** O id de um marcador (RN-41). */
+  marcador: string;
   cidade: string;
   modelo: string;
   /** Cadastrados a partir deste dia, e até este outro. */
@@ -81,6 +84,10 @@ export type LinhaDaLista = {
   consultorId: string;
   proximoPasso: string | null;
   proximoContatoEm: Dia | null;
+  /** "14:30", quando o retorno tem hora. */
+  proximoContatoHora: string | null;
+  placa: string | null;
+  marcadores: Marcador[];
   ultimaConversaEm: string | null;
   criadoEm: string;
   esfriando: boolean;
@@ -99,6 +106,8 @@ export type RespostaDaLista = {
   contagem: ContagemDosFiltros;
   cidades: Record<string, number>;
   modelos: Record<string, number>;
+  /** Quantos clientes da carteira levam cada marcador, pelo id. */
+  marcadores: Record<string, number>;
 };
 
 /** Lê os filtros do endereço. O que não existe vira "sem filtro". */
@@ -114,6 +123,7 @@ export function lerFiltros(parametros: Record<string, string | string[] | undefi
     temperatura: um("temperatura", TEMPERATURAS),
     situacao: um("situacao", SITUACOES),
     consultor: texto("consultor").slice(0, 36),
+    marcador: texto("marcador").slice(0, 36),
     cidade: texto("cidade").slice(0, 80),
     modelo: texto("modelo").slice(0, 80),
     desde: dia("desde"),
@@ -137,7 +147,7 @@ export function digitosDoTelefone(q: string): string {
 /** O endereço destes filtros. O que está no padrão não aparece. */
 export function enderecoDaLista(f: Partial<FiltrosDaLista>, caminho = "/clientes"): string {
   const p = new URLSearchParams();
-  for (const nome of ["q", "etapa", "temperatura", "situacao", "consultor", "cidade", "modelo", "desde", "ate"] as const) if (f[nome]) p.set(nome, f[nome]);
+  for (const nome of ["q", "etapa", "temperatura", "situacao", "consultor", "marcador", "cidade", "modelo", "desde", "ate"] as const) if (f[nome]) p.set(nome, f[nome]);
   if (f.parados) p.set("parados", String(f.parados));
   if (f.ordem && f.ordem !== "recentes") p.set("ordem", f.ordem);
   if (f.por && f.por !== POR_PAGINA) p.set("por", String(f.por));
@@ -172,7 +182,7 @@ export const INDICADORES: CartaoDeIndicador[] = [
   { id: "frios", rotulo: "Frios em andamento", filtro: { ...semFiltro, temperatura: "frio", situacao: "ativos" } },
 ];
 
-const nenhumOutro = (f: FiltrosDaLista) => !f.q && !f.consultor && filtrosAvancados(f).length === 0;
+const nenhumOutro = (f: FiltrosDaLista) => !f.q && !f.consultor && !f.marcador && filtrosAvancados(f).length === 0;
 
 /** O número do topo que a lista está mostrando agora. */
 export const indicadorAceso = (f: FiltrosDaLista) =>
@@ -223,14 +233,17 @@ export function csvDeClientes(clientes: LinhaDaLista[], consultores: Map<string,
     c.marca,
     c.modelo,
     c.ano,
+    c.placa,
+    c.marcadores.map((m) => m.nome).join(", "),
     ROTULO_ETAPA[c.etapa],
     ROTULO_TEMPERATURA[c.temperatura],
     consultores.get(c.consultorId) ?? "",
     c.proximoPasso,
     dia(c.proximoContatoEm),
+    c.proximoContatoHora,
     instante(c.ultimaConversaEm),
     instante(c.criadoEm),
   ]);
-  const titulo = ["Nome", "WhatsApp", "Cidade", "UF", "Marca", "Modelo", "Ano", "Etapa", "Temperatura", "Consultor", "Próximo passo", "Próximo contato", "Último contato", "Cadastro"];
+  const titulo = ["Nome", "WhatsApp", "Cidade", "UF", "Marca", "Modelo", "Ano", "Placa", "Marcadores", "Etapa", "Temperatura", "Consultor", "Próximo passo", "Próximo contato", "Hora", "Último contato", "Cadastro"];
   return `\uFEFF${[titulo, ...linhas].map((l) => l.map(celula).join(";")).join("\r\n")}\r\n`;
 }

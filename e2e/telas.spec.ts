@@ -98,7 +98,7 @@ for (const [papel, perfil] of Object.entries(PERFIS)) {
       await expect(abas.getByRole("tab", { name: "Conversa" })).toHaveAttribute("aria-selected", "true");
       await expect(abas.getByRole("tab", { name: "Conversa" })).toBeFocused();
       await expect(page).toHaveURL(/#conversa$/);
-      await expect(page.getByRole("heading", { name: "Trazer conversa do WhatsApp" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "O que aconteceu?" })).toBeVisible();
       await conferir(page, 390);
       await page.keyboard.press("End");
       await expect(page.getByRole("heading", { name: "Histórico", exact: true })).toBeVisible();
