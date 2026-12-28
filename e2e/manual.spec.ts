@@ -27,7 +27,7 @@ async function foto(page: Page, nome: string, inteira = false) {
 
 async function abrirCliente(page: Page, nome: string) {
   await page.goto(`/clientes?q=${encodeURIComponent(nome)}`);
-  await page.locator(".lista-clientes a").first().click();
+  await page.locator(".tabela-clientes tbody a").first().click();
   await page.waitForURL(/\/clientes\/[0-9a-f-]{36}/);
 }
 

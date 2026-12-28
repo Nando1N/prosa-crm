@@ -293,6 +293,9 @@ isOneToOne: false
 "devolver_cota_de":
 { Args: { "p_perfil": string }; Returns: undefined
                            },
+"lista_de_clientes":
+{ Args: { "p"?: Json }; Returns: Json
+                           },
 "situacao_da_ia":
 { Args: Record<PropertyKey, never>; Returns: {
               "ultima_falha_de_cota": string,"ultimo_sucesso": string,"usadas": number

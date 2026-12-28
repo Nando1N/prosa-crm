@@ -1,82 +1,97 @@
 import { describe, expect, it } from "vitest";
-import { type ClienteDaLista, contarFiltros, enderecoDaLista, lerFiltros, listarClientes, POR_PAGINA } from "./lista-de-clientes";
+import {
+  csvDeClientes,
+  digitosDoTelefone,
+  dizerPassado,
+  dizerRetorno,
+  enderecoDaLista,
+  faixaDaPagina,
+  filtrosAvancados,
+  INDICADORES,
+  indicadorAceso,
+  lerFiltros,
+  type LinhaDaLista,
+  temFiltro,
+} from "./lista-de-clientes";
 
 const HOJE = "2026-12-28";
-const cliente = (p: Partial<ClienteDaLista> & { id: string }): ClienteDaLista => ({
-  nome: p.id,
-  consultorId: "a",
-  etapa: "conversando",
-  temperatura: "morno",
-  proximoPasso: null,
-  proximoContatoEm: null,
-  ultimaConversaEm: `${HOJE}T09:00:00-03:00`,
-  criadoEm: "2026-12-01T09:00:00-03:00",
-  atualizadoEm: `${HOJE}T09:00:00-03:00`,
+const linha = (p: Partial<LinhaDaLista>): LinhaDaLista => ({
+  id: "1",
+  nome: "Ana Lima",
   telefone: null,
   cidade: null,
-  veiculo: "",
-  objecoes: [],
+  uf: null,
+  marca: null,
+  modelo: null,
+  ano: null,
+  etapa: "conversando",
+  temperatura: "morno",
+  consultorId: "a",
+  proximoPasso: null,
+  proximoContatoEm: null,
+  ultimaConversaEm: null,
+  criadoEm: "2026-12-01T09:00:00-03:00",
+  esfriando: false,
   ...p,
 });
-const ids = (todos: ClienteDaLista[], parametros: Record<string, string>) => listarClientes(todos, lerFiltros(parametros), HOJE).clientes.map((c) => c.id);
 
-describe("RN-34 · Lista de clientes", () => {
-  const joao = cliente({ id: "joao", nome: "João Araújo", cidade: "Ribeirão Preto", veiculo: "Corolla 2022", telefone: "5516998765432", temperatura: "quente" });
-  const ana = cliente({ id: "ana", nome: "Ana Lima", objecoes: ["acha a adesão cara"], etapa: "negociando", consultorId: "b" });
-
-  it("cada opção conta com os outros filtros valendo, sem contar o próprio", () => {
-    const contagem = contarFiltros([joao, ana], lerFiltros({ etapa: "negociando" }), HOJE);
-    expect(contagem.etapa).toEqual({ conversando: 1, negociando: 1 });
-    expect(contagem.temperatura).toEqual({ morno: 1 });
-    expect(contagem.consultor).toEqual({ b: 1 });
-    expect(contagem.situacao).toEqual({ sem_data: 1 });
-  });
-
-  it("busca sem ligar para acento em nome, cidade, veículo e objeção", () => {
-    for (const q of ["joao", "RIBEIRAO", "corolla 2022"]) expect(ids([joao, ana], { q })).toEqual(["joao"]);
-    expect(ids([joao, ana], { q: "adesao cara" })).toEqual(["ana"]);
-  });
-  it("busca telefone com ou sem máscara, a partir de 4 dígitos", () => {
-    expect(ids([joao, ana], { q: "(16) 99876" })).toEqual(["joao"]);
-    expect(ids([joao, ana], { q: "998" })).toEqual([]);
-  });
-  it("soma os filtros", () => {
-    expect(ids([joao, ana], { temperatura: "quente" })).toEqual(["joao"]);
-    expect(ids([joao, ana], { etapa: "negociando", consultor: "b" })).toEqual(["ana"]);
-    expect(ids([joao, ana], { etapa: "negociando", consultor: "a" })).toEqual([]);
-  });
-  it("situação olha só quem está ativo", () => {
-    const lista = [
-      cliente({ id: "atrasado", proximoContatoEm: "2026-12-27" }),
-      cliente({ id: "hoje", proximoContatoEm: HOJE }),
-      cliente({ id: "sem" }),
-      cliente({ id: "frio", ultimaConversaEm: "2026-12-10T09:00:00-03:00", proximoContatoEm: "2026-12-11" }),
-      cliente({ id: "vendido", etapa: "fechado", proximoContatoEm: "2026-12-01" }),
-    ];
-    expect(ids(lista, { situacao: "atrasados", ordem: "nome" })).toEqual(["atrasado", "frio"]);
-    expect(ids(lista, { situacao: "hoje" })).toEqual(["hoje"]);
-    expect(ids(lista, { situacao: "esfriando" })).toEqual(["frio"]);
-    expect(ids(lista, { situacao: "sem_data" })).toEqual(["sem"]);
-  });
-  it("ordena por contato com os sem data no fim, e por parados com os decididos no fim", () => {
-    const lista = [
-      cliente({ id: "sem" }),
-      cliente({ id: "depois", proximoContatoEm: "2026-12-30" }),
-      cliente({ id: "antes", proximoContatoEm: "2026-12-28" }),
-      cliente({ id: "velho", etapa: "perdido", ultimaConversaEm: "2026-11-01T09:00:00-03:00", proximoContatoEm: "2026-12-31" }),
-    ];
-    expect(ids(lista, { ordem: "contato" })).toEqual(["antes", "depois", "velho", "sem"]);
-    expect(ids(lista, { ordem: "parados" }).at(-1)).toBe("velho");
-  });
-  it("divide em páginas; página que não existe vira a última", () => {
-    const muitos = Array.from({ length: POR_PAGINA + 1 }, (_, i) => cliente({ id: `c${i}` }));
-    expect(listarClientes(muitos, lerFiltros({ pagina: "9" }), HOJE)).toMatchObject({ total: 26, pagina: 2, paginas: 2 });
-    expect(ids(muitos, { pagina: "2" })).toHaveLength(1);
-  });
+describe("RN-34 · Lista de clientes: o pedido", () => {
   it("filtro inventado vira sem filtro, e o endereço só leva o que mudou", () => {
-    const f = lerFiltros({ etapa: "x", situacao: "y", pagina: "-1", ordem: "z" });
-    expect(f).toEqual({ q: "", etapa: "", temperatura: "", situacao: "", consultor: "", ordem: "recentes", pagina: 1 });
+    const f = lerFiltros({ etapa: "x", situacao: "y", pagina: "-1", ordem: "z", por: "7", parados: "4", desde: "2026-13-01" });
+    expect(f).toEqual({ q: "", etapa: "", temperatura: "", situacao: "", consultor: "", cidade: "", modelo: "", desde: "", ate: "", parados: 0, ordem: "recentes", pagina: 1, por: 25 });
     expect(enderecoDaLista(f)).toBe("/clientes");
-    expect(enderecoDaLista({ ...f, q: "zé", pagina: 2 })).toBe("/clientes?q=z%C3%A9&pagina=2");
+    expect(temFiltro(f)).toBe(false);
+  });
+
+  it("o endereço vai e volta sem perder nada", () => {
+    const f = lerFiltros({ q: "zé", etapa: "novo", cidade: "Santos", modelo: "Onix", desde: "2026-12-01", ate: HOJE, parados: "7", ordem: "nome_za", por: "50", pagina: "2" });
+    const volta = Object.fromEntries(new URL(enderecoDaLista(f), "https://x.y").searchParams);
+    expect(lerFiltros(volta)).toEqual(f);
+  });
+
+  it("telefone vale com ou sem máscara, a partir de 4 dígitos e sem letras", () => {
+    expect(digitosDoTelefone("(16) 99876")).toBe("1699876");
+    expect(digitosDoTelefone("998")).toBe("");
+    expect(digitosDoTelefone("corolla 2022")).toBe("");
+  });
+
+  it("cada filtro da gaveta diz o que é e como tirar", () => {
+    const f = lerFiltros({ cidade: "Santos", desde: "2026-12-01", parados: "7" });
+    expect(filtrosAvancados(f).map((x) => x.rotulo)).toEqual(["Santos", "Cadastro desde 01/12/2026", "Parado há 7 dias ou mais"]);
+    expect(filtrosAvancados({ ...f, ...filtrosAvancados(f)[1]!.tirar })).toHaveLength(2);
+  });
+
+  it("o número do topo acende quando a lista mostra exatamente o que ele conta", () => {
+    for (const { id, filtro } of INDICADORES) expect(indicadorAceso({ ...lerFiltros({}), ...filtro })).toBe(id);
+    expect(indicadorAceso(lerFiltros({ temperatura: "quente" }))).toBeUndefined();
+    expect(indicadorAceso(lerFiltros({ q: "ana" }))).toBeUndefined();
+  });
+});
+
+describe("RN-34 · Lista de clientes: como se lê", () => {
+  it("diz a posição na lista", () => {
+    expect(faixaDaPagina(1, 25, 102)).toBe("1–25 de 102");
+    expect(faixaDaPagina(5, 25, 102)).toBe("101–102 de 102");
+    expect(faixaDaPagina(1, 25, 0)).toBe("0 de 0");
+  });
+
+  it("diz datas em palavras", () => {
+    expect(dizerPassado("2026-12-28T09:00:00-03:00", HOJE)).toBe("Hoje");
+    expect(dizerPassado("2026-12-27T23:30:00-03:00", HOJE)).toBe("Ontem");
+    expect(dizerPassado("2026-12-20T09:00:00-03:00", HOJE)).toBe("Há 8 dias");
+    expect(dizerRetorno("2026-12-27", HOJE)).toEqual({ texto: "Atrasado há 1 dia", tom: "atrasado" });
+    expect(dizerRetorno(HOJE, HOJE).tom).toBe("hoje");
+    expect(dizerRetorno("2026-12-29", HOJE).texto).toBe("Amanhã");
+    expect(dizerRetorno("2026-12-31", HOJE).texto).toBe("Em 3 dias");
+    expect(dizerRetorno("2027-01-10", HOJE).texto).toBe("10/01/2027");
+  });
+
+  it("a planilha preserva acento, separa por ponto e vírgula e não executa fórmula", () => {
+    const csv = csvDeClientes([linha({ nome: "=SOMA(1;2)", cidade: 'São "Zé"', proximoContatoEm: "2026-12-30" })], new Map([["a", "Rafael"]]));
+    expect(csv.startsWith("\uFEFFNome;WhatsApp;")).toBe(true);
+    const dados = csv.split("\r\n")[1]!;
+    expect(dados.startsWith(`"'=SOMA(1;2)";;"São ""Zé""";`)).toBe(true);
+    expect(dados).toContain("Rafael");
+    expect(dados).toContain("30/12/2026");
   });
 });

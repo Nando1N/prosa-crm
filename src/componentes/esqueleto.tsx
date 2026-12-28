@@ -48,6 +48,30 @@ export function EsqueletoDeLista() {
   );
 }
 
+export function EsqueletoDeClientes() {
+  return (
+    <Base>
+      <div className="indicadores">
+        {vezes(6).map((i) => (
+          <div key={i} className="indicador esqueleto-bloco">
+            <Linha largura="60%" altura="1.7rem" />
+            <Linha largura="80%" />
+          </div>
+        ))}
+      </div>
+      <Linha altura="3rem" />
+      <div className="lista-clientes">
+        {vezes(9).map((i) => (
+          <div key={i} className="esqueleto-bloco esqueleto-item">
+            <Linha largura={i % 2 ? "9rem" : "12rem"} />
+            <Linha largura="6rem" />
+          </div>
+        ))}
+      </div>
+    </Base>
+  );
+}
+
 export function EsqueletoDePainel() {
   return (
     <Base>

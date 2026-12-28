@@ -3,7 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { ClienteDoDia } from "@/motor/esfriando";
 import type { Dia } from "@/motor/datas";
 import { ETAPAS_ATIVAS, type Etapa, type Temperatura } from "@/motor/funil";
-import type { ClienteDaLista } from "@/motor/lista-de-clientes";
+import { type ClienteDaLista, digitosDoTelefone, type FiltrosDaLista, type Ordem, type RespostaDaLista } from "@/motor/lista-de-clientes";
 import { emPaginas } from "./em-paginas";
 import type { Database } from "./tipos";
 
@@ -25,9 +25,14 @@ export function paraClienteDoDia(c: LinhaCliente): ClienteDoDia & { telefone: st
   };
 }
 
-/** Todos os clientes que quem pede pode ver (a RLS decide), do jeito que a lista usa. */
-export async function carregarLista(banco: SupabaseClient<Database>): Promise<ClienteDaLista[]> {
-  return (await emPaginas((de, ate) => banco.from("clientes").select("*").order("id").range(de, ate))).map(paraLista);
+/**
+ * RN-34: uma página da lista, já filtrada, ordenada e contada pelo banco. A RLS decide quem aparece.
+ * `busca` põe primeiro quem tem o nome começando pelo que foi escrito; é a ordem da busca rápida.
+ */
+export async function buscarLista(banco: SupabaseClient<Database>, filtros: Omit<FiltrosDaLista, "ordem"> & { ordem: Ordem | "busca" }): Promise<RespostaDaLista> {
+  const { data, error } = await banco.rpc("lista_de_clientes", { p: { ...filtros, digitos: digitosDoTelefone(filtros.q) } });
+  if (error) throw error;
+  return data as unknown as RespostaDaLista;
 }
 
 /** RN-05: os clientes em andamento e os decididos desde `desde`, do mexido há menos tempo para o mais antigo. */
