@@ -1,0 +1,183 @@
+/* O campo de busca, igual em toda tela */
+.busca {
+  position: relative;
+  display: block;
+  flex: 1;
+  min-width: 0;
+}
+.busca-icone {
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  color: var(--suave);
+  pointer-events: none;
+}
+.busca-icone .pontos {
+  color: var(--destaque);
+}
+.busca input {
+  padding-inline: 2.75rem;
+  text-overflow: ellipsis;
+}
+.busca input::placeholder {
+  color: var(--suave);
+  opacity: 1;
+}
+.busca input::-webkit-search-cancel-button {
+  display: none;
+}
+.busca-limpar {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  border: 0;
+  border-radius: var(--raio-pequeno);
+  background: none;
+  color: var(--suave);
+  cursor: pointer;
+}
+.busca-limpar:hover {
+  color: var(--texto);
+}
+
+/* Lista de clientes: a busca, os filtros numa linha e o resultado com a ordem */
+.filtros-de-clientes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+.filtros-de-clientes > .busca input {
+  min-height: 3rem;
+  border-color: var(--borda);
+  border-radius: var(--raio);
+}
+.linha-de-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.resultado-da-lista {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+}
+.resultado-da-lista p {
+  margin: 0;
+  white-space: nowrap;
+  color: var(--suave);
+}
+.resultado-da-lista strong {
+  color: var(--texto);
+}
+.resultado-da-lista .escolha {
+  margin-left: auto;
+}
+.resultado-da-lista .escolha-botao {
+  border-color: transparent;
+  background: none;
+  padding-inline: 0.5rem;
+  color: var(--suave);
+  font-size: 0.92rem;
+}
+.resultado-da-lista .escolha-botao:hover {
+  background: var(--superficie-2);
+  color: var(--texto);
+}
+.limpar-filtros {
+  padding-block: 0.6rem;
+  color: var(--destaque);
+  font-size: 0.92rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+/* No celular os filtros rolam de lado, sem ocupar três linhas. */
+@media (max-width: 639px) {
+  .linha-de-filtros {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-inline: -0.75rem;
+    padding: 0.25rem 0.75rem;
+  }
+}
+
+/* Busca rápida: Ctrl+K em qualquer tela */
+.abrir-busca {
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.6rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--moldura-borda);
+  border-radius: var(--raio-pequeno);
+  background: transparent;
+  color: var(--moldura-suave);
+  font: inherit;
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition: background var(--rapido) var(--curva), color var(--rapido) var(--curva);
+}
+.abrir-busca:hover {
+  background: var(--moldura-2);
+  color: var(--moldura-texto);
+}
+.abrir-busca:focus-visible {
+  box-shadow: 0 0 0 2px var(--moldura), 0 0 0 4px var(--laranja);
+}
+.abrir-busca kbd {
+  margin-left: auto;
+  padding: 0.1rem 0.4rem;
+  border: 1px solid var(--moldura-borda);
+  border-radius: 5px;
+  font: inherit;
+  font-size: 0.72rem;
+}
+.busca-rapida {
+  margin: 0;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  border-radius: 0;
+}
+.busca-rapida-conteudo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  max-height: inherit;
+  height: 100%;
+  padding: calc(0.75rem + env(safe-area-inset-top)) 0.75rem 0.75rem;
+}
+.busca-rapida-topo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.busca-rapida-conteudo > p {
+  margin: 0;
+  padding: 0.75rem;
+}
+.busca-rapida .enter {
+  display: none;
+  color: var(--suave);
+}
+@media (min-width: 640px) {
+  .busca-rapida {
+    margin: 12vh auto auto;
+    max-width: 36rem;
+    height: auto;
+    max-height: 70vh;
+    border: 1px solid var(--borda);
+    border-radius: 16px;
+  }
+  .busca-rapida-conteudo {
+    height: auto;
+    max-height: 70vh;
+  }
+  .busca-rapida li[data-marcada] > .enter {
+    display: block;
+  }
+}

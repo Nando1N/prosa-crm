@@ -11,17 +11,6 @@
 .telefone {
   white-space: nowrap;
 }
-.topo-da-pessoa {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-.topo-da-pessoa .cabecalho {
-  min-width: 0;
-}
-.topo-da-pessoa .cabecalho p {
-  overflow-wrap: anywhere;
-}
 .senha-provisoria {
   display: grid;
   gap: 0.6rem;

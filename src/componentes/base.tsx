@@ -1,28 +1,37 @@
 import Link from "next/link";
 import { type ReactNode, useId } from "react";
 import { type Etapa, ROTULO_ETAPA, ROTULO_TEMPERATURA, type Temperatura } from "@/motor/funil";
+import { CampoDePontos } from "./campo-de-pontos";
+import { IconeDaTemperatura } from "./icones-do-funil";
 import { iniciais } from "./iniciais";
 import { Pontos } from "./marca";
 
 /** As peças que toda tela usa. Tela nova começa por aqui, sem copiar marcação. */
 
-/** O topo da página: voltar, título, uma linha de apoio e a ação principal. */
+/** O topo da página: voltar, avatar, título, uma linha de apoio e a ação principal. */
 export function Cabecalho({
   titulo,
   apoio,
   voltar,
   acao,
+  avatar,
+  destaque = !voltar,
   children,
 }: {
   titulo: ReactNode;
   apoio?: ReactNode;
   voltar?: { href: string; rotulo: string };
   acao?: ReactNode;
+  avatar?: ReactNode;
+  /** A faixa carbono com o campo de pontos. É o padrão das telas do menu. */
+  destaque?: boolean;
   children?: ReactNode;
 }) {
   return (
-    <header className="cabecalho">
-      <div>
+    <header className={destaque ? "cabecalho destaque" : "cabecalho"}>
+      {destaque && <CampoDePontos />}
+      {avatar}
+      <div className="cabecalho-texto">
         {voltar && (
           <Link href={voltar.href} className="voltar">
             ← {voltar.rotulo}
@@ -61,7 +70,7 @@ export function EtiquetaDaEtapa({ etapa }: { etapa: string }) {
 }
 
 export function EtiquetaDaTemperatura({ temperatura }: { temperatura: string }) {
-  return <span className={`etiqueta temperatura-${temperatura}`}>{ROTULO_TEMPERATURA[temperatura as Temperatura]}</span>;
+  return <span className={`etiqueta temperatura-${temperatura}`}><IconeDaTemperatura temperatura={temperatura as Temperatura} />{ROTULO_TEMPERATURA[temperatura as Temperatura]}</span>;
 }
 
 /** As iniciais da pessoa. É enfeite: o nome sempre aparece escrito ao lado ou em `rotulo`. */

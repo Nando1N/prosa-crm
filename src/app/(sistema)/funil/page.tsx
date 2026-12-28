@@ -22,9 +22,11 @@ export default async function Funil() {
       <Cabecalho titulo="Funil" apoio={`${gestor ? "O time todo." : "Os seus clientes."} Fechados e perdidos: últimos 30 dias.`} />
       <QuadroDoFunil
         mudarEtapa={mudarEtapa}
+        pessoas={pessoas?.data ?? []}
         clientes={clientes.map((c) => ({
           id: c.id,
           nome: c.nome,
+          consultorId: c.consultorId,
           detalhe: [c.veiculo, nomes.get(c.consultorId)].filter(Boolean).join(" · "),
           etapa: c.etapa,
           temperatura: c.temperatura,

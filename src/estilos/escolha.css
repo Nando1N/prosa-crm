@@ -1,0 +1,243 @@
+/* A lista de escolha: o botão, a caixa que abre ao lado dele e a folha no celular */
+.escolha {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+/* Guarda o valor para o formulário e segura o recado do navegador quando é obrigatório. */
+.escolha-valor {
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.escolha-botao {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--borda-campo);
+  border-radius: var(--raio-pequeno);
+  background: var(--superficie);
+  color: var(--texto);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--rapido) var(--curva), background var(--rapido) var(--curva);
+}
+.escolha-botao:hover,
+.escolha-botao[aria-expanded="true"] {
+  border-color: var(--destaque);
+}
+.escolha-valor[aria-invalid="true"] + .escolha-botao {
+  border-color: var(--perigo);
+}
+.escolha .avatar {
+  width: 1.75rem;
+  height: 1.75rem;
+  font-size: 0.68rem;
+}
+.escolha-nome {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.escolha-nome small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--suave);
+  font-size: 0.82rem;
+  font-weight: 400;
+}
+.escolha-seta {
+  color: var(--suave);
+  transition: rotate var(--rapido) var(--curva);
+}
+[aria-expanded="true"] > .escolha-seta {
+  rotate: 180deg;
+}
+
+/* Como filtro: um botão compacto, que acende quando há escolha */
+.escolha.filtro {
+  flex: none;
+  max-width: 100%;
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  background: var(--superficie);
+  transition: border-color var(--rapido) var(--curva);
+}
+.escolha.filtro:hover {
+  border-color: var(--borda-campo);
+}
+.filtro > .escolha-botao {
+  gap: 0.45rem;
+  min-height: 2.6rem;
+  padding: 0.3rem 0.85rem;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  font-size: 0.92rem;
+}
+.filtro > .escolha-botao:focus-visible {
+  box-shadow: none;
+}
+.filtro:has(> .escolha-botao:focus-visible) {
+  box-shadow: var(--foco);
+}
+.filtro > .escolha-botao > .escolha-nome {
+  color: inherit;
+}
+.filtro:not([data-ativo]) > .escolha-botao > .icone {
+  color: var(--suave);
+}
+.filtro .escolha-botao .avatar {
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-left: -0.3rem;
+}
+.filtro[data-ativo] {
+  border-color: var(--destaque);
+  background: var(--destaque-suave);
+}
+.filtro[data-ativo] > .escolha-botao {
+  padding-right: 0.2rem;
+  font-weight: 600;
+}
+.escolha-limpar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.4rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.escolha-limpar:hover {
+  color: var(--destaque);
+}
+
+/* A caixa com as opções. No celular ela é uma folha que sobe de baixo. */
+.escolha-caixa {
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: none;
+  max-height: 75dvh;
+  margin: 0;
+  padding: 1rem 0.75rem calc(0.75rem + env(safe-area-inset-bottom));
+  border: 1px solid var(--borda);
+  border-width: 1px 0 0;
+  border-radius: 20px 20px 0 0;
+  background: var(--superficie);
+  color: var(--texto);
+  box-shadow: var(--sombra-alta);
+  font-size: 1rem;
+  font-weight: 400;
+}
+.escolha-caixa:popover-open {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  animation: abrir-folha 220ms var(--curva);
+}
+.escolha-caixa::backdrop {
+  background: rgb(10 11 16 / 45%);
+}
+.escolha-titulo {
+  padding-inline: 0.5rem;
+  font-family: var(--fonte-titulo), var(--fonte-texto), sans-serif;
+}
+.escolha-caixa > p {
+  margin: 0;
+  padding: 0.6rem;
+}
+.escolha-caixa ul,
+.busca-rapida ul {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  outline: none;
+  box-shadow: none;
+}
+.escolha-caixa ul:empty {
+  display: none;
+}
+.escolha-caixa li,
+.busca-rapida li {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 2.9rem;
+  padding: 0.4rem 0.7rem;
+  border-radius: var(--raio-pequeno);
+  cursor: pointer;
+}
+.escolha-caixa li[data-marcada],
+.busca-rapida li[data-marcada] {
+  background: var(--superficie-2);
+}
+.escolha-caixa li[aria-selected="true"] {
+  font-weight: 600;
+}
+.escolha-caixa li > .icone:last-child {
+  color: var(--destaque);
+}
+@media (min-width: 640px) {
+  .escolha-caixa {
+    inset: auto;
+    padding: 0.4rem;
+    border-width: 1px;
+    border-radius: var(--raio);
+    font-size: 0.95rem;
+  }
+  .escolha-caixa:popover-open {
+    animation: chegar 140ms var(--curva);
+  }
+  .escolha-caixa::backdrop {
+    background: none;
+  }
+  .escolha-titulo {
+    display: none;
+  }
+  .escolha-caixa li {
+    min-height: 2.4rem;
+    padding-block: 0.3rem;
+  }
+}
+
+/* A cor de cada etapa e temperatura, no ícone */
+.cor-quente,
+.cor-perdido {
+  color: var(--quente);
+}
+.cor-morno {
+  color: var(--alerta);
+}
+.cor-frio {
+  color: var(--frio);
+}
+.cor-fechado {
+  color: var(--ok);
+}
+.cor-novo,
+.cor-conversando,
+.cor-cotacao_enviada,
+.cor-negociando {
+  color: var(--suave);
+}

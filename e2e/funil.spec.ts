@@ -37,7 +37,7 @@ test("soltar em Perdido pede o motivo, e fechar a folha não muda nada", async (
   const cartao = origem.locator(".cartao-funil").first();
   const nome = await cartao.getByRole("link").innerText();
   await cartao.dragTo(page.getByRole("region", { name: /^Perdido/ }), { targetPosition: { x: 60, y: 60 } });
-  await expect(page.getByRole("dialog").getByLabel("Motivo da perda")).toBeVisible();
+  await expect(page.getByRole("dialog").getByRole("button", { name: /^Motivo da perda/ })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(origem.getByRole("link", { name: nome, exact: true })).toBeVisible();
 });
@@ -48,5 +48,5 @@ test("no celular, uma etapa por vez e o botão Mover", async ({ page }) => {
   await page.getByRole("button", { name: /^Negociando/ }).click();
   await expect(page.getByRole("region")).toHaveCount(1);
   await page.locator(".coluna.visivel .mover").first().click();
-  await expect(page.getByRole("dialog").getByLabel("Etapa")).toHaveValue("negociando");
+  await expect(page.getByRole("dialog").locator('input[name="etapa"]')).toHaveValue("negociando");
 });

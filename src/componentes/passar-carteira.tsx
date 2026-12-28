@@ -1,3 +1,5 @@
+import { Avatar } from "./base";
+import { Escolha } from "./escolha";
 import { type Acao, Campo, Formulario } from "./formulario";
 
 /** Passa os clientes em andamento de uma vez: férias, saída ou carteira cheia demais. */
@@ -6,16 +8,7 @@ export function PassarCarteira({ acao, nome, ativos, destinos }: { acao: Acao; n
   return (
     <Formulario acao={acao} botao="Passar a carteira">
       <Campo rotulo="Novo consultor" dica="Só os clientes em andamento. Fechados e perdidos ficam no histórico desta pessoa.">
-        <select name="para" required defaultValue="">
-          <option value="" disabled>
-            Escolha
-          </option>
-          {destinos.map((d) => (
-            <option key={d.id} value={d.id}>
-              {d.nome}
-            </option>
-          ))}
-        </select>
+        <Escolha rotulo="Novo consultor" name="para" required buscar opcoes={destinos.map((d) => ({ ...d, marca: <Avatar nome={d.nome} /> }))} />
       </Campo>
       <label className="confirma">
         <input type="checkbox" required />

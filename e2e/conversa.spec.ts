@@ -50,14 +50,14 @@ test("Trazer conversa pelo menu sugere o cliente pelo nome que aparece na conver
   await page.getByRole("link", { name: "Trazer conversa" }).click();
   await page.waitForURL(/\/conversa$/);
   await page.locator('textarea[name="conversa"]').fill(conversaCom(nome));
-  await expect(page.getByLabel("De qual cliente é a conversa?")).toHaveValue(id);
+  await expect(page.locator('input[name="cliente"]')).toHaveValue(id);
   await expect(page.getByText("Sugerido pelo nome que aparece na conversa. Confira.")).toBeVisible();
 });
 
 test("conversa de alguém que não é cliente sugere cadastrar, com o nome já preenchido", async ({ page }) => {
   await page.goto("/conversa");
   await page.locator('textarea[name="conversa"]').fill(conversaCom("Cliente Que Não Existe"));
-  await expect(page.getByLabel("De qual cliente é a conversa?")).toHaveValue("novo");
+  await expect(page.locator('input[name="cliente"]')).toHaveValue("novo");
   await expect(page.getByLabel("Nome do cliente novo")).toHaveValue("Cliente Que Não Existe");
 });
 

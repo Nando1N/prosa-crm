@@ -1,10 +1,12 @@
 "use client";
 
-import { CalendarRange } from "lucide-react";
+import { CalendarRange, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useTransition } from "react";
 import { type PeriodoEscolhido, ROTULO_PERIODO, TIPOS_DE_PERIODO } from "@/motor/periodos";
+import { Avatar } from "../base";
+import { Escolha } from "../escolha";
 import { Pontos } from "../marca";
 import { rotuloDaFatia } from "./datas-do-grafico";
 
@@ -80,14 +82,15 @@ export function FiltrosDoPainel({
         </form>
       </details>
       {consultores && (
-        <select key={consultor} className="filtro-consultor" aria-label="Consultor" defaultValue={consultor} onChange={(e) => ir({ ...doPeriodo, consultor: e.target.value })}>
-          <option value="">Time todo</option>
-          {consultores.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.nome}
-            </option>
-          ))}
-        </select>
+        <Escolha
+          estilo="filtro"
+          rotulo="Consultor"
+          buscar
+          icone={<UserRound className="icone" aria-hidden />}
+          opcoes={consultores.map((c) => ({ ...c, marca: <Avatar nome={c.nome} /> }))}
+          valor={consultor}
+          aoEscolher={(id) => ir({ ...doPeriodo, consultor: id })}
+        />
       )}
       <p className="suave" role="status">
         {carregando ? (

@@ -16,10 +16,7 @@ export default async function MeuPerfil() {
   const perfil = await exigirPerfil();
   return (
     <div className="pagina estreita">
-      <div className="topo-da-pessoa">
-        <Avatar nome={perfil.nome} grande />
-        <Cabecalho titulo={perfil.nome} apoio={`${perfil.papel === "gestor" ? "Gestor" : "Consultor"} · ${perfil.email}`} />
-      </div>
+      <Cabecalho avatar={<Avatar nome={perfil.nome} grande />} titulo={perfil.nome} apoio={`${perfil.papel === "gestor" ? "Gestor" : "Consultor"} · ${perfil.email}`} />
       <Cartao titulo="Seus dados">
         <DadosDaPessoa acao={salvarPerfil} pessoa={perfil} />
       </Cartao>

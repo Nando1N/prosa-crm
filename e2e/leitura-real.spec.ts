@@ -81,7 +81,7 @@ test("Trazer conversa pelo menu cria o cliente novo e a IA lê", async ({ page }
   await clienteNovo(page, "Só para entrar");
   await page.goto("/conversa");
   await page.getByRole("button", { name: "Usar uma conversa de exemplo" }).click();
-  await expect(page.getByLabel("De qual cliente é a conversa?")).toHaveValue("novo");
+  await expect(page.locator('input[name="cliente"]')).toHaveValue("novo");
   await expect(page.getByLabel("Nome do cliente novo")).toHaveValue("Sofia");
   await page.getByLabel("Nome do cliente novo").fill(`Sofia Andrade ${Date.now()}`);
   await page.getByRole("button", { name: "Salvar e ler" }).click();

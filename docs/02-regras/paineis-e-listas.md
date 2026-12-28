@@ -47,5 +47,7 @@ Cada aviso diz o que é, a prova em número e leva à lista já filtrada. Sem pr
 
 - Busca por nome, cidade, veículo e objeção, sem ligar para acento; telefone, a partir de 4 dígitos, com ou sem máscara.
 - Filtros somam: etapa, temperatura, situação (retorno atrasado, hoje, esfriando, sem próximo contato) e, para o gestor, consultor. Situação olha só clientes ativos.
+- Cada opção de filtro mostra quantos clientes traria com os outros filtros valendo (`contarFiltros`).
+- A busca rápida (Ctrl+K) usa a mesma busca, mostra até 6 e põe primeiro quem tem o nome começando pelo que foi escrito.
 - Ordens: mexidos há pouco, próximo contato (sem data no fim), mais tempo parados (decididos no fim) e nome. São 25 por página.
 - O filtro roda no servidor do app, sobre os clientes que a RLS deixa ver. Serve bem até alguns milhares de fichas; acima disso, a busca deve ir para o banco.

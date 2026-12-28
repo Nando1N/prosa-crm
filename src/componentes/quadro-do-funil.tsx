@@ -1,14 +1,18 @@
 "use client";
 
-import { ArrowRightLeft, X } from "lucide-react";
+import { ArrowRightLeft, UserRound, X } from "lucide-react";
 import Link from "next/link";
 import { type DragEvent, startTransition, useEffect, useOptimistic, useRef, useState } from "react";
 import { ETAPAS, type Etapa, estaAtiva, ROTULO_ETAPA, type Temperatura } from "@/motor/funil";
-import { EtiquetaDaTemperatura } from "./base";
+import { semAcento } from "@/motor/lista-de-clientes";
+import { Avatar, EtiquetaDaTemperatura } from "./base";
+import { CampoDeBusca } from "./campo-de-busca";
+import { Escolha } from "./escolha";
 import type { Acao } from "./formulario";
+import { IconeDaEtapa } from "./icones-do-funil";
 import { MudarEtapa } from "./mudar-etapa";
 
-export type CartaoDoFunil = { id: string; nome: string; detalhe: string; etapa: Etapa; temperatura: Temperatura; esfriando: boolean };
+export type CartaoDoFunil = { id: string; nome: string; consultorId: string; detalhe: string; etapa: Etapa; temperatura: Temperatura; esfriando: boolean };
 type AcaoDaEtapa = (id: string, ...resto: Parameters<Acao>) => ReturnType<Acao>;
 type Aviso = { texto: string; erro?: boolean; desfazer?: { cliente: CartaoDoFunil; etapa: Etapa } };
 
@@ -42,8 +46,13 @@ function Cartao({ cliente, aoMover, ...arrasto }: { cliente: CartaoDoFunil; aoMo
  * Mover. Entre etapas ativas a mudança é na hora, com Desfazer. Fechado e Perdido pedem
  * confirmação, e os clientes decididos só reabrem pela ficha.
  */
-export function QuadroDoFunil({ clientes, mudarEtapa }: { clientes: CartaoDoFunil[]; mudarEtapa: AcaoDaEtapa }) {
-  const [lista, moverNaTela] = useOptimistic(clientes, (atual, m: { id: string; etapa: Etapa }) => atual.map((c) => (c.id === m.id ? { ...c, etapa: m.etapa } : c)));
+export function QuadroDoFunil({ clientes, pessoas, mudarEtapa }: { clientes: CartaoDoFunil[]; pessoas: { id: string; nome: string }[]; mudarEtapa: AcaoDaEtapa }) {
+  const [todos, moverNaTela] = useOptimistic(clientes, (atual, m: { id: string; etapa: Etapa }) => atual.map((c) => (c.id === m.id ? { ...c, etapa: m.etapa } : c)));
+  const [texto, setTexto] = useState("");
+  const [consultor, setConsultor] = useState("");
+  const termo = semAcento(texto.trim());
+  const lista = todos.filter((c) => (!consultor || c.consultorId === consultor) && (!termo || semAcento(`${c.nome} ${c.detalhe}`).includes(termo)));
+  const filtrado = termo !== "" || consultor !== "";
   const [visivel, setVisivel] = useState<Etapa>("novo");
   const [arrastado, setArrastado] = useState<CartaoDoFunil | null>(null);
   const [alvo, setAlvo] = useState<Etapa | null>(null);
@@ -83,6 +92,20 @@ export function QuadroDoFunil({ clientes, mudarEtapa }: { clientes: CartaoDoFuni
 
   return (
     <>
+      <search className="busca-do-funil">
+        <CampoDeBusca rotulo="Buscar no funil por nome ou veículo" placeholder="Buscar por nome ou veículo" value={texto} aoMudar={setTexto} />
+        {pessoas.length > 0 && (
+          <Escolha
+            estilo="filtro"
+            rotulo="Consultor"
+            buscar
+            icone={<UserRound className="icone" aria-hidden />}
+            opcoes={pessoas.map((p) => ({ ...p, marca: <Avatar nome={p.nome} />, total: todos.filter((c) => c.consultorId === p.id).length }))}
+            valor={consultor}
+            aoEscolher={setConsultor}
+          />
+        )}
+      </search>
       <div className="etapas-do-celular" role="group" aria-label="Etapa mostrada">
         {ETAPAS.map((e) => (
           <button key={e} type="button" aria-pressed={visivel === e} onClick={() => setVisivel(e)}>
@@ -112,10 +135,14 @@ export function QuadroDoFunil({ clientes, mudarEtapa }: { clientes: CartaoDoFuni
               }}
             >
               <h2 id={`coluna-${etapa}`}>
-                {ROTULO_ETAPA[etapa]} <span className="contador">{daEtapa.length}</span>
+                <span className="coluna-nome">
+                  <IconeDaEtapa etapa={etapa} />
+                  {ROTULO_ETAPA[etapa]}
+                </span>{" "}
+                <span className="contador">{daEtapa.length}</span>
               </h2>
               {daEtapa.length === 0 ? (
-                <p className="suave">{arrastado ? "Solte aqui." : "Ninguém aqui."}</p>
+                <p className="suave">{arrastado ? "Solte aqui." : filtrado ? "Ninguém com esse filtro." : "Ninguém aqui."}</p>
               ) : (
                 <ul>
                   {daEtapa.slice(0, MAXIMO_POR_COLUNA).map((c) => (

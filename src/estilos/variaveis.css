@@ -18,6 +18,15 @@
   --moldura-suave: #b4b4bb;
   --moldura-borda: #2f2f34;
 
+  /* Os pontos do fundo da marca, sempre sobre carbono. */
+  --ponto: #35353b;
+  --ponto-claro: #f7f4ef;
+
+  /* A faixa do topo das telas: no escuro, um tom acima do fundo para aparecer. */
+  --faixa: light-dark(#0f0f12, #18181c);
+  --faixa-borda: light-dark(#0f0f12, #2f2f34);
+  --trama: light-dark(#e6e0d5, #1d1d21);
+
   --fundo: light-dark(#f7f4ef, #0f0f12);
   --superficie: light-dark(#ffffff, #1a1a1e);
   --superficie-2: light-dark(#f0ece5, #2a2a2e);

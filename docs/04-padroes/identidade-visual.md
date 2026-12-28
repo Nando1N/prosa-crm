@@ -19,7 +19,7 @@ atualizado: 2026-12-28
 
 - As letras usam a cor do texto em volta; o balão e o ponto final são sempre laranja.
 - **Respiro:** o diâmetro de um ponto do símbolo, no mínimo, em todos os lados.
-- **Tamanho mínimo:** logo com 24 px de altura, símbolo com 16 px. Abaixo de 32 px, use o `favicon.svg`, que tem os pontos maiores.
+- **Tamanho mínimo:** logo com 24 px de altura, símbolo com 16 px. Abaixo de 32 px, use o `favicon.svg`, sem fundo: os pontos ficam brancos ou carbono conforme o tema do navegador.
 - **Nunca:** redesenhar, inclinar, esticar, trocar cores, pôr sombra, brilho ou degradê, nem escrever o nome com outra fonte.
 
 ## Cores
@@ -38,6 +38,30 @@ Toda cor é variável em `globals.css`. Nenhum componente escreve hexadecimal.
 - **Laranja da marca nunca é texto no fundo claro** (contraste 2,6) nem recebe texto branco pequeno (2,9).
 - **Laranja nunca é estado.** Quente é vermelho; morno, âmbar; frio, azul.
 
+## Fundos
+
+O fundo da marca é uma **grade de pontos**, os mesmos do símbolo. Nada de foto, degradê ou brilho.
+
+| Onde | Como |
+|---|---|
+| Entrar | `<CampoDePontos conversa />`: balões se formam na grade, um pergunta e outro responde, e os pontos sobem perto do mouse |
+| Topo das telas do menu | `<Cabecalho>` em faixa carbono: um balão se desenha uma vez, no primeiro vão livre, e para |
+| Fundo da página | trama de pontos parada, quase da cor do fundo (`--trama`) |
+
+- Ponto nunca passa por trás de texto: marque o bloco com `data-calma`.
+- Tela aberta de dentro de outra (a ficha, por exemplo) não tem a faixa: ali o assunto é o cliente.
+
+## Ícones
+
+Lucide, sempre com o texto ao lado ou `aria-label`. Etapa e temperatura têm um desenho só no app inteiro, em `icones-do-funil.tsx`.
+
+## Busca, filtros e escolhas
+
+- Nada de `<select>` do navegador: use `<Escolha>`. Lista de pessoas ou clientes leva `buscar`, para digitar o nome.
+- Filtro é `estilo="filtro"`: apagado mostra o assunto; aceso mostra a escolha, com um **X** para tirar.
+- Todo campo de busca é `<CampoDeBusca>`. Enquanto procura, os três pontos ficam no lugar da lupa, e nada muda de lugar.
+- Escolha com muitos resultados mostra quantos itens cada opção traz.
+
 ## Tipografia
 
 Manrope 700 e 800 nos títulos e números grandes; Inter 400 a 700 no resto. Nada abaixo de 0,72 rem, e só nos rótulos da barra de baixo.
@@ -53,6 +77,7 @@ Manrope 700 e 800 nos títulos e números grandes; Inter 400 a 700 no resto. Nad
 
 - De 100 a 250 ms, com a curva `--curva`.
 - `<Pontos />` acompanha "Um instante" quando algo está sendo processado. Nunca como enfeite.
+- Movimento contínuo só na tela de entrar, com botão para parar.
 - Quem pede menos movimento no aparelho não recebe animação.
 
 ## Antes de dar uma tela por pronta

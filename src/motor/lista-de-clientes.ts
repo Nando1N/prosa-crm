@@ -59,7 +59,8 @@ export function lerFiltros(parametros: Record<string, string | string[] | undefi
   };
 }
 
-const semAcento = (t: string) => t.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+/** Para comparar textos sem ligar para acento nem maiúscula. */
+export const semAcento = (t: string) => t.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
 /** Nome, cidade, veículo ou objeção, sem ligar para acento; ou 4 dígitos ou mais do telefone. */
 function combina(c: ClienteDaLista, q: string): boolean {
@@ -97,19 +98,37 @@ function comparador(ordem: Ordem, hoje: Dia): (a: ClienteDaLista, b: ClienteDaLi
   }
 }
 
+function passa(c: ClienteDaLista, f: FiltrosDaLista, hoje: Dia): boolean {
+  return (
+    (!f.etapa || c.etapa === f.etapa) &&
+    (!f.temperatura || c.temperatura === f.temperatura) &&
+    (!f.consultor || c.consultorId === f.consultor) &&
+    (!f.situacao || naSituacao(c, f.situacao, hoje)) &&
+    (!f.q || combina(c, f.q))
+  );
+}
+
+export type ContagemDosFiltros = Record<"etapa" | "temperatura" | "situacao" | "consultor", Record<string, number>>;
+
+/** Quantos clientes cada opção traria se fosse escolhida agora, com os outros filtros valendo. */
+export function contarFiltros(todos: ClienteDaLista[], f: FiltrosDaLista, hoje: Dia): ContagemDosFiltros {
+  const contar = (nome: keyof ContagemDosFiltros, valores: (c: ClienteDaLista) => string[]) => {
+    const total: Record<string, number> = {};
+    for (const c of todos) if (passa(c, { ...f, [nome]: "" }, hoje)) for (const v of valores(c)) total[v] = (total[v] ?? 0) + 1;
+    return total;
+  };
+  return {
+    etapa: contar("etapa", (c) => [c.etapa]),
+    temperatura: contar("temperatura", (c) => [c.temperatura]),
+    situacao: contar("situacao", (c) => SITUACOES.filter((s) => naSituacao(c, s, hoje))),
+    consultor: contar("consultor", (c) => [c.consultorId]),
+  };
+}
+
 export type PaginaDeClientes<C> = { clientes: C[]; total: number; pagina: number; paginas: number };
 
 export function listarClientes<C extends ClienteDaLista>(todos: C[], f: FiltrosDaLista, hoje: Dia): PaginaDeClientes<C> {
-  const achados = todos
-    .filter(
-      (c) =>
-        (!f.etapa || c.etapa === f.etapa) &&
-        (!f.temperatura || c.temperatura === f.temperatura) &&
-        (!f.consultor || c.consultorId === f.consultor) &&
-        (!f.situacao || naSituacao(c, f.situacao, hoje)) &&
-        (!f.q || combina(c, f.q)),
-    )
-    .sort(comparador(f.ordem, hoje));
+  const achados = todos.filter((c) => passa(c, f, hoje)).sort(comparador(f.ordem, hoje));
   const paginas = Math.max(1, Math.ceil(achados.length / POR_PAGINA));
   const pagina = Math.min(f.pagina, paginas);
   return { clientes: achados.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA), total: achados.length, pagina, paginas };

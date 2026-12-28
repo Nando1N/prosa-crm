@@ -1,0 +1,75 @@
+/* O topo das telas. Em destaque: faixa carbono com o campo de pontos. */
+.cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.cabecalho h1 {
+  font-size: clamp(1.5rem, 4vw, 2rem);
+}
+.cabecalho p {
+  margin: 0.25rem 0 0;
+}
+.cabecalho .etiquetas {
+  margin-top: 0.5rem;
+}
+.cabecalho p:first-letter {
+  text-transform: uppercase;
+}
+.cabecalho-texto {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+.cabecalho-texto p {
+  overflow-wrap: anywhere;
+}
+.cabecalho.destaque {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  align-items: center;
+  padding: 1.5rem;
+  border: 1px solid var(--faixa-borda);
+  border-radius: 16px;
+  background: var(--faixa);
+  color: var(--moldura-texto);
+}
+.cabecalho.destaque .suave,
+.cabecalho.destaque .voltar {
+  color: var(--moldura-suave);
+}
+.cabecalho.destaque .voltar:hover {
+  color: var(--moldura-texto);
+}
+.cabecalho.destaque .avatar {
+  background: var(--laranja);
+  color: var(--moldura);
+}
+.cabecalho.destaque :focus-visible {
+  box-shadow: 0 0 0 2px var(--moldura), 0 0 0 4px var(--laranja);
+}
+/* No celular a faixa emenda na barra de cima; com um aviso no topo, fica solta. */
+@media (max-width: 959px) {
+  .cabecalho.destaque {
+    padding: 1.25rem 1rem;
+  }
+  main#conteudo > .pagina:first-child > .cabecalho.destaque {
+    margin: calc(-1 * clamp(1rem, 3vw, 2rem)) calc(-1 * clamp(0.75rem, 3vw, 2rem)) 0;
+    padding: 0.75rem clamp(0.75rem, 3vw, 2rem) 1.5rem;
+    border: 0;
+    border-radius: 0 0 20px 20px;
+    background: var(--moldura);
+  }
+}
+
+/* O campo de pontos ocupa o bloco onde está, atrás de tudo. */
+.campo-de-pontos {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}

@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   title: "Prosa · o CRM que entende suas conversas",
   description: "Você conversa no WhatsApp, o Prosa organiza e diz o próximo passo. Dados fictícios.",
   applicationName: "prosa.",
-  icons: { icon: "/brand/icons/favicon.svg", apple: "/brand/icons/apple-icon.png" },
+  icons: { icon: "/brand/icons/favicon.svg?v=2", apple: "/brand/icons/apple-icon.png" },
 };
 
 export const viewport: Viewport = {

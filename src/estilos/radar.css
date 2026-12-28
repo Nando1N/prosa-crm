@@ -22,10 +22,14 @@
   align-content: start;
   min-width: 0;
 }
-.numero .icone {
-  color: var(--suave);
-  width: 1.1rem;
-  height: 1.1rem;
+.numero > .icone {
+  width: 2.1rem;
+  height: 2.1rem;
+  margin-bottom: 0.35rem;
+  padding: 0.5rem;
+  border-radius: 10px;
+  background: var(--destaque-suave);
+  color: var(--destaque);
 }
 .numero strong {
   font-family: var(--fonte-titulo), system-ui, sans-serif;

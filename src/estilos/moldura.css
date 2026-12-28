@@ -21,6 +21,9 @@
   gap: 0.2em;
   align-items: center;
 }
+p > .pontos {
+  margin-inline-start: 0.4em;
+}
 .pontos span {
   width: 0.32em;
   height: 0.32em;
@@ -163,6 +166,7 @@
   font-weight: 600;
 }
 .navegacao .navegacao-marca,
+.navegacao .abrir-busca,
 .navegacao .navegacao-rodape {
   display: none;
 }
@@ -224,6 +228,10 @@ main#conteudo {
     background: none;
     display: block;
     padding: 0.35rem 0.6rem;
+  }
+  .navegacao .abrir-busca {
+    display: flex;
+    margin-bottom: -0.5rem;
   }
   .navegacao ul {
     grid-auto-flow: row;
@@ -387,26 +395,6 @@ main#conteudo {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
-}
-
-.cabecalho {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-.cabecalho h1 {
-  font-size: clamp(1.5rem, 4vw, 2rem);
-}
-.cabecalho p {
-  margin: 0.25rem 0 0;
-}
-.cabecalho .etiquetas {
-  margin-top: 0.5rem;
-}
-.cabecalho p:first-letter {
-  text-transform: uppercase;
 }
 
 .cartao {
