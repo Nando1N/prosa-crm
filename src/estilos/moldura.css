@@ -95,6 +95,10 @@ p > .pontos {
   border-radius: 50%;
   text-decoration: none;
 }
+/* Com o perfil aberto, o fundo do item é o mesmo do círculo: o círculo clareia. */
+.quem[aria-current="page"] .avatar {
+  background: var(--moldura-borda);
+}
 .quem-nome {
   display: flex;
   flex-direction: column;
@@ -215,7 +219,9 @@ main#conteudo {
     top: 0;
     inset: auto;
     height: 100dvh;
+    overflow-y: auto;
     border-top: none;
+    border-right: 1px solid var(--moldura-borda);
     background: var(--moldura);
     color: var(--moldura-texto);
     display: flex;

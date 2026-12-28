@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Demora } from "./demora";
 
 /** O desenho de cada tela enquanto os dados chegam: mesmo lugar e tamanho do conteúdo, para nada pular. */
 
@@ -17,6 +18,7 @@ function Base({ children, destaque = true }: { children: ReactNode; destaque?: b
           <Linha largura="min(20rem, 80%)" />
         </div>
       </div>
+      <Demora />
       {children}
     </div>
   );
