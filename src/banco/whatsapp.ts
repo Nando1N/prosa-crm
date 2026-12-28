@@ -9,7 +9,7 @@ import { type Cota, type Leitor, leitorDeVerdade, lerConversa, type ResultadoDaL
 import type { Database } from "./tipos";
 import { soCumprimento } from "@/motor/assistente";
 import { triarComIa } from "@/ia/triar";
-import { type Assunto, decidirTriagem, HORAS_PARA_ZERAR_A_TRIAGEM, MENSAGENS_DA_TRIAGEM, primeiroNomeDoContato, textoDaTriagem, TRIAGENS_COM_IA_POR_NUMERO, triarPorRegra } from "@/motor/triagem";
+import { type Assunto, decidirTriagem, HORAS_PARA_ZERAR_A_TRIAGEM, MENSAGENS_DA_TRIAGEM, pedeParaApagar, primeiroNomeDoContato, textoDaTriagem, textoDeApagado, TRIAGENS_COM_IA_POR_NUMERO, triarPorRegra } from "@/motor/triagem";
 import { atualizarFipeDoCliente, type Buscar } from "./fipe";
 import { assistenteResponde, type Digitando, type Enviar, type ResultadoDoAssistente } from "./envio";
 
@@ -235,6 +235,14 @@ export async function receberDoWhatsapp(
     }
 
     let cliente = await acharCliente(banco, m);
+    // LGPD: "apagar meus dados" apaga o cliente (conversas, leituras e histórico vão junto) e o contato da triagem.
+    if (m.tipo === "texto" && m.texto && pedeParaApagar(m.texto)) {
+      if (cliente) await banco.from("clientes").delete().eq("id", cliente.id);
+      await banco.from("contatos_whatsapp").delete().eq("wa_id", m.waId);
+      if (opcoes.assistente) await opcoes.assistente.enviar(m.waId, textoDeApagado(primeiroNomeDoContato(m.nomeDoPerfil)));
+      resultados.push({ tipo: "ignorada", wamid: m.wamid, motivo: "pediu para apagar os dados" });
+      continue;
+    }
     let novo = false;
     let anteriores: MensagemDaTriagem[] = [];
     if (!cliente) {
@@ -331,4 +339,18 @@ export function baixarDaMeta(token: string): BaixarMidia {
     if (bytes.length > TAMANHO_MAXIMO_AUDIO) return null;
     return { base64: bytes.toString("base64"), tipo: (mime_type ?? "audio/ogg").split(";")[0]!.trim() };
   };
+}
+
+/**
+ * LGPD: prazo de guarda. O resumo dos avisos da Meta some em 7 dias; o contato de quem
+ * nunca virou cliente (triagem, outro assunto, spam, golpe, SAIR) some depois de 30 dias
+ * sem mensagem. Roda a cada aviso do webhook; com o índice por data, custa pouco.
+ */
+export async function limparGuardados(banco: BancoDoServidor, agora = new Date()): Promise<void> {
+  const dias = (n: number) => new Date(agora.getTime() - n * 86_400_000).toISOString();
+  const [eventos, contatos] = await Promise.all([
+    banco.from("whatsapp_eventos").delete().lt("recebido_em", dias(7)),
+    banco.from("contatos_whatsapp").delete().lt("ultima_em", dias(30)),
+  ]);
+  if (eventos.error || contatos.error) console.error("Limpeza do WhatsApp:", eventos.error?.code ?? contatos.error?.code);
 }

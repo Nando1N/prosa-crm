@@ -1,8 +1,31 @@
 import type { NextConfig } from "next";
 
-const CABECALHOS = {
+const DEV = process.env.NODE_ENV !== "production";
+
+/**
+ * Só carrega script, estilo, imagem e conexão do próprio site e do Supabase. O Next põe
+ * scripts inline na página, por isso o 'unsafe-inline'; script de outro domínio não roda.
+ * Em desenvolvimento o Next precisa de eval para recarregar a tela.
+ */
+const CSP = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${DEV ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https://*.supabase.co",
+  "font-src 'self' data:",
+  `connect-src 'self' https://*.supabase.co wss://*.supabase.co${DEV ? " ws://localhost:*" : ""}`,
+  "media-src 'self' blob:",
+  "worker-src 'self' blob:",
   // Ninguém coloca o sistema dentro de outra página para roubar clique ou formulário.
-  "Content-Security-Policy": "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'",
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "object-src 'none'",
+  "form-action 'self'",
+].join("; ");
+
+const CABECALHOS = {
+  "Content-Security-Policy": CSP,
+  "Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload",
   "X-Frame-Options": "DENY",
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "strict-origin-when-cross-origin",

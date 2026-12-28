@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { decidirTriagem, primeiroNomeDoContato, RESPOSTAS_DA_TRIAGEM, textoDaTriagem, triarPorRegra } from "./triagem";
+import { decidirTriagem, pedeParaApagar, primeiroNomeDoContato, RESPOSTAS_DA_TRIAGEM, textoDaTriagem, textoDeApagado, triarPorRegra } from "./triagem";
 
 describe("RN-37 · triagem por regra, sem gastar a IA", () => {
   it.each([
@@ -140,5 +140,13 @@ describe("RN-37 · nome do perfil vira saudação só se parecer nome", () => {
     [null, null],
   ])("%s → %s", (perfil, esperado) => {
     expect(primeiroNomeDoContato(perfil)).toBe(esperado);
+  });
+
+  it("LGPD: reconhece o pedido para apagar os dados", () => {
+    expect(pedeParaApagar("quero apagar meus dados")).toBe(true);
+    expect(pedeParaApagar("Por favor, excluam meu cadastro")).toBe(true);
+    expect(pedeParaApagar("LGPD")).toBe(true);
+    expect(pedeParaApagar("apaguei a mensagem sem querer")).toBe(false);
+    expect(textoDeApagado("Ana")).toContain("apagamos o seu cadastro");
   });
 });
