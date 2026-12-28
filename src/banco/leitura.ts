@@ -78,7 +78,7 @@ export async function guardarConversa(banco: Banco, entrada: {
   if (mensagens.length === 0) {
     return {
       tipo: "erro",
-      erro: "Não encontrei mensagens do WhatsApp neste texto. Cole a conversa com data e hora, ou use Anotar para escrever com suas palavras.",
+      erro: "Não encontrei mensagens do WhatsApp neste texto. Cole a conversa com data e hora, ou use Contar ao Prosa para escrever com suas palavras.",
     };
   }
 
@@ -157,7 +157,7 @@ export async function guardarAudio(banco: Banco, entrada: {
   const cota = cotaDe(banco, leitor);
   const restantes = await cota.consumir(leitor.limite);
   if (restantes === null) return { tipo: "erro", erro: "Não foi possível conferir o limite de leituras." };
-  if (restantes < 0) return { tipo: "erro", erro: `Você já usou as ${leitor.limite} leituras de hoje. Tente o áudio amanhã ou escreva uma anotação.` };
+  if (restantes < 0) return { tipo: "erro", erro: `Você já usou as ${leitor.limite} leituras de hoje. Tente o áudio amanhã ou escreva em Contar ao Prosa.` };
 
   const transcricao = await transcreverComIa(leitor.chamar, leitor.modelos, entrada.audio);
   if (!transcricao.ok) {
@@ -171,33 +171,68 @@ export async function guardarAudio(banco: Banco, entrada: {
 
   // O consultor do cliente, e não quem enviou: o gestor também pode trazer um áudio.
   const nomeDoConsultor = cliente.consultor?.nome ?? entrada.nomeDoConsultor;
-  const autor = (entrada.quemFala === "consultor" ? nomeDoConsultor : cliente.nome).slice(0, 120);
-  const mensagem = { enviadaEm: new Date().toISOString(), autor, texto: transcricao.resposta, tipo: "texto" as const };
-  const [comImpressao] = imprimir(entrada.clienteId, [mensagem]);
+  const autor = entrada.quemFala === "consultor" ? nomeDoConsultor : cliente.nome;
+  const salvo = await gravarUmaMensagem(banco, { perfilId: entrada.perfilId, clienteId: entrada.clienteId, origem: "audio", autor, lado: entrada.quemFala, texto: transcricao.resposta });
+  if (!salvo.ok) return { tipo: "erro", erro: salvo.erro === "conversa" ? "A transcrição ficou pronta, mas não foi possível salvá-la. Tente de novo." : "A transcrição foi salva, mas não entrou no histórico. Tente de novo." };
+  return { tipo: "salva", conversaId: salvo.conversaId, leitura: await lerConversa(banco, salvo.conversaId, leitor) };
+}
 
+/**
+ * RN-29: Contar ao Prosa. O consultor escreve com as palavras dele como foi
+ * uma ligação ou visita; o relato vira uma mensagem do consultor e passa pela
+ * mesma leitura de qualquer conversa (prova, confirmação, desfazer). Sem IA,
+ * o relato fica no histórico como Não lida (RN-19).
+ */
+export async function guardarRelato(banco: Banco, entrada: {
+  perfilId: string;
+  clienteId: string;
+  texto: string;
+  nomeDoConsultor: string;
+}, leitor: Leitor = leitorDeVerdade()): Promise<ResultadoDaConversa> {
+  const texto = entrada.texto.trim();
+  if (!texto) return { tipo: "erro", erro: "Conte como foi." };
+  if (texto.length > 2000) return { tipo: "erro", erro: "Use no máximo 2.000 caracteres." };
+  const { data: cliente } = await banco
+    .from("clientes")
+    .select("id, consultor:perfis!clientes_consultor_id_fkey(nome)")
+    .eq("id", entrada.clienteId)
+    .maybeSingle();
+  if (!cliente) return { tipo: "erro", erro: "Cliente não encontrado." };
+  const autor = cliente.consultor?.nome ?? entrada.nomeDoConsultor;
+  const salvo = await gravarUmaMensagem(banco, { perfilId: entrada.perfilId, clienteId: entrada.clienteId, origem: "anotacao", autor, lado: "consultor", texto });
+  if (!salvo.ok) return { tipo: "erro", erro: "Não foi possível guardar agora. Tente de novo." };
+  return { tipo: "salva", conversaId: salvo.conversaId, leitura: await lerConversa(banco, salvo.conversaId, leitor) };
+}
+
+/** Uma conversa de uma mensagem só (áudio ou relato), pronta para ler. */
+async function gravarUmaMensagem(
+  banco: Banco,
+  m: { perfilId: string; clienteId: string; origem: "audio" | "anotacao"; autor: string; lado: "consultor" | "cliente"; texto: string },
+): Promise<{ ok: true; conversaId: string } | { ok: false; erro: "conversa" | "mensagem" }> {
+  const mensagem = { enviadaEm: new Date().toISOString(), autor: m.autor.slice(0, 120), texto: m.texto, tipo: "texto" as const };
+  const [comImpressao] = imprimir(m.clienteId, [mensagem]);
   const { data: conversa, error: erroConversa } = await banco
     .from("conversas")
-    .insert({ cliente_id: entrada.clienteId, autor_id: entrada.perfilId, origem: "audio", texto: transcricao.resposta, situacao: "nao_lida" })
+    .insert({ cliente_id: m.clienteId, autor_id: m.perfilId, origem: m.origem, texto: m.texto, situacao: "nao_lida" })
     .select("id")
     .single();
-  if (erroConversa || !conversa) return { tipo: "erro", erro: "A transcrição ficou pronta, mas não foi possível salvá-la. Tente de novo." };
-
+  if (erroConversa || !conversa) return { ok: false, erro: "conversa" };
   const { error: erroMensagem } = await banco.from("mensagens").insert({
     conversa_id: conversa.id,
-    cliente_id: entrada.clienteId,
+    cliente_id: m.clienteId,
     enviada_em: mensagem.enviadaEm,
-    autor_nome: autor,
-    lado: entrada.quemFala,
-    texto: mensagem.texto,
+    autor_nome: mensagem.autor,
+    lado: m.lado,
+    texto: m.texto,
     tipo: "texto",
     impressao: comImpressao!.impressao,
   });
   if (erroMensagem) {
-    console.error("Erro ao gravar a transcrição:", erroMensagem.message);
-    return { tipo: "erro", erro: "A transcrição foi salva, mas não entrou no histórico. Tente de novo." };
+    console.error("Erro ao gravar a mensagem:", erroMensagem.message);
+    await banco.from("conversas").delete().eq("id", conversa.id);
+    return { ok: false, erro: "mensagem" };
   }
-
-  return { tipo: "salva", conversaId: conversa.id, leitura: await lerConversa(banco, conversa.id, leitor) };
+  return { ok: true, conversaId: conversa.id };
 }
 
 /** Lê com a IA uma conversa já salva. Também é o "Ler de novo" (RN-19). */

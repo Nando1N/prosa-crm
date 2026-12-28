@@ -111,20 +111,6 @@ export async function registrarContato(id: string, mensagem: string): Promise<{ 
   return { ok: true };
 }
 
-/** Anotação à mão: uma ligação, uma visita. Conta como conversa para o esfriando. */
-export async function anotar(id: string, _: Retorno, dados: FormData): Promise<Retorno> {
-  const perfil = await exigirPerfil();
-  const texto = String(dados.get("texto") ?? "").trim();
-  if (!texto) return { erro: "Escreva a anotação.", campo: "texto" };
-  if (texto.length > 2000) return { erro: "Use no máximo 2.000 caracteres.", campo: "texto" };
-  const banco = await bancoDoUsuario();
-  const { error } = await banco.from("conversas").insert({ cliente_id: id, autor_id: perfil.id, origem: "anotacao", texto, situacao: "lida" });
-  if (error) return erroDoBanco(error);
-  revalidatePath(`/clientes/${id}`);
-  revalidatePath("/");
-  return { ok: "Anotação guardada." };
-}
-
 /** RN-02: o gestor passa o cliente para outro consultor ativo. O gatilho registra no histórico. */
 export async function transferirCliente(id: string, _: Retorno, dados: FormData): Promise<Retorno> {
   await exigirGestor();
