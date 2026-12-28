@@ -1425,3 +1425,9 @@ fieldset.campo {
   color: var(--alerta);
   font-size: 0.78rem;
 }
+
+/* RN-28: o valor FIPE na ficha. */
+.fipe-valor strong {
+  font-size: 1.35rem;
+  font-variant-numeric: tabular-nums;
+}

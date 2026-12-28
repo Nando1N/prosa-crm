@@ -141,14 +141,21 @@ describe("RN-26: o assistente responde", () => {
     expect(eventos).toHaveLength(1);
   });
 
-  it("com modelo, ano e cidade na ficha, responde e passa para o consultor cotar", async () => {
-    const c = await novoCliente({ veiculo_modelo: "Corolla", veiculo_ano: 2022, cidade: "Ribeirão Preto" });
-    const r = await assistenteResponde(
-      servidor,
-      { clienteId: c.id, wamid: "wamid.d", texto: "e aí, consegue fazer?" },
-      { leitor: leitor([respostaDaIa("Consigo sim! Já passo seus dados.")]), cota, enviar: meta(), digitando: semDigitar, ligadoNaEquipe: true },
-    );
-    expect(r).toMatchObject({ tipo: "respondeu", passou: true, motivo: "Pronto para cotar." });
+  it("com modelo, ano e cidade na ficha: sem IA, diz o valor FIPE e passa para o consultor cotar", async () => {
+    const c = await novoCliente({
+      veiculo_modelo: "Corolla",
+      veiculo_ano: 2022,
+      cidade: "Ribeirão Preto",
+      fipe_minimo: 112000,
+      fipe_maximo: 129077,
+      fipe_referencia: "dezembro de 2026",
+    });
+    const l = leitor([]);
+    const enviar = meta();
+    const r = await assistenteResponde(servidor, { clienteId: c.id, wamid: "wamid.d", texto: "e aí, consegue fazer?" }, { leitor: l, cota, enviar, digitando: semDigitar, ligadoNaEquipe: true });
+    expect(r).toMatchObject({ tipo: "respondeu", passou: true, motivo: "Pronto para cotar.", deIa: false });
+    expect(l.chamadas).toBe(0);
+    expect(enviar.enviadas[0]!.texto.replace(/\s/g, " ")).toContain("Pela tabela FIPE de dezembro de 2026, o seu Corolla 2022 vale de R$ 112.000 a R$ 129.077");
     expect((await atendimento(c.id)).atendimento).toBe("consultor");
   });
 
@@ -184,7 +191,7 @@ describe("RN-26: o assistente responde", () => {
   it("mensagem nova pelo webhook: lê, preenche a ficha e o assistente responde depois", async () => {
     const RESPOSTA = readFileSync(join(__dirname, "..", "ia", "__respostas__", "onix-valida.json"), "utf8").replace("2027-01-01", somarDias(hoje, 5));
     const enviar = meta();
-    const l = leitor([RESPOSTA, respostaDaIa("Show! Já anotei tudo, o consultor te manda a proposta.")]);
+    const l = leitor([RESPOSTA]);
     const [r] = await receberDoWhatsapp(
       servidor,
       [
@@ -205,7 +212,8 @@ describe("RN-26: o assistente responde", () => {
     if (r?.tipo !== "recebida") return;
     expect(r.leitura?.tipo).toBe("lida");
     expect(r.assistente).toMatchObject({ tipo: "respondeu", passou: true });
-    expect(l.chamadas).toBe(2);
+    // A leitura preencheu Onix 2019 e Campinas: a ficha está pronta para cotar e a IA não é chamada de novo.
+    expect(l.chamadas).toBe(1);
     expect(enviar.enviadas[0]!.texto).toMatch(/^Oi! Aqui é o assistente/);
   });
 });

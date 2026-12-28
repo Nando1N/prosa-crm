@@ -95,3 +95,13 @@ describe("RN-26 · apresentação", () => {
     expect(comApresentacao("Qual é o carro?", "Diego Martins", false)).toBe("Qual é o carro?");
   });
 });
+
+describe("RN-28 · passagem com o valor FIPE", () => {
+  it("diz a faixa da FIPE com a referência; sem FIPE, só passa", async () => {
+    const { textoDePassagemComFipe } = await import("./assistente");
+    expect(textoDePassagemComFipe("Corolla 2022", { minimo: 129077, maximo: 129077, referencia: "dezembro de 2026" }, "Diego Martins").replace(/\s/g, " ")).toBe(
+      "Anotei tudo! Pela tabela FIPE de dezembro de 2026, o seu Corolla 2022 vale R$ 129.077. O Diego já te manda a cotação certinha.",
+    );
+    expect(textoDePassagemComFipe("Onix 2019", null, "Diego")).toBe("Anotei tudo! O Diego já te manda a cotação certinha.");
+  });
+});

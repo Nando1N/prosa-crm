@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { responderComoConsultor, trocarAtendimento } from "@/banco/envio";
+import { atualizarFipeDoCliente } from "@/banco/fipe";
 import { exigirPerfil } from "@/banco/sessao";
 import { bancoDoServidor, bancoDoUsuario } from "@/banco/servidor";
 import type { Retorno } from "@/componentes/formulario";
@@ -32,4 +33,14 @@ export async function mudarAtendimento(clienteId: string, para: "assistente" | "
   await trocarAtendimento(bancoDoServidor(), clienteId, perfil.id, para);
   revalidatePath(`/clientes/${clienteId}`);
   return { ok: para === "assistente" ? "Assistente ligado." : "Agora é você quem responde." };
+}
+
+/** RN-28: consulta a FIPE de novo, pelo carro que está na ficha. */
+export async function consultarFipeDaFicha(clienteId: string): Promise<Retorno> {
+  await exigirPerfil();
+  if (!(await clienteVisivel(clienteId))) return { erro: "Cliente não encontrado." };
+  const r = await atualizarFipeDoCliente(bancoDoServidor(), clienteId, { forcar: true });
+  revalidatePath(`/clientes/${clienteId}`);
+  if (!r) return { erro: "Preencha o modelo e o ano do carro na ficha." };
+  return r.tipo === "achou" ? { ok: "Valor FIPE atualizado." } : { erro: r.motivo };
 }

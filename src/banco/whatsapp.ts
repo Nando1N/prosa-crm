@@ -7,6 +7,7 @@ import { formatarTelefone } from "@/motor/telefone";
 import { type AvisoDeEnvio, escolherConsultor, fimDaJanela, type MensagemRecebida, telefoneDoWhatsapp, textoDaMensagem } from "@/motor/whatsapp-oficial";
 import { type Cota, type Leitor, leitorDeVerdade, lerConversa, type ResultadoDaLeitura, TAMANHO_MAXIMO_AUDIO } from "./leitura";
 import type { Database } from "./tipos";
+import { atualizarFipeDoCliente, type Buscar } from "./fipe";
 import { assistenteResponde, type Digitando, type Enviar, type ResultadoDoAssistente } from "./envio";
 
 /**
@@ -111,6 +112,8 @@ export async function receberDoWhatsapp(
     leitor?: Leitor;
     /** RN-26: sem isto (testes antigos), o assistente fica calado. */
     assistente?: { enviar: Enviar; digitando: Digitando; ligadoNaEquipe?: boolean };
+    /** RN-28: com o carro na ficha, consulta a FIPE. Sem isto (testes antigos), não consulta. */
+    fipe?: Buscar;
   },
 ): Promise<ResultadoDoWhatsapp[]> {
   const leitor = opcoes.leitor ?? leitorDeVerdade();
@@ -174,6 +177,8 @@ export async function receberDoWhatsapp(
     await banco.from("clientes").update({ whatsapp_janela_ate: fimDaJanela(m.enviadaEm) }).eq("id", cliente.id);
 
     const leitura = ehTexto ? await lerConversa(banco, conversa.id, { ...leitor, cota }) : null;
+    // RN-28: com modelo e ano, a FIPE entra antes da resposta, para o assistente poder dizer o valor.
+    if (ehTexto && opcoes.fipe) await atualizarFipeDoCliente(banco, cliente.id, { buscar: opcoes.fipe });
     // Depois da leitura, a ficha já tem o que a mensagem trouxe: o assistente não pergunta de novo.
     const assistente = ehTexto && opcoes.assistente ? await assistenteResponde(banco, { clienteId: cliente.id, wamid: m.wamid, texto }, { leitor, cota, ...opcoes.assistente }) : null;
     resultados.push({ tipo: "recebida", wamid: m.wamid, clienteId: cliente.id, clienteNovo: novo, conversaId: conversa.id, leitura, assistente });

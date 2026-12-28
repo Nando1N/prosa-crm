@@ -10,6 +10,7 @@ import {
   prontoParaCotar,
   regraAntesDaIa,
   saidaSegura,
+  textoDePassagemComFipe,
   TAMANHO_MAXIMO_RESPOSTA,
 } from "@/motor/assistente";
 import type { Cota, Leitor } from "./leitura";
@@ -174,7 +175,7 @@ export async function assistenteResponde(
   const agora = opcoes.agora ?? new Date();
   const { data: c } = await banco
     .from("clientes")
-    .select("id, nome, consultor_id, whatsapp_id, whatsapp_janela_ate, atendimento, cidade, uf, veiculo_marca, veiculo_modelo, veiculo_ano, consultor:perfis!clientes_consultor_id_fkey(nome)")
+    .select("id, nome, consultor_id, whatsapp_id, whatsapp_janela_ate, atendimento, cidade, uf, veiculo_marca, veiculo_modelo, veiculo_ano, fipe_minimo, fipe_maximo, fipe_referencia, consultor:perfis!clientes_consultor_id_fkey(nome)")
     .eq("id", entrada.clienteId)
     .maybeSingle();
   if (!c?.whatsapp_id) return { tipo: "calado", motivo: "Cliente sem WhatsApp." };
@@ -205,6 +206,8 @@ export async function assistenteResponde(
   if (regra) {
     texto = regra.texto;
     if (regra.tipo === "passar") passar = regra.motivo;
+  } else if (prontoParaCotar(ficha)) {
+    texto = ""; // a passagem com a FIPE, logo abaixo; sem gastar a IA
   } else {
     const ia = await pensarComIa(banco, c.id, consultor, ficha, opcoes.leitor, opcoes.cota);
     if (!ia) return { tipo: "calado", motivo: "A IA não respondeu; o consultor atende." };
@@ -212,7 +215,13 @@ export async function assistenteResponde(
     passar = ia.passar;
     deIa = true;
   }
-  if (!passar && prontoParaCotar(ficha)) passar = "Pronto para cotar.";
+  if (!passar && prontoParaCotar(ficha)) {
+    passar = "Pronto para cotar.";
+    // Com o carro completo, a resposta é a passagem com o valor FIPE, que vem do código.
+    const carro = [ficha.veiculoModelo, ficha.veiculoAno].filter(Boolean).join(" ");
+    const fipe = c.fipe_minimo && c.fipe_maximo && c.fipe_referencia ? { minimo: c.fipe_minimo, maximo: c.fipe_maximo, referencia: c.fipe_referencia } : null;
+    texto = textoDePassagemComFipe(carro, fipe, consultor);
+  }
 
   const final = comApresentacao(texto, consultor, primeira).slice(0, TAMANHO_MAXIMO_RESPOSTA + 120);
   const resultado = await opcoes.enviar(c.whatsapp_id, final);

@@ -11,14 +11,14 @@ export type Database = {
           Tables: {
             "clientes": {
                   Row: {
-                    "atendimento": string,"atendimento_motivo": string | null,"atualizado_em": string,"cidade": string | null,"consultor_id": string,"criado_em": string,"etapa": string,"id": string,"interesses": (string)[],"mensagem_sugerida": string | null,"motivo_perda": string | null,"motivo_perda_texto": string | null,"nome": string,"objecoes": (string)[],"proximo_contato_em": string | null,"proximo_passo": string | null,"resumo": string | null,"telefone": string | null,"temperatura": string,"temperatura_manual_em": string | null,"uf": string | null,"ultima_conversa_em": string | null,"veiculo_ano": number | null,"veiculo_marca": string | null,"veiculo_modelo": string | null,"whatsapp_id": string | null,"whatsapp_janela_ate": string | null
+                    "atendimento": string,"atendimento_motivo": string | null,"atualizado_em": string,"cidade": string | null,"consultor_id": string,"criado_em": string,"etapa": string,"fipe_chave": string | null,"fipe_consultado_em": string | null,"fipe_descricao": string | null,"fipe_maximo": number | null,"fipe_minimo": number | null,"fipe_referencia": string | null,"fipe_versoes": number | null,"id": string,"interesses": (string)[],"mensagem_sugerida": string | null,"motivo_perda": string | null,"motivo_perda_texto": string | null,"nome": string,"objecoes": (string)[],"proximo_contato_em": string | null,"proximo_passo": string | null,"resumo": string | null,"telefone": string | null,"temperatura": string,"temperatura_manual_em": string | null,"uf": string | null,"ultima_conversa_em": string | null,"veiculo_ano": number | null,"veiculo_marca": string | null,"veiculo_modelo": string | null,"whatsapp_id": string | null,"whatsapp_janela_ate": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "atendimento"?: string,"atendimento_motivo"?: string | null,"atualizado_em"?: string,"cidade"?: string | null,"consultor_id": string,"criado_em"?: string,"etapa"?: string,"id"?: string,"interesses"?: (string)[],"mensagem_sugerida"?: string | null,"motivo_perda"?: string | null,"motivo_perda_texto"?: string | null,"nome": string,"objecoes"?: (string)[],"proximo_contato_em"?: string | null,"proximo_passo"?: string | null,"resumo"?: string | null,"telefone"?: string | null,"temperatura"?: string,"temperatura_manual_em"?: string | null,"uf"?: string | null,"ultima_conversa_em"?: string | null,"veiculo_ano"?: number | null,"veiculo_marca"?: string | null,"veiculo_modelo"?: string | null,"whatsapp_id"?: string | null,"whatsapp_janela_ate"?: string | null
+                    "atendimento"?: string,"atendimento_motivo"?: string | null,"atualizado_em"?: string,"cidade"?: string | null,"consultor_id": string,"criado_em"?: string,"etapa"?: string,"fipe_chave"?: string | null,"fipe_consultado_em"?: string | null,"fipe_descricao"?: string | null,"fipe_maximo"?: number | null,"fipe_minimo"?: number | null,"fipe_referencia"?: string | null,"fipe_versoes"?: number | null,"id"?: string,"interesses"?: (string)[],"mensagem_sugerida"?: string | null,"motivo_perda"?: string | null,"motivo_perda_texto"?: string | null,"nome": string,"objecoes"?: (string)[],"proximo_contato_em"?: string | null,"proximo_passo"?: string | null,"resumo"?: string | null,"telefone"?: string | null,"temperatura"?: string,"temperatura_manual_em"?: string | null,"uf"?: string | null,"ultima_conversa_em"?: string | null,"veiculo_ano"?: number | null,"veiculo_marca"?: string | null,"veiculo_modelo"?: string | null,"whatsapp_id"?: string | null,"whatsapp_janela_ate"?: string | null
                   }
                   Update: {
-                    "atendimento"?: string,"atendimento_motivo"?: string | null,"atualizado_em"?: string,"cidade"?: string | null,"consultor_id"?: string,"criado_em"?: string,"etapa"?: string,"id"?: string,"interesses"?: (string)[],"mensagem_sugerida"?: string | null,"motivo_perda"?: string | null,"motivo_perda_texto"?: string | null,"nome"?: string,"objecoes"?: (string)[],"proximo_contato_em"?: string | null,"proximo_passo"?: string | null,"resumo"?: string | null,"telefone"?: string | null,"temperatura"?: string,"temperatura_manual_em"?: string | null,"uf"?: string | null,"ultima_conversa_em"?: string | null,"veiculo_ano"?: number | null,"veiculo_marca"?: string | null,"veiculo_modelo"?: string | null,"whatsapp_id"?: string | null,"whatsapp_janela_ate"?: string | null
+                    "atendimento"?: string,"atendimento_motivo"?: string | null,"atualizado_em"?: string,"cidade"?: string | null,"consultor_id"?: string,"criado_em"?: string,"etapa"?: string,"fipe_chave"?: string | null,"fipe_consultado_em"?: string | null,"fipe_descricao"?: string | null,"fipe_maximo"?: number | null,"fipe_minimo"?: number | null,"fipe_referencia"?: string | null,"fipe_versoes"?: number | null,"id"?: string,"interesses"?: (string)[],"mensagem_sugerida"?: string | null,"motivo_perda"?: string | null,"motivo_perda_texto"?: string | null,"nome"?: string,"objecoes"?: (string)[],"proximo_contato_em"?: string | null,"proximo_passo"?: string | null,"resumo"?: string | null,"telefone"?: string | null,"temperatura"?: string,"temperatura_manual_em"?: string | null,"uf"?: string | null,"ultima_conversa_em"?: string | null,"veiculo_ano"?: number | null,"veiculo_marca"?: string | null,"veiculo_modelo"?: string | null,"whatsapp_id"?: string | null,"whatsapp_janela_ate"?: string | null
                   }
                   Relationships: [
                     {
@@ -80,6 +80,20 @@ isOneToOne: false
       referencedRelation: "clientes"
       referencedColumns: ["id"]
     }
+                  ]
+                },"fipe_consultas": {
+                  Row: {
+                    "consultado_em": string,"resposta": NonNullable<Json>,"url": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "consultado_em"?: string,"resposta": NonNullable<Json>,"url": string
+                  }
+                  Update: {
+                    "consultado_em"?: string,"resposta"?: NonNullable<Json>,"url"?: string
+                  }
+                  Relationships: [
+                    
                   ]
                 },"leituras": {
                   Row: {
@@ -175,6 +189,20 @@ isOneToOne: false
                   }
                   Update: {
                     "ativo"?: boolean,"criado_em"?: string,"id"?: string,"nome"?: string,"papel"?: string,"whatsapp"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"tabela_precos": {
+                  Row: {
+                    "adesao": number,"ate_valor": number,"id": string,"mensalidade": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "adesao": number,"ate_valor": number,"id"?: string,"mensalidade": number
+                  }
+                  Update: {
+                    "adesao"?: number,"ate_valor"?: number,"id"?: string,"mensalidade"?: number
                   }
                   Relationships: [
                     
