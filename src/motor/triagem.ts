@@ -123,8 +123,11 @@ export function decidirTriagem(assunto: Assunto, contato: SituacaoDoContato | nu
   }
   if (assunto === "nao_atendido") {
     // Mesmo depois de outra recusa (o bolo), o "não atendemos" sai uma vez: é outra resposta.
-    const jaAvisou = /nao_atendido|Veículo que não atendemos/.test(contato?.motivo ?? "");
-    if (!podeResponder || jaAvisou) return { tipo: "calar", motivo: "Veículo que não atendemos, já avisado.", marcar: "fora_do_assunto" };
+    // Só conta como avisado o que foi mandado de verdade: "Assunto: nao_atendido." (respondeu)
+    // ou o silêncio que veio depois dele. Um silêncio antigo, sem resposta, não trava o aviso.
+    const jaAvisou = /Assunto: nao_atendido|\(nao_atendido\)/.test(contato?.motivo ?? "");
+    if (jaAvisou) return { tipo: "calar", motivo: "Veículo que não atendemos (nao_atendido), já avisado.", marcar: "fora_do_assunto" };
+    if (!podeResponder) return { tipo: "calar", motivo: "Veículo que não atendemos, sem respostas sobrando.", marcar: "fora_do_assunto" };
     return { tipo: "responder", texto: "nao_atendido", marcar: "fora_do_assunto" };
   }
   // Outro assunto: avisa uma vez, com educação; depois, silêncio.
