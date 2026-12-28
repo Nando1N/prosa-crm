@@ -85,12 +85,18 @@ async function atendimento(clienteId: string) {
 const respostaDaIa = (resposta: string, passar = false, motivo = "") => JSON.stringify({ resposta, passar_para_consultor: passar, motivo });
 
 beforeAll(async () => {
-  const { data, error } = await servidor.auth.admin.createUser({ email: `teste-envio-${sufixo}@prosa.invalid`, password: randomBytes(18).toString("base64url"), email_confirm: true });
+  const email = `teste-envio-${sufixo}@prosa.invalid`;
+  const senha = randomBytes(18).toString("base64url");
+  const { data, error } = await servidor.auth.admin.createUser({ email, password: senha, email_confirm: true });
   if (error || !data.user) throw error ?? new Error("sem usuário");
   perfilId = data.user.id;
   const perfil = await servidor.from("perfis").insert({ id: perfilId, nome: `A Teste Envio ${sufixo}`, papel: "consultor" });
   if (perfil.error) throw perfil.error;
   cota = cotaDoConsultor(servidor, perfilId);
+  // O lead novo vai para quem entrou no sistema há pouco (#120): o consultor da prova entra uma vez.
+  const visitante = createClient<Database>(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, { auth: { persistSession: false, autoRefreshToken: false } });
+  const login = await visitante.auth.signInWithPassword({ email, password: senha });
+  if (login.error) throw login.error;
 });
 
 afterAll(async () => {
@@ -172,7 +178,7 @@ describe("RN-26: o assistente responde", () => {
     const opcoes = { leitor: leitor([]), cota, enviar, digitando: semDigitar, ligadoNaEquipe: true };
     const r = await assistenteResponde(servidor, { clienteId: c.id, wamid: "wamid.sair", texto: "SAIR" }, opcoes);
     expect(r).toMatchObject({ tipo: "respondeu", passou: true });
-    expect(enviar.enviadas[0]!.texto).toContain("não vou mais te mandar mensagens automáticas");
+    expect(enviar.enviadas[0]!.texto).toContain("Não te mando mais mensagens por aqui");
     const de_novo = await assistenteResponde(servidor, { clienteId: c.id, wamid: "wamid.sair2", texto: "para de me mandar mensagem" }, opcoes);
     expect(de_novo.tipo).toBe("calado");
     expect(enviar.enviadas).toHaveLength(1);

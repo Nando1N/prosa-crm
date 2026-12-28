@@ -36,7 +36,7 @@ describe("RN-26 · regra antes da IA", () => {
   it("SAIR para as mensagens automáticas e avisa o consultor", () => {
     const r = regraAntesDaIa("SAIR", vazia, tarde);
     expect(r?.tipo).toBe("passar");
-    expect(r?.texto).toContain("não vou mais te mandar mensagens automáticas");
+    expect(r?.texto).toContain("Não te mando mais mensagens por aqui");
     expect(regraAntesDaIa("não quero mais receber", vazia, tarde)?.tipo).toBe("passar");
   });
 
@@ -115,7 +115,7 @@ describe("RN-26 · apresentação e horário", () => {
       "Boa tarde, Nando! 😊\nAqui é o assistente virtual do Prosa, de proteção veicular para carros, motos e caminhões.\n\n" +
         "Funciona assim: eu anoto os dados do seu veículo, e um especialista da nossa equipe prepara a sua cotação e fala com você por aqui mesmo.\n" +
         "🕘 Atendimento: segunda a sexta, das 9h às 18h (horário de Brasília).\n\nQual é o ano da moto?\n\n" +
-        "🔒 Seus dados são usados só para a sua cotação. Se não quiser mais mensagens automáticas, é só responder SAIR.",
+        "🔒 Seus dados são usados só para a sua cotação. Para parar de receber mensagens, é só responder SAIR.",
     );
     expect(comApresentacao("Qual é o carro?", true, null, new Date("2026-12-28T11:00:00Z"))).toContain("Bom dia! 😊");
     expect(comApresentacao("Qual é o carro?", false)).toBe("Qual é o carro?");

@@ -56,7 +56,7 @@ export default function Privacidade() {
       <h2>Como pedir para apagar</h2>
       <p>
         Escreva <strong>apagar meus dados</strong> para o número do Prosa no WhatsApp. O cadastro, as conversas, as leituras e o histórico são apagados na hora,
-        e você recebe a confirmação ali mesmo. Para só parar as mensagens automáticas, escreva <strong>SAIR</strong>.
+        e você recebe a confirmação ali mesmo. Para só parar de receber mensagens, escreva <strong>SAIR</strong>; se escrever de novo depois, a conversa volta.
       </p>
 
       <p>

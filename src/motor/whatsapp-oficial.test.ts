@@ -126,6 +126,20 @@ describe("RN-25: quem recebe o lead novo", () => {
     expect(escolherConsultor([])).toBeNull();
   });
 
+  it("o lead vai primeiro para quem entrou no sistema nos últimos 7 dias (#120)", () => {
+    const agora = new Date("2026-12-28T20:00:00Z");
+    const time = [
+      { id: "1", nome: "Bianca", abertos: 1, entrouEm: null },
+      { id: "2", nome: "Diego", abertos: 1, entrouEm: "2026-12-10T12:00:00Z" },
+      { id: "3", nome: "Rafael", abertos: 4, entrouEm: "2026-12-28T18:00:00Z" },
+    ];
+    expect(escolherConsultor(time, agora)?.id).toBe("3");
+    // Ninguém entrou no prazo: volta a valer o de menos clientes, pelo nome no empate.
+    expect(escolherConsultor(time.map((c) => ({ ...c, entrouEm: null })), agora)?.id).toBe("1");
+    // Dois presentes: o de menos clientes abertos.
+    expect(escolherConsultor([...time, { id: "4", nome: "Aline", abertos: 2, entrouEm: "2026-12-27T09:00:00Z" }], agora)?.id).toBe("4");
+  });
+
   it("RN-25: a janela de resposta fecha 24 horas depois da mensagem", () => {
     expect(fimDaJanela("2026-12-28T10:00:00.000Z")).toBe("2026-12-29T10:00:00.000Z");
   });

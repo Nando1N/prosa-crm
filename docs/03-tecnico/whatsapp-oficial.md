@@ -57,7 +57,7 @@ Consultor ◀── Prosa: ficha atualizada, Hoje, caixa de conversas, "Responde
 - **Quem grava:** o webhook não tem sessão de usuário, então usa o banco do servidor (chave secreta), **só nesta rota**, com as regras repetidas no código e testadas. Nada da chave vai ao navegador.
 - **Responder:** ação do servidor confere quem pede (o consultor do cliente ou o gestor) e chama a Graph API com o token. Cada resposta vira mensagem no histórico.
 - **Banco (migração nova):** `conversas.origem` aceita `whatsapp`; `mensagens.wamid` único; `clientes.whatsapp_janela_ate` (até quando dá para responder com texto livre); tabela `whatsapp_eventos` para o webhook cru (depuração, 7 dias).
-- **Distribuição de lead novo:** para o consultor ativo com menos clientes abertos (regra pura em `src/motor`, testada).
+- **Distribuição de lead novo:** para quem entrou no Prosa nos últimos 7 dias e, entre eles, o de menos clientes abertos (regra pura em `src/motor`, testada).
 - **Testes:** assinatura válida e inválida, desafio, reenvio do mesmo `wamid`, cliente novo, áudio, janela de 24 horas, permissão de responder. Payloads de exemplo tirados da documentação, nunca inventados como se fossem da Meta.
 
 ## Passo a passo da configuração (dia 28, com o dono)

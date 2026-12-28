@@ -150,3 +150,17 @@ describe("RN-37 · nome do perfil vira saudação só se parecer nome", () => {
     expect(textoDeApagado("Ana")).toContain("apagamos o seu cadastro");
   });
 });
+
+describe("quem pediu SAIR e escreve de novo é atendido", () => {
+  const saiu = { situacao: "saiu" as const, respostas: 2, triagensComIa: 0, motivo: "Assunto: sair." };
+  it("um oi depois do SAIR ganha a apresentação de novo", () => {
+    expect(decidirTriagem("cumprimento", saiu)).toEqual({ tipo: "responder", texto: "apresentacao", marcar: "triagem" });
+  });
+  it("falar do veículo depois do SAIR vira lead", () => {
+    expect(decidirTriagem("protecao", saiu)).toEqual({ tipo: "virar_lead" });
+  });
+  it("repetir o SAIR não gera outra confirmação, e spam continua sem resposta", () => {
+    expect(decidirTriagem("sair", saiu).tipo).toBe("calar");
+    expect(decidirTriagem("spam", saiu).tipo).toBe("calar");
+  });
+});

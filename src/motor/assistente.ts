@@ -124,8 +124,8 @@ export function perguntarOQueFalta(falta: ("modelo" | "ano" | "cidade")[]): stri
 }
 
 /** Aviso de privacidade da primeira mensagem (LGPD) e o jeito de parar. */
-export const RODAPE_DA_PRIMEIRA = "🔒 Seus dados são usados só para a sua cotação. Se não quiser mais mensagens automáticas, é só responder SAIR.";
-export const TEXTO_SAIU = "Tudo bem, não vou mais te mandar mensagens automáticas. 👍\nSe precisar de algo, é só escrever por aqui.";
+export const RODAPE_DA_PRIMEIRA = "🔒 Seus dados são usados só para a sua cotação. Para parar de receber mensagens, é só responder SAIR.";
+export const TEXTO_SAIU = "Combinado! Não te mando mais mensagens por aqui. 👍\nSe mudar de ideia ou quiser uma cotação, é só me chamar.";
 
 const PEDE_PESSOA = /\b(atendente|humano|pessoa de verdade|falar com (alguem|uma pessoa|o consultor|a consultora|voce mesmo|gente)|robo|bot)\b/;
 const RECLAMACAO = /\b(reclama|absurdo|procon|golpe|enganad|palhacada|cancelar|processar|advogado)\w*/;

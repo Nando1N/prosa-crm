@@ -17,7 +17,7 @@ O cliente manda mensagem no **WhatsApp oficial do Prosa**. Um assistente respond
 - **Cliente que volta** depois de passar para o especialista recebe um recado na mesma conversa: ninguém fica sem resposta.
 - **FIPE de carros, motos e caminhões**; barco, avião e outros tipos recebem um "não atendemos".
 - **Horário comercial** (segunda a sexta, 9h às 18h): fora dele, o assistente diz quando vem o retorno.
-- **SAIR** para as mensagens automáticas na hora, **"apagar meus dados"** apaga o cadastro e as conversas, e a página de [privacidade](https://prosa-crm-seven.vercel.app/privacidade) explica o que é guardado e por quanto tempo.
+- **SAIR** para as mensagens na hora (e escrever de novo reabre a conversa), **"apagar meus dados"** apaga o cadastro e as conversas, e a página de [privacidade](https://prosa-crm-seven.vercel.app/privacidade) explica o que é guardado e por quanto tempo.
 
 **Consultor**
 
