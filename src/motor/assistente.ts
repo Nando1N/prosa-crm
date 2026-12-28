@@ -49,7 +49,6 @@ export function doConsultor(c: Consultor): string {
   const nome = primeiroNome(c.nome);
   return c.genero === "feminino" ? `da ${nome}` : c.genero === "masculino" ? `do ${nome}` : `de ${nome}`;
 }
-const maiuscula = (s: string) => s.charAt(0).toLocaleUpperCase("pt-BR") + s.slice(1);
 
 /** Bom dia, boa tarde ou boa noite, pela hora de Brasília. */
 export function saudacaoDaHora(agora: Date): string {
@@ -57,6 +56,49 @@ export function saudacaoDaHora(agora: Date): string {
   if (hora >= 5 && hora < 12) return "Bom dia";
   if (hora >= 12 && hora < 18) return "Boa tarde";
   return "Boa noite";
+}
+
+/** Horário de atendimento da equipe (Brasília): segunda a sexta, das 9h às 18h. */
+export const HORARIO = { dias: [1, 2, 3, 4, 5], abre: 9, fecha: 18 } as const;
+export const TEXTO_DO_HORARIO = "🕘 Atendimento: segunda a sexta, das 9h às 18h (horário de Brasília).";
+/** Quem cota, para o cliente: a equipe, e não um nome que ele não conhece. */
+export const ESPECIALISTA = "um especialista da nossa equipe";
+
+function agoraEmSaoPaulo(agora: Date): { dia: number; minutos: number } {
+  const partes = new Intl.DateTimeFormat("en-US", { weekday: "short", hour: "numeric", minute: "numeric", hourCycle: "h23", timeZone: "America/Sao_Paulo" }).formatToParts(agora);
+  const valor = (t: string) => partes.find((p) => p.type === t)?.value ?? "";
+  const dia = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(valor("weekday"));
+  return { dia, minutos: Number(valor("hour")) * 60 + Number(valor("minute")) };
+}
+
+export function dentroDoHorario(agora: Date): boolean {
+  const { dia, minutos } = agoraEmSaoPaulo(agora);
+  return (HORARIO.dias as readonly number[]).includes(dia) && minutos >= HORARIO.abre * 60 && minutos < HORARIO.fecha * 60;
+}
+
+const NOME_DO_DIA = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"];
+
+/** Quando a equipe volta: "hoje a partir das 9h", "amanhã a partir das 9h" ou "segunda-feira a partir das 9h". */
+export function quandoVoltamos(agora: Date): string {
+  const { dia, minutos } = agoraEmSaoPaulo(agora);
+  const abre = `a partir das ${HORARIO.abre}h`;
+  if ((HORARIO.dias as readonly number[]).includes(dia) && minutos < HORARIO.abre * 60) return `hoje ${abre}`;
+  for (let i = 1; i <= 7; i++) {
+    const proximo = (dia + i) % 7;
+    if ((HORARIO.dias as readonly number[]).includes(proximo)) return i === 1 ? `amanhã ${abre}` : `${NOME_DO_DIA[proximo]} ${abre}`;
+  }
+  return abre;
+}
+
+/** O fim da passagem: dentro do horário, "o mais rápido possível"; fora, quando a equipe volta. */
+export function avisoDeRetorno(agora: Date): string {
+  if (dentroDoHorario(agora)) return "Um especialista nosso vai entrar em contato com você o mais rápido possível. 🙂";
+  return `Agora estamos fora do horário de atendimento, então um especialista nosso vai entrar em contato com você ${quandoVoltamos(agora)}. 🙂`;
+}
+
+/** Fora do horário, uma linha a mais dizendo quando vem o retorno. */
+function notaDoHorario(agora: Date): string {
+  return dentroDoHorario(agora) ? "" : `\n\nComo agora estamos fora do horário de atendimento, o retorno vem ${quandoVoltamos(agora)}.`;
 }
 
 /** O que falta para o consultor conseguir cotar. */
@@ -102,19 +144,18 @@ const SO_CUMPRIMENTO = /^((oi+|ola|opa|e ai|eai|bom dia|boa tarde|boa noite|tudo
  * Regra antes da IA: o que dá para responder de graça e o que precisa de uma
  * pessoa. Devolve null quando a regra não entende, e a IA entra.
  */
-export function regraAntesDaIa(texto: string, f: FichaDoAssistente, consultor: Consultor, agora: Date = new Date()): DecisaoDaRegra {
+export function regraAntesDaIa(texto: string, f: FichaDoAssistente, agora: Date = new Date()): DecisaoDaRegra {
   const t = sem(texto).replace(/\s+/g, " ");
-  const quem = oConsultor(consultor);
   if (pedeParaSair(texto)) return { tipo: "passar", motivo: "Pediu para não receber mensagens automáticas.", texto: TEXTO_SAIU };
-  if (PEDE_PESSOA.test(t)) return { tipo: "passar", motivo: "Pediu para falar com uma pessoa.", texto: `Claro! Já avisei ${quem}, que continua o atendimento com você por aqui. 🙂` };
+  if (PEDE_PESSOA.test(t)) return { tipo: "passar", motivo: "Pediu para falar com uma pessoa.", texto: `Claro! 🙂 Já pedi para ${ESPECIALISTA} continuar o atendimento com você por aqui.${notaDoHorario(agora)}` };
   if (SINISTRO.test(t)) {
     return {
       tipo: "passar",
       motivo: "Falou de batida, roubo ou sinistro.",
-      texto: `Sinto muito! 🙏 Já avisei ${quem}, que vai te orientar agora.\n\nSe alguém se machucou, ligue 192 (SAMU) ou 193 (Bombeiros).`,
+      texto: `Sinto muito! 🙏 Já avisei ${ESPECIALISTA}, que vai te orientar o quanto antes.${notaDoHorario(agora)}\n\nSe alguém se machucou, ligue 192 (SAMU) ou 193 (Bombeiros).`,
     };
   }
-  if (RECLAMACAO.test(t)) return { tipo: "passar", motivo: "Mensagem com reclamação.", texto: `Sinto muito por isso. 🙏\nJá chamei ${quem} para resolver com você pessoalmente.` };
+  if (RECLAMACAO.test(t)) return { tipo: "passar", motivo: "Mensagem com reclamação.", texto: `Sinto muito por isso. 🙏\nJá chamei ${ESPECIALISTA} para resolver com você pessoalmente.${notaDoHorario(agora)}` };
   if (SO_CUMPRIMENTO.test(t)) {
     const pergunta = perguntarOQueFalta(oQueFalta(f)) ?? "Em que posso te ajudar?";
     return { tipo: "responder", texto: `${saudacaoDaHora(agora)}! 😊\n\n${pergunta}` };
@@ -154,19 +195,26 @@ export function podeResponderSozinho(s: SituacaoDoAtendimento): { ok: true } | {
   return { ok: true };
 }
 
-/** A apresentação da primeira mensagem: saudação da hora, nome do cliente e de quem é o assistente. */
-export function apresentacao(consultor: Consultor, nomeDoCliente: string | null, agora: Date): string {
-  const papel = consultor.genero === "feminino" ? ", consultora de proteção veicular" : consultor.genero === "masculino" ? ", consultor de proteção veicular" : ", da proteção veicular";
-  return `${saudacaoDaHora(agora)}${nomeDoCliente ? `, ${nomeDoCliente}` : ""}! 😊\nAqui é o assistente virtual ${doConsultor(consultor)}${papel}.`;
+/**
+ * A apresentação da primeira mensagem. Quem escreve não conhece o Prosa: diz
+ * quem fala, como funciona e o horário da equipe.
+ */
+export function apresentacao(nomeDoCliente: string | null, agora: Date): string {
+  return (
+    `${saudacaoDaHora(agora)}${nomeDoCliente ? `, ${nomeDoCliente}` : ""}! 😊\n` +
+    "Aqui é o assistente virtual do Prosa, de proteção veicular para carros, motos e caminhões.\n\n" +
+    `Funciona assim: eu anoto os dados do seu veículo, e ${ESPECIALISTA} prepara a sua cotação e fala com você por aqui mesmo.\n` +
+    TEXTO_DO_HORARIO
+  );
 }
 
 const CUMPRIMENTO_NO_COMECO = /^(oi+|olá|ola|opa|bom dia|boa tarde|boa noite)\b[^.!?\n]*[.!?]*\s*(tudo bem\??\s*)?(😊|🙂|👋)?\s*/i;
 
 /** RN-26: a primeira resposta automática diz quem fala e como parar; as outras vão direto. */
-export function comApresentacao(texto: string, consultor: Consultor, primeira: boolean, nomeDoCliente: string | null = null, agora: Date = new Date()): string {
+export function comApresentacao(texto: string, primeira: boolean, nomeDoCliente: string | null = null, agora: Date = new Date()): string {
   if (!primeira) return texto;
   const corpo = texto.replace(CUMPRIMENTO_NO_COMECO, "").trim();
-  return [apresentacao(consultor, nomeDoCliente, agora), corpo, RODAPE_DA_PRIMEIRA].filter(Boolean).join("\n\n");
+  return [apresentacao(nomeDoCliente, agora), corpo, RODAPE_DA_PRIMEIRA].filter(Boolean).join("\n\n");
 }
 
 /** Com modelo, ano e cidade, o consultor já consegue cotar: o assistente passa a vez. */
@@ -195,8 +243,8 @@ const EMOJI_DO_VEICULO: Record<TipoDeVeiculo, string> = { carro: "🚗", moto: "
 export function textoDePassagemComFipe(
   ficha: FichaDoAssistente,
   fipe: { minimo: number; maximo: number; referencia: string; tipo?: TipoDeVeiculo } | null,
-  consultor: Consultor,
   nomeDoCliente: string | null = null,
+  agora: Date = new Date(),
 ): string {
   const tipo = fipe?.tipo ?? tipoDoVeiculo(ficha.veiculoMarca, ficha.veiculoModelo);
   const veiculo = [ficha.veiculoMarca && !sem(ficha.veiculoModelo ?? "").startsWith(sem(ficha.veiculoMarca)) ? ficha.veiculoMarca : null, ficha.veiculoModelo, ficha.veiculoAno]
@@ -209,12 +257,12 @@ export function textoDePassagemComFipe(
     const valor = fipe.minimo === fipe.maximo ? real(fipe.minimo) : `de ${real(fipe.minimo)} a ${real(fipe.maximo)}, conforme a versão`;
     linhas.push(`📊 Tabela FIPE (${fipe.referencia.trim()}): ${valor}`);
   }
-  return `Perfeito${nomeDoCliente ? `, ${nomeDoCliente}` : ""}! Já anotei tudo ✅\n\n${linhas.join("\n")}\n\n${maiuscula(oConsultor(consultor))} vai montar a sua cotação e te responde por aqui em breve.`;
+  return `Perfeito${nomeDoCliente ? `, ${nomeDoCliente}` : ""}! Já anotei tudo ✅\n\n${linhas.join("\n")}\n\n${avisoDeRetorno(agora)}`;
 }
 
 /** Quando a resposta da IA é barrada, quem assume é o consultor. */
-export function textoDeBarrada(consultor: Consultor): string {
-  return `Vou passar para ${oConsultor(consultor)}, que te responde com todos os detalhes. 🙂`;
+export function textoDeBarrada(agora: Date = new Date()): string {
+  return `Vou passar para ${ESPECIALISTA}, que te responde com todos os detalhes. 🙂${notaDoHorario(agora)}`;
 }
 
 /** Cumprimento sozinho ("oi", "bom dia!"): não tem o que ler, então não gasta a IA. */

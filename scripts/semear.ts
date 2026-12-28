@@ -311,30 +311,66 @@ async function ou<T>(promessa: PromiseLike<{ data: T; error: unknown }>, oque: s
   return data as NonNullable<T>;
 }
 
+/** Os acessos de exemplo: os dois do .env.local e os outros consultores, com senha aleatória. */
+function acessosDeExemplo(): Record<Pessoa, { email: string; senha: string | null }> {
+  const fixos: Partial<Record<Pessoa, { email: string; senha: string }>> = {
+    helena: { email: process.env.SEED_GESTOR_EMAIL ?? "helena.gestora@prosa.test", senha: process.env.SEED_GESTOR_SENHA ?? "" },
+    rafael: { email: process.env.SEED_CONSULTOR_EMAIL ?? "rafael.consultor@prosa.test", senha: process.env.SEED_CONSULTOR_SENHA ?? "" },
+  };
+  return Object.fromEntries(
+    (Object.keys(PESSOAS) as Pessoa[]).map((chave) => [chave, fixos[chave] ?? { email: `${chave}.consultor@prosa.test`, senha: null }]),
+  ) as Record<Pessoa, { email: string; senha: string | null }>;
+}
+
+/**
+ * Apaga os dados de exemplo e as contas de teste (e2e e testes de banco), mas
+ * mantém as quatro contas de demonstração com o mesmo id: quem está logado não
+ * perde a sessão quando os dados são semeados de novo.
+ */
 async function limpar() {
-  const { data } = await banco.auth.admin.listUsers({ perPage: 200 });
-  const antigos = (data?.users ?? []).filter((u) => u.email?.endsWith("@prosa.test"));
-  if (antigos.length) await ou(banco.from("clientes").delete().in("consultor_id", antigos.map((u) => u.id)), "apagar clientes");
+  const { data } = await banco.auth.admin.listUsers({ perPage: 500 });
+  const doProsa = (data?.users ?? []).filter((u) => u.email?.endsWith("@prosa.test"));
+  const demonstracao = new Set(Object.values(acessosDeExemplo()).map((a) => a.email.toLowerCase()));
+  if (doProsa.length) await ou(banco.from("clientes").delete().in("consultor_id", doProsa.map((u) => u.id)), "apagar clientes");
   // A triagem do WhatsApp (RN-37) também recomeça do zero.
   await ou(banco.from("contatos_whatsapp").delete().neq("wa_id", ""), "apagar triagem do WhatsApp");
-  for (const u of antigos) await banco.auth.admin.deleteUser(u.id);
-  return antigos.length;
+  const ficam = doProsa.filter((u) => demonstracao.has(u.email!.toLowerCase()));
+  if (ficam.length) {
+    await ou(banco.from("metas").delete().in("perfil_id", ficam.map((u) => u.id)), "apagar metas");
+    // Cota de IA cheia para quem for avaliar.
+    await ou(banco.from("uso_ia").delete().in("perfil_id", ficam.map((u) => u.id)), "zerar a cota de IA");
+  }
+  const sobram = doProsa.filter((u) => !demonstracao.has(u.email!.toLowerCase()));
+  for (const u of sobram) await banco.auth.admin.deleteUser(u.id);
+  return sobram.length;
 }
 
 async function criarPessoas() {
   const ids = {} as Record<Pessoa, string>;
-  const acessos: Partial<Record<Pessoa, { email: string; senha: string }>> = {
-    helena: { email: process.env.SEED_GESTOR_EMAIL ?? "helena.gestora@prosa.test", senha: process.env.SEED_GESTOR_SENHA ?? "" },
-    rafael: { email: process.env.SEED_CONSULTOR_EMAIL ?? "rafael.consultor@prosa.test", senha: process.env.SEED_CONSULTOR_SENHA ?? "" },
-  };
+  const acessos = acessosDeExemplo();
+  const { data: lista } = await banco.auth.admin.listUsers({ perPage: 500 });
   for (const [chave, pessoa] of Object.entries(PESSOAS) as [Pessoa, (typeof PESSOAS)[Pessoa]][]) {
-    const acesso = acessos[chave] ?? { email: `${chave}.consultor@prosa.test`, senha: randomBytes(18).toString("base64url") };
+    const acesso = acessos[chave];
     if (!acesso.email.endsWith("@prosa.test")) throw new Error("Os e-mails de exemplo precisam terminar em @prosa.test.");
-    if (acesso.senha.length < 10) throw new Error(`Defina uma senha de teste para ${chave} no .env.local.`);
-    const { data, error } = await banco.auth.admin.createUser({ email: acesso.email, password: acesso.senha, email_confirm: true });
-    if (error || !data.user) throw new Error(`criar ${chave}: ${error?.message}`);
-    ids[chave] = data.user.id;
-    await ou(banco.from("perfis").insert({ id: data.user.id, nome: pessoa.nome, papel: pessoa.papel, whatsapp: pessoa.whatsapp, genero: pessoa.genero }), `perfil ${chave}`);
+    const existente = (lista?.users ?? []).find((u) => u.email?.toLowerCase() === acesso.email.toLowerCase());
+    if (existente) {
+      // Mesma conta, mesmo id: a sessão aberta continua valendo. A senha do .env.local continua a mesma.
+      if (acesso.senha) {
+        if (acesso.senha.length < 10) throw new Error(`Defina uma senha de teste para ${chave} no .env.local.`);
+        await banco.auth.admin.updateUserById(existente.id, { password: acesso.senha });
+      }
+      ids[chave] = existente.id;
+    } else {
+      const senha = acesso.senha ?? randomBytes(18).toString("base64url");
+      if (senha.length < 10) throw new Error(`Defina uma senha de teste para ${chave} no .env.local.`);
+      const { data, error } = await banco.auth.admin.createUser({ email: acesso.email, password: senha, email_confirm: true });
+      if (error || !data.user) throw new Error(`criar ${chave}: ${error?.message}`);
+      ids[chave] = data.user.id;
+    }
+    await ou(
+      banco.from("perfis").upsert({ id: ids[chave], nome: pessoa.nome, papel: pessoa.papel, whatsapp: pessoa.whatsapp, genero: pessoa.genero, ativo: true }),
+      `perfil ${chave}`,
+    );
   }
   return ids;
 }
@@ -671,7 +707,7 @@ async function principal() {
   await ou(banco.from("metas").delete().is("perfil_id", null), "apagar metas do time");
   const historia = await criarHistoria(ids);
   await criarLeadDoWhatsapp(ids);
-  console.log(`Prontos: ${Object.keys(ids).length} pessoas, ${EXEMPLOS.length} clientes de hoje e ${historia} da história de 90 dias, mais 1 lead de exemplo do WhatsApp (dia ${HOJE}). Pessoas antigas apagadas: ${apagadas}.`);
+  console.log(`Prontos: ${Object.keys(ids).length} pessoas, ${EXEMPLOS.length} clientes de hoje e ${historia} da história de 90 dias, mais 1 lead de exemplo do WhatsApp (dia ${HOJE}). Contas de teste apagadas: ${apagadas}; as de demonstração continuam, com a sessão aberta.`);
 }
 
 principal().catch((erro) => {
