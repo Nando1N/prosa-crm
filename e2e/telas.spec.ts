@@ -86,7 +86,7 @@ for (const [papel, perfil] of Object.entries(PERFIS)) {
 
     test("a ficha de um cliente, aberta pela lista", async ({ page }) => {
       await page.goto("/clientes");
-      await page.locator(".lista-clientes a").first().click();
+      await page.locator(".tabela-clientes tbody a").first().click();
       await page.waitForURL(/\/clientes\/[0-9a-f-]{36}$/);
       for (const largura of LARGURAS) await conferir(page, largura);
       // As abas: setas trocam, o endereço guarda a aba, e cada aba passa no axe.

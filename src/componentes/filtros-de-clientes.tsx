@@ -1,13 +1,14 @@
 "use client";
 
-import { ArrowUpDown, CalendarClock, CircleDot, Thermometer, UserRound } from "lucide-react";
+import { ArrowUpDown, CalendarClock, CircleDot, Thermometer, UserRound, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition } from "react";
-import { type ContagemDosFiltros, enderecoDaLista, type FiltrosDaLista, ORDENS, ROTULO_ORDEM, ROTULO_SITUACAO, SITUACOES } from "@/motor/lista-de-clientes";
+import { type ReactNode, useEffect, useRef, useState, useTransition } from "react";
+import { type ContagemDosFiltros, enderecoDaLista, type FiltrosDaLista, filtrosAvancados, ORDENS, type RespostaDaLista, ROTULO_ORDEM, ROTULO_SITUACAO, SITUACOES, temFiltro } from "@/motor/lista-de-clientes";
 import { Avatar } from "./base";
 import { CampoDeBusca } from "./campo-de-busca";
 import { Escolha, type Opcao } from "./escolha";
+import { MaisFiltros } from "./mais-filtros";
 import { OPCOES_DE_ETAPA, OPCOES_DE_TEMPERATURA } from "./icones-do-funil";
 
 const ESPERA_DA_BUSCA = 300;
@@ -17,14 +18,14 @@ type NomeDoFiltro = keyof ContagemDosFiltros;
 export function FiltrosDeClientes({
   filtros,
   pessoas,
-  total,
-  contagem,
+  resposta: { total, contagem, cidades, modelos },
+  children,
 }: {
   filtros: FiltrosDaLista;
   pessoas: { id: string; nome: string }[];
-  total: number;
-  /** Quantos clientes cada opção traria, com os outros filtros valendo. */
-  contagem: ContagemDosFiltros;
+  resposta: Pick<RespostaDaLista, "total" | "contagem" | "cidades" | "modelos">;
+  /** O que fica ao lado do total: a escolha entre tabela e cartões. */
+  children?: ReactNode;
 }) {
   const rota = useRouter();
   const [carregando, iniciar] = useTransition();
@@ -38,7 +39,7 @@ export function FiltrosDeClientes({
     if (filtros.q !== texto.trim() && !carregando) setTexto(filtros.q);
   }
 
-  const ir = (mudanca: Partial<Record<keyof FiltrosDaLista, string>>) => {
+  const ir = (mudanca: Partial<Record<keyof FiltrosDaLista, string | number>>) => {
     clearTimeout(espera.current);
     const novo = { ...filtros, q: texto.trim(), ...mudanca, pagina: 1 } as FiltrosDaLista;
     iniciar(() => rota.replace(enderecoDaLista(novo), { scroll: false }));
@@ -50,7 +51,7 @@ export function FiltrosDeClientes({
     { nome: "situacao", rotulo: "Situação", icone: CalendarClock, opcoes: SITUACOES.map((id) => ({ id, nome: ROTULO_SITUACAO[id] })) },
   ];
   if (pessoas.length) escolhas.push({ nome: "consultor", rotulo: "Consultor", icone: UserRound, opcoes: pessoas.map((p) => ({ ...p, marca: <Avatar nome={p.nome} /> })) });
-  const filtrado = filtros.q !== "" || escolhas.some((e) => filtros[e.nome] !== "");
+  const avancados = filtrosAvancados(filtros);
 
   return (
     <search className="filtros-de-clientes" aria-busy={carregando || undefined}>
@@ -79,13 +80,26 @@ export function FiltrosDeClientes({
             aoEscolher={(id) => ir({ [nome]: id })}
           />
         ))}
+        <MaisFiltros filtros={filtros} ligados={avancados.length} cidades={cidades} modelos={modelos} aoAplicar={ir} />
       </div>
+      {avancados.length > 0 && (
+        <ul className="filtros-ligados" aria-label="Mais filtros ligados">
+          {avancados.map(({ rotulo, tirar }) => (
+            <li key={rotulo}>
+              <button type="button" onClick={() => ir(tirar)} aria-label={`Tirar o filtro ${rotulo}`}>
+                {rotulo}
+                <X className="icone" aria-hidden />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
       <div className="resultado-da-lista">
         <p role="status">
-          <strong>{total}</strong> {total === 1 ? "cliente" : "clientes"}
+          <strong>{total.toLocaleString("pt-BR")}</strong> {total === 1 ? "cliente" : "clientes"}
         </p>
-        {filtrado && (
-          <Link href="/clientes" className="limpar-filtros" onClick={() => setTexto("")}>
+        {temFiltro(filtros) && (
+          <Link href={enderecoDaLista({ ordem: filtros.ordem, por: filtros.por })} className="limpar-filtros" onClick={() => setTexto("")}>
             Limpar tudo
           </Link>
         )}
@@ -97,6 +111,7 @@ export function FiltrosDeClientes({
           valor={filtros.ordem}
           aoEscolher={(id) => ir({ ordem: id })}
         />
+        {children}
       </div>
     </search>
   );

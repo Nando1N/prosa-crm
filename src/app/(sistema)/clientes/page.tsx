@@ -1,77 +1,88 @@
+import { Download, SearchX, Users } from "lucide-react";
+import { cookies } from "next/headers";
 import Link from "next/link";
-import { carregarLista } from "@/banco/clientes";
+import { buscarLista } from "@/banco/clientes";
 import { bancoDoUsuario } from "@/banco/servidor";
 import { exigirPerfil } from "@/banco/sessao";
-import { Avatar, Cabecalho, EtiquetaDaEtapa, EtiquetaDaTemperatura } from "@/componentes/base";
+import { Cabecalho } from "@/componentes/base";
 import { FiltrosDeClientes } from "@/componentes/filtros-de-clientes";
+import { NumerosDaCarteira } from "@/componentes/indicadores";
 import { Paginacao } from "@/componentes/paginacao";
+import { EscolherVisao, TabelaDeClientes } from "@/componentes/tabela-de-clientes";
 import { hojeEmSaoPaulo } from "@/motor/datas";
-import { estaEsfriando } from "@/motor/esfriando";
-import { contarFiltros, enderecoDaLista, lerFiltros, listarClientes } from "@/motor/lista-de-clientes";
-import { formatarTelefone } from "@/motor/telefone";
+import { enderecoDaLista, lerFiltros } from "@/motor/lista-de-clientes";
 
 export const metadata = { title: "Clientes · Prosa" };
 
 /** RN-34: a carteira. O consultor vê a dele; o gestor, a do time. */
 export default async function Clientes({ searchParams }: PageProps<"/clientes">) {
-  const [perfil, parametros, banco] = await Promise.all([exigirPerfil(), searchParams, bancoDoUsuario()]);
+  const [perfil, parametros, banco, biscoitos] = await Promise.all([exigirPerfil(), searchParams, bancoDoUsuario(), cookies()]);
   const gestor = perfil.papel === "gestor";
-  const [todos, pessoas] = await Promise.all([carregarLista(banco), gestor ? banco.from("perfis").select("id, nome").order("nome") : null]);
-
-  const hoje = hojeEmSaoPaulo();
   const filtros = lerFiltros(parametros);
-  const { clientes, total, pagina, paginas } = listarClientes(todos, filtros, hoje);
-  const nomes = new Map((pessoas?.data ?? []).map((p) => [p.id, p.nome]));
+  const [resposta, time] = await Promise.all([
+    buscarLista(banco, filtros),
+    gestor ? banco.from("perfis").select("id, nome, papel, ativo").order("nome") : null,
+  ]);
+  const { clientes, total, pagina, indicadores } = resposta;
+  const pessoas = time?.data ?? [];
+  const visao = biscoitos.get("visao-clientes")?.value === "cartoes" ? "cartoes" : "tabela";
+  const semNenhum = indicadores.total === 0;
 
   return (
-    <div className="pagina">
+    <div className="pagina larga">
       <Cabecalho
         titulo="Clientes"
         apoio={gestor ? "Todos os clientes do time." : "Os seus clientes."}
         acao={
-          <Link className="botao" href="/clientes/novo">
-            Novo cliente
-          </Link>
+          <div className="acoes">
+            {gestor && total > 0 && (
+              <a className="botao claro" href={enderecoDaLista({ ...filtros, pagina: 1 }, "/clientes/exportar")} download>
+                <Download className="icone" aria-hidden />
+                Exportar
+              </a>
+            )}
+            <Link className="botao" href="/clientes/novo">
+              Novo cliente
+            </Link>
+          </div>
         }
       />
-      <FiltrosDeClientes filtros={filtros} pessoas={pessoas?.data ?? []} total={total} contagem={contarFiltros(todos, filtros, hoje)} />
-      {total === 0 ? (
+      {semNenhum ? (
         <div className="cartao vazio">
-          <p>{todos.length === 0 ? "Nenhum cliente ainda. Traga uma conversa ou cadastre o primeiro." : "Nenhum cliente com esses filtros."}</p>
-          <Link className="botao claro" href={todos.length === 0 ? "/clientes/novo" : "/clientes"}>
-            {todos.length === 0 ? "Cadastrar cliente" : "Ver todos"}
+          <Users className="icone" aria-hidden />
+          <p>Nenhum cliente ainda. Traga uma conversa ou cadastre o primeiro.</p>
+          <Link className="botao" href="/clientes/novo">
+            Cadastrar cliente
           </Link>
         </div>
       ) : (
-        <ul className="lista-clientes">
-          {clientes.map((c) => (
-            <li key={c.id}>
-              <Link href={`/clientes/${c.id}`} className="cartao cliente-linha">
-                <Avatar nome={c.nome} />
-                <div className="cliente-corpo">
-                  <div className="cliente-dados">
-                    <strong>{c.nome}</strong>
-                    <p className="suave">{[c.veiculo, c.cidade].filter(Boolean).join(" · ") || (c.telefone ? "" : "Sem dados ainda")}
-                      {c.telefone && (
-                        <>
-                          {(c.veiculo || c.cidade) && " · "}
-                          <span className="telefone">{formatarTelefone(c.telefone)}</span>
-                        </>
-                      )}</p>
-                    {gestor && <p className="suave">com {nomes.get(c.consultorId)}</p>}
-                  </div>
-                  <div className="etiquetas">
-                    {estaEsfriando(c, hoje) && <span className="etiqueta esfriando">Esfriando</span>}
-                    <EtiquetaDaTemperatura temperatura={c.temperatura} />
-                    <EtiquetaDaEtapa etapa={c.etapa} />
-                  </div>
-                </div>
+        <>
+          <NumerosDaCarteira numeros={indicadores} filtros={filtros} />
+          <FiltrosDeClientes filtros={filtros} pessoas={pessoas} resposta={resposta}>
+            <EscolherVisao visao={visao} />
+          </FiltrosDeClientes>
+          {total === 0 ? (
+            <div className="cartao vazio">
+              <SearchX className="icone" aria-hidden />
+              <p>{filtros.q ? `Nada com “${filtros.q}” e esses filtros.` : "Nenhum cliente com esses filtros."}</p>
+              <Link className="botao claro" href="/clientes">
+                Ver todos
               </Link>
-            </li>
-          ))}
-        </ul>
+            </div>
+          ) : (
+            <TabelaDeClientes
+              clientes={clientes}
+              filtros={filtros}
+              total={total}
+              hoje={hojeEmSaoPaulo()}
+              visao={visao}
+              consultores={gestor ? Object.fromEntries(pessoas.map((p) => [p.id, p.nome])) : undefined}
+              destinos={pessoas.filter((p) => p.ativo && p.papel === "consultor").map(({ id, nome }) => ({ id, nome }))}
+            />
+          )}
+          <Paginacao filtros={filtros} pagina={pagina} total={total} />
+        </>
       )}
-      <Paginacao pagina={pagina} paginas={paginas} endereco={(p) => enderecoDaLista({ ...filtros, pagina: p })} />
     </div>
   );
 }

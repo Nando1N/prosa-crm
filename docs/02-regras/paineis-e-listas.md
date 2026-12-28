@@ -46,8 +46,13 @@ Cada aviso diz o que é, a prova em número e leva à lista já filtrada. Sem pr
 ## RN-34 · Lista de clientes
 
 - Busca por nome, cidade, veículo e objeção, sem ligar para acento; telefone, a partir de 4 dígitos, com ou sem máscara.
-- Filtros somam: etapa, temperatura, situação (retorno atrasado, hoje, esfriando, sem próximo contato) e, para o gestor, consultor. Situação olha só clientes ativos.
-- Cada opção de filtro mostra quantos clientes traria com os outros filtros valendo (`contarFiltros`).
+- Filtros somam: etapa, temperatura, situação (em andamento, retorno atrasado, hoje, esfriando, sem próximo contato) e, para o gestor, consultor. Situação olha só clientes ativos.
+- Em **Mais filtros**: cidade, modelo do carro, período do cadastro e tempo sem conversa (3, 7, 15 ou 30 dias ou mais).
+- Cada opção de filtro mostra quantos clientes traria com os outros filtros valendo.
+- **Números do topo:** contam a carteira inteira de quem vê, sem os filtros. Na carteira, com todas as etapas (e quantos foram cadastrados no mês); para falar hoje (e quantos estão atrasados); sem próximo contato; quentes e frios, só em andamento; e negociando. Tocar num número filtra a lista por ele.
 - A busca rápida (Ctrl+K) usa a mesma busca, mostra até 6 e põe primeiro quem tem o nome começando pelo que foi escrito.
-- Ordens: mexidos há pouco, próximo contato (sem data no fim), mais tempo parados (decididos no fim) e nome. São 25 por página.
-- O filtro roda no servidor do app, sobre os clientes que a RLS deixa ver. Serve bem até alguns milhares de fichas; acima disso, a busca deve ir para o banco.
+- Ordens: mexidos há pouco, próximo contato (sem data no fim), último contato, mais tempo parados (decididos no fim), mais quentes, etapa, cadastro mais novo ou mais antigo e nome nos dois sentidos. O nome e o id desempatam. São 25, 50 ou 100 por página.
+- **Quem filtra, ordena, conta e divide é o banco**, na função `lista_de_clientes`, com a RLS de quem pede. O motor cuida do endereço, dos rótulos e das frases.
+- **Em vários de uma vez:** marcar vale só para os clientes da página (até 100), e a barra diz isso. Dá para mudar a etapa (perdido pede motivo; fechado ou perdido só reabre pela ficha), marcar o dia do retorno e, para o gestor, passar para outro consultor. O recado diz quantos mudaram e por que os outros não.
+- **Exportar** leva a lista filtrada para uma planilha (CSV). Só o gestor. Texto que começa como fórmula sai com apóstrofo.
+- **Não existe no banco**, e por isso não está na tela: placa, e-mail, marcadores e hora do próximo contato (só o dia).

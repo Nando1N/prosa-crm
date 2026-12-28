@@ -1,0 +1,619 @@
+/* RN-34: a tela de Clientes. Os números que filtram, a lista (cartões; tabela no computador) e as ações em vários */
+
+/* A tabela pede mais largura que as outras telas. */
+main#conteudo:has(> .larga) {
+  max-width: 88rem;
+}
+.so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Números da carteira */
+.indicadores {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.indicador {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  align-items: center;
+  gap: 0 0.5rem;
+  height: 100%;
+  padding: 0.7rem 0.65rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--superficie);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color var(--rapido) var(--curva), background var(--rapido) var(--curva);
+}
+.indicador:hover {
+  border-color: var(--destaque);
+}
+.indicador[aria-current] {
+  border-color: var(--destaque);
+  background: var(--destaque-suave);
+}
+.indicador > .icone {
+  box-sizing: content-box;
+  padding: 0.45rem;
+  border-radius: var(--raio-pequeno);
+  background: var(--superficie-2);
+  color: var(--suave);
+}
+.indicador-quentes > .icone {
+  background: var(--quente-suave);
+  color: var(--quente);
+}
+.indicador-frios > .icone {
+  background: var(--frio-suave);
+  color: var(--frio);
+}
+.indicador[aria-current] > .icone {
+  background: var(--superficie);
+}
+.indicador strong {
+  font-family: var(--fonte-titulo), sans-serif;
+  font-size: clamp(1.2rem, 5vw, 1.5rem);
+  line-height: 1.2;
+}
+.indicador span,
+.indicador small {
+  grid-column: 1 / -1;
+  font-size: clamp(0.78rem, 3vw, 0.85rem);
+  line-height: 1.35;
+}
+.indicador span {
+  margin-top: 0.4rem;
+}
+.indicador small {
+  color: var(--suave);
+}
+.indicador[aria-current] small {
+  color: var(--texto);
+}
+.indicador-hoje small {
+  color: var(--perigo);
+}
+
+/* Mais filtros: o botão, o que está ligado e a gaveta */
+.mais-filtros {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  background: var(--superficie);
+  color: var(--texto);
+  font: inherit;
+  font-size: 0.92rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.mais-filtros:hover {
+  background: var(--superficie-2);
+}
+.mais-filtros[data-ligado] {
+  border-color: var(--destaque);
+  color: var(--destaque);
+  font-weight: 600;
+}
+.mais-filtros-total {
+  position: relative;
+  min-width: 1.35rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: var(--acao);
+  color: var(--acao-texto);
+  font-size: 0.8rem;
+  text-align: center;
+}
+.filtros-ligados {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.filtros-ligados button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.25rem;
+  padding: 0.2rem 0.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--destaque-suave);
+  color: var(--destaque);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.filtros-ligados .icone {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+.gaveta-datas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.gaveta-acoes {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 0.6rem;
+}
+@media (min-width: 640px) {
+  .gaveta {
+    margin: 0 0 0 auto;
+    width: 24rem;
+    height: 100dvh;
+    max-height: none;
+    border-radius: 16px 0 0 16px;
+  }
+  .gaveta .folha-conteudo {
+    align-content: start;
+    gap: 1.25rem;
+    min-height: 100%;
+    padding: 1.5rem;
+  }
+}
+
+.escolher-visao {
+  display: none;
+  padding: 3px;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-pequeno);
+}
+.escolher-visao button {
+  display: grid;
+  place-items: center;
+  width: 2.35rem;
+  height: 2.1rem;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--suave);
+  cursor: pointer;
+}
+.escolher-visao button:hover {
+  color: var(--texto);
+}
+.escolher-visao [aria-pressed="true"] {
+  background: var(--superficie-2);
+  color: var(--texto);
+}
+
+/* A lista. Sem mais nada, cada cliente é um cartão. */
+.tabela-clientes {
+  display: block;
+  width: 100%;
+  border-collapse: collapse;
+}
+.tabela-clientes thead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.tabela-clientes tbody {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+  gap: 0.6rem;
+}
+.tabela-clientes tbody tr {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  align-content: start;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 0.5rem 0.85rem 0.35rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--superficie);
+  transition: background var(--rapido) var(--curva), border-color var(--rapido) var(--curva);
+}
+.tabela-clientes tbody tr:hover {
+  border-color: var(--borda-campo);
+}
+.tabela-clientes tr[data-marcado],
+.tabela-clientes tr[data-marcado]:hover {
+  border-color: var(--destaque);
+}
+.tabela-clientes td {
+  padding: 0;
+  text-align: left;
+}
+/* No cartão: marcar, cliente e ações na primeira linha; etiquetas e dados abaixo, alinhados ao nome. */
+.celula-cliente {
+  display: flex;
+  grid-column: 2 / 4;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+}
+.celula-cliente > div {
+  display: grid;
+  min-width: 0;
+}
+.celula-cliente a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+/* A linha toda abre a ficha: a área do link cobre o cartão, e os controles ficam por cima. */
+.celula-cliente a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--raio);
+}
+.celula-cliente a:focus-visible {
+  box-shadow: none;
+  outline: none;
+}
+.celula-cliente a:focus-visible::after {
+  box-shadow: inset 0 0 0 2px var(--destaque);
+}
+.celula-cliente .suave {
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+}
+.tabela-clientes .avatar {
+  background: var(--superficie-2);
+  color: var(--texto);
+}
+.marcar,
+.celula-acoes {
+  position: relative;
+  z-index: 1;
+}
+.marcar {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  cursor: pointer;
+}
+.marcar input {
+  width: 1.15rem;
+  min-height: 0;
+  height: 1.15rem;
+  margin: 0;
+  accent-color: var(--acao);
+  cursor: pointer;
+}
+.tabela-clientes td[data-rotulo] {
+  order: 1;
+  display: grid;
+  grid-column: 2 / -1;
+  grid-template-columns: 8rem minmax(0, 1fr);
+  gap: 0.5rem;
+  font-size: 0.92rem;
+}
+.tabela-clientes td[data-rotulo]::before {
+  content: attr(data-rotulo);
+  color: var(--suave);
+}
+/* No cartão, o que não foi informado não ocupa linha. */
+.tabela-clientes td[data-vazio] {
+  display: none;
+}
+.tabela-clientes .etiqueta.esfriando {
+  margin-left: 0.4rem;
+}
+.celula-etapa {
+  grid-column: 2;
+}
+.celula-temperatura {
+  grid-column: 3 / -1;
+}
+.tabela-clientes tr > .celula-acoes {
+  grid-row: 1;
+  grid-column: 4;
+}
+.vazio-na-linha {
+  color: var(--suave);
+}
+.retorno-atrasado {
+  color: var(--perigo);
+  font-weight: 600;
+}
+.retorno-hoje {
+  color: var(--destaque);
+  font-weight: 600;
+}
+.botao-de-linha {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--suave);
+  cursor: pointer;
+}
+.botao-de-linha:hover,
+.botao-de-linha[aria-expanded="true"] {
+  background: var(--superficie-2);
+  color: var(--texto);
+}
+.menu-de-acoes {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 0.35rem;
+  min-width: 13rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--superficie);
+  color: var(--texto);
+  box-shadow: var(--sombra-alta);
+}
+.menu-de-acoes:popover-open {
+  display: grid;
+}
+.menu-de-acoes > * {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.75rem;
+  border: 0;
+  border-radius: var(--raio-pequeno);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.95rem;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.menu-de-acoes > :hover,
+.menu-de-acoes > :focus-visible {
+  background: var(--superficie-2);
+}
+.menu-de-acoes .icone {
+  color: var(--suave);
+}
+
+/* A barra dos marcados: em cima de tudo o que rola, acima da barra de baixo no celular */
+.barra-de-varios {
+  position: sticky;
+  z-index: 10;
+  bottom: calc(var(--barra) + env(safe-area-inset-bottom) + 1.6rem);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  padding: 0.5rem 0.6rem 0.5rem 1rem;
+  border: 1px solid var(--borda);
+  border-radius: 16px;
+  background: var(--superficie);
+  box-shadow: var(--sombra-alta);
+  animation: chegar 200ms var(--curva);
+}
+.barra-de-varios p {
+  margin: 0 0.5rem 0 0;
+  line-height: 1.25;
+}
+.barra-de-varios small {
+  display: block;
+  color: var(--suave);
+}
+.barra-de-varios .botao.pequeno {
+  min-height: 2.5rem;
+}
+
+.paginacao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+}
+.paginacao p {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.paginacao-por,
+.paginacao-passos {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.paginacao .botao {
+  padding: 0;
+  width: 2.75rem;
+}
+
+@media (max-width: 639px) {
+  .indicador > .icone {
+    width: 1rem;
+    height: 1rem;
+    padding: 0.35rem;
+  }
+  .paginacao-por .suave,
+  .barra-de-varios .botao .icone {
+    display: none;
+  }
+  /* Quantos e o X em cima; as ações dividem a linha de baixo. */
+  .barra-de-varios {
+    width: 100%;
+    padding: 0.5rem 0.6rem;
+  }
+  .barra-de-varios p {
+    flex: 1 1 calc(100% - 4rem);
+    margin-right: 0;
+  }
+  .barra-de-varios p small {
+    display: inline;
+    margin-left: 0.4rem;
+  }
+  .barra-de-varios .botao {
+    order: 1;
+    flex: 1;
+  }
+}
+/* No celular mais estreito, os dados usam a largura toda: o telefone não cabe ao lado do rótulo. */
+@media (max-width: 359px) {
+  .tabela-clientes td[data-rotulo] {
+    grid-column: 1 / -1;
+    padding-left: 0.5rem;
+  }
+}
+@media (min-width: 640px) {
+  .indicador {
+    padding: 0.8rem 0.9rem;
+  }
+}
+@media (min-width: 1200px) {
+  .indicadores {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 960px) {
+  .escolher-visao {
+    display: flex;
+  }
+  .barra-de-varios {
+    bottom: 1.25rem;
+  }
+
+  .tabela-clientes[data-visao="tabela"] {
+    display: table;
+    border: 1px solid var(--borda);
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: var(--raio);
+    background: var(--superficie);
+
+    thead {
+      position: static;
+      display: table-header-group;
+      clip-path: none;
+    }
+    tbody {
+      display: table-row-group;
+    }
+    tr,
+    tbody tr {
+      display: table-row;
+      border: 0;
+    }
+    /* O título acompanha a rolagem: em listas longas, a coluna continua com nome. */
+    th {
+      position: sticky;
+      z-index: 2;
+      top: 0;
+      padding: 0 0.6rem;
+      border-bottom: 1px solid var(--borda);
+      background: var(--superficie);
+      color: var(--suave);
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-align: left;
+      white-space: nowrap;
+    }
+    th:first-child {
+      border-top-left-radius: var(--raio);
+    }
+    th:last-child {
+      border-top-right-radius: var(--raio);
+    }
+    th a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      min-height: 2.75rem;
+      color: inherit;
+      text-decoration: none;
+    }
+    th a:hover,
+    th:not([aria-sort="none"]) a {
+      color: var(--texto);
+    }
+    th .icone {
+      width: 0.95rem;
+      height: 0.95rem;
+    }
+    td,
+    td[data-rotulo] {
+      display: table-cell;
+      padding: 0.55rem 0.6rem;
+      font-size: 0.92rem;
+      vertical-align: middle;
+    }
+    td[data-rotulo]::before {
+      content: none;
+    }
+    tbody tr + tr td {
+      border-top: 1px solid var(--borda);
+    }
+    tbody tr:hover td {
+      background: var(--superficie-2);
+    }
+    tbody tr:hover :is(.avatar, .etiqueta:not([class*="temperatura-"], .etapa-fechado, .etapa-perdido, .esfriando)) {
+      background: var(--superficie);
+    }
+    tbody tr[data-marcado] td {
+      background: var(--destaque-suave);
+    }
+    .coluna-marcar {
+      width: 2.75rem;
+      padding: 0 0 0 0.35rem;
+    }
+    .celula-cliente {
+      width: 28%;
+    }
+    .celula-cliente > * {
+      display: inline-grid;
+      vertical-align: middle;
+    }
+    .celula-cliente > div {
+      max-width: calc(100% - 3.2rem);
+      margin-left: 0.7rem;
+    }
+    .celula-cliente a::after {
+      border-radius: 0;
+    }
+    .telefone,
+    .vazio-na-linha,
+    .celula-consultor,
+    [class^="retorno-"] {
+      white-space: nowrap;
+    }
+    .celula-acoes {
+      width: 3rem;
+      padding: 0 0.35rem 0 0;
+    }
+  }
+}
+/* Entre o tablet e o monitor, o telefone sai da tabela: ele está na ficha e nos cartões. */
+@media (min-width: 960px) and (max-width: 1279px) {
+  .tabela-clientes[data-visao="tabela"] .coluna-telefone {
+    display: none;
+  }
+}

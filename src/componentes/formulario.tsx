@@ -32,7 +32,8 @@ export function Formulario({
   children?: ReactNode;
   botao?: ReactNode;
   classe?: string;
-  aoConcluir?: () => void;
+  /** Recebe o recado do servidor, para quem o mostra em outro lugar. */
+  aoConcluir?: (recado: string) => void;
   /** Pergunta antes de fechar a página com campos mudados e não salvos. */
   avisarAoSair?: boolean;
   /** Esvazia os campos depois de dar certo (anotação, conversa colada). */
@@ -77,7 +78,7 @@ export function Formulario({
   });
   useEffect(() => {
     if (retorno?.ok || retorno?.aviso) {
-      concluir.current?.();
+      concluir.current?.(retorno.ok ?? retorno.aviso ?? "");
       if (limparAoConcluir) form.current?.reset();
     }
     if (retorno?.erro) sujo.current = true;

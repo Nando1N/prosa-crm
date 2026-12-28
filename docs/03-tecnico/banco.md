@@ -49,6 +49,7 @@ erDiagram
 | gatilhos `atualizar_ultima_conversa` | Mensagem nova, contato pelo WhatsApp, anotação ou áudio atualizam `ultima_conversa_em` (RN-13, RN-21) |
 | `consumir_cota(limite)` | Soma uma leitura do dia de São Paulo e devolve quantas restam, ou `-1` (RN-18) |
 | `situacao_da_ia()` | Leituras usadas hoje por quem pede, a última falha de cota do Google e a última leitura boa (de qualquer pessoa, só os horários). Alimenta o aviso de cota (RN-31) |
+| `lista_de_clientes(p jsonb)` | Uma página da lista de clientes, com o total, os números do topo e quantos clientes cada filtro traria (RN-34). `security invoker`: vale a RLS de quem pede. Usa `interno.sem_acento` na busca. Sem índice novo: as contagens leem toda a carteira visível, e a RLS impede o índice de trigrama. Medido com 5 mil fichas: cerca de 0,1 s |
 | `devolver_cota()` | Desfaz uma leitura quando a IA falha (RN-19) |
 | `consumir_cota_de(perfil, limite)` e `devolver_cota_de(perfil)` | O mesmo, para a cota de um consultor dado. Só a chave do servidor executa: é o webhook do WhatsApp, que não tem sessão (RN-25) |
 

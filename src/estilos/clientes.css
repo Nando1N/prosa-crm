@@ -113,10 +113,3 @@
   background: var(--superficie-2);
   color: var(--suave);
 }
-
-.paginacao {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 1rem;
-}
