@@ -2,6 +2,7 @@ import { LogOut } from "lucide-react";
 import Link from "next/link";
 import { exigirPerfil } from "@/banco/sessao";
 import { iniciais } from "@/componentes/iniciais";
+import { Logo } from "@/componentes/marca";
 import { type ItemDoMenu, Navegacao } from "@/componentes/menu";
 import { sair } from "../entrar/acoes";
 
@@ -28,8 +29,8 @@ export default async function Sistema({ children }: LayoutProps<"/">) {
         Ir para o conteúdo
       </a>
       <header className="topo">
-        <Link href="/" className="marca">
-          prosa<span>.</span>
+        <Link href="/" className="marca" aria-label="prosa., ir para o início">
+          <Logo altura={30} />
         </Link>
         <div className="quem">
           <span className="avatar" role="img" title={`${perfil.nome} · ${papel}`} aria-label={`${perfil.nome}, ${papel}`}>

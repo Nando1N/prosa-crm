@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef } from "react";
 import { iniciais } from "./iniciais";
+import { Logo } from "./marca";
 
 const ICONES = { hoje: Home, clientes: Users, funil: Columns3, time: BarChart3, pessoas: UsersRound, conversa: MessageSquarePlus } as const;
 
@@ -92,8 +93,8 @@ export function Navegacao({
   const meio = Math.ceil(itens.length / 2);
   return (
     <nav aria-label="Principal" className="navegacao">
-      <Link href="/" className="marca navegacao-marca">
-        prosa<span>.</span>
+      <Link href="/" className="marca navegacao-marca" aria-label="prosa., ir para o início">
+        <Logo altura={38} />
       </Link>
       <ul>
         {itens.slice(0, meio).map((item) => (

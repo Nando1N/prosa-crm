@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Logo } from "@/componentes/marca";
 
 export const metadata = { title: "Política de privacidade · Prosa" };
 
@@ -7,7 +8,7 @@ export default function Privacidade() {
   return (
     <main id="conteudo" className="pagina texto-legal">
       <p className="marca">
-        prosa<span>.</span>
+        <Logo altura={40} />
       </p>
       <h1>Política de privacidade</h1>
       <p className="suave">Atualizada em 28 de dezembro de 2026.</p>

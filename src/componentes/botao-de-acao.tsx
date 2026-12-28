@@ -2,6 +2,7 @@
 
 import { startTransition, useActionState, useState } from "react";
 import type { Retorno } from "./formulario";
+import { Pontos } from "./marca";
 
 /**
  * Um botão que chama uma ação do servidor e diz o resultado ao lado.
@@ -48,7 +49,7 @@ export function BotaoDeAcao({
           aria-busy={agindo || undefined}
           onClick={() => (confirmar ? setPerguntando(true) : executar())}
         >
-          {agindo ? "Um instante…" : rotulo}
+          {agindo ? <>Um instante<Pontos /></> : rotulo}
         </button>
       )}
       {retorno?.erro && (

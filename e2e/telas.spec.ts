@@ -6,7 +6,7 @@ import { expect, type Page, test } from "@playwright/test";
  * de acessibilidade (regras para quem programa). Roda com os dois perfis.
  */
 
-const LARGURAS = [320, 390, 1280] as const;
+const LARGURAS = [320, 390, 768, 1280] as const;
 
 const PERFIS = {
   consultor: { email: process.env.SEED_CONSULTOR_EMAIL, senha: process.env.SEED_CONSULTOR_SENHA, telas: ["/", "/conversa", "/clientes", "/funil", "/desempenho", "/clientes/novo"] },

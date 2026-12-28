@@ -22,7 +22,7 @@ atualizado: 2026-12-25
 | `supabase/migrations`, `src/banco` | [banco](../03-tecnico/banco.md) e [segurança](../03-tecnico/seguranca.md) |
 | `src/ia` | [contrato da IA](../03-tecnico/ia.md) e [leitura da IA](../02-regras/leitura-da-ia.md) |
 | login e permissões | [permissões](../02-regras/permissoes.md) e [segurança](../03-tecnico/seguranca.md) |
-| telas | [telas](../01-produto/telas.md), [visão](../01-produto/visao.md) e [padrões de código](padroes-de-codigo.md) |
+| telas | [telas](../01-produto/telas.md), [visão](../01-produto/visao.md), [identidade visual](identidade-visual.md) e [padrões de código](padroes-de-codigo.md) |
 | publicação | [publicação](../03-tecnico/publicacao.md) |
 
 4. Dizer em poucas linhas o que vai fazer, antes de fazer.

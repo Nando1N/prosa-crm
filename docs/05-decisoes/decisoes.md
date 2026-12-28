@@ -19,7 +19,8 @@ Cada caminho importante tem um registro numerado em [adr/](adr/), no [modelo](..
 | [0007](adr/0007-um-projeto-supabase.md) | Um projeto Supabase só, sem banco local por enquanto | aceita, provisória | 2026-12-25 |
 | [0008](adr/0008-acessos-de-demonstracao.md) | Acessos de demonstração protegidos e teto de pessoas | aceita | 2026-12-26 |
 | [0009](adr/0009-whatsapp-api-oficial.md) | WhatsApp pela API oficial da Meta, com print, voz e colar como reserva | aceita | 2026-12-27 |
-| [0010](adr/0010-visual-mobile-first.md) | Visual novo, pensado primeiro para o celular | aceita | 2026-12-27 |
+| [0010](adr/0010-visual-mobile-first.md) | Visual novo, pensado primeiro para o celular | substituída em parte por 0014 | 2026-12-27 |
 | [0011](adr/0011-metas-paineis-e-radar.md) | Metas, painéis e Radar calculados a partir dos eventos | aceita | 2026-12-27 |
 | [0012](adr/0012-ia-responde-no-whatsapp.md) | A IA responde o lead no WhatsApp, com travas | aceita | 2026-12-28 |
 | [0013](adr/0013-fipe-e-cotacao.md) | Valor FIPE pela API pública, e a cotação pela tabela do gestor | aceita | 2026-12-28 |
+| [0014](adr/0014-identidade-da-marca.md) | Identidade da marca prosa.: logo, laranja, carbono e marfim | aceita | 2026-12-28 |
