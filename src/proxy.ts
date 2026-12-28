@@ -1,4 +1,5 @@
 import { createServerClient } from "@supabase/ssr";
+import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 
 /** Renova a sessão e manda para o login quem não entrou. A permissão de verdade está no banco. */
@@ -15,8 +16,10 @@ export async function proxy(request: NextRequest) {
       },
     },
   });
-  const { data } = await banco.auth.getClaims();
-  if (!data && request.nextUrl.pathname !== "/entrar") {
+  const { data, error } = await banco.auth.getClaims();
+  // Sem resposta do login, a página decide: ela mostra o erro com Tentar de novo, sem expulsar ninguém.
+  const semResposta = error !== null && isAuthRetryableFetchError(error);
+  if (!data && !semResposta && request.nextUrl.pathname !== "/entrar") {
     return NextResponse.redirect(new URL("/entrar", request.url));
   }
   return resposta;

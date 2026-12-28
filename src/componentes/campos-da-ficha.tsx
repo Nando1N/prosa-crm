@@ -1,6 +1,8 @@
 import { ESTADOS, MARCAS } from "@/motor/estados";
 import { EntradaComMascara } from "./entradas";
+import { Escolha } from "./escolha";
 import { Campo } from "./formulario";
+import { OPCOES_DE_TEMPERATURA } from "./icones-do-funil";
 
 export type ValoresDaFicha = {
   nome?: string | null;
@@ -28,30 +30,16 @@ export function CamposDaFicha({ valores = {}, telefoneFormatado }: { valores?: V
         <EntradaComMascara mascara="telefone" name="telefone" defaultValue={telefoneFormatado ?? ""} placeholder="(11) 98765-4321" />
       </Campo>
       <Campo rotulo="Temperatura">
-        <select name="temperatura" defaultValue={valores.temperatura ?? "morno"}>
-          <option value="quente">Quente</option>
-          <option value="morno">Morno</option>
-          <option value="frio">Frio</option>
-        </select>
+        <Escolha rotulo="Temperatura" name="temperatura" opcoes={OPCOES_DE_TEMPERATURA} valorInicial={valores.temperatura ?? "morno"} />
       </Campo>
       <Campo rotulo="Cidade">
         <input name="cidade" defaultValue={valores.cidade ?? ""} maxLength={80} />
       </Campo>
       <Campo rotulo="UF">
-        <select name="uf" defaultValue={valores.uf ?? ""}>
-          <option value="">Escolha</option>
-          {ESTADOS.map((uf) => (
-            <option key={uf}>{uf}</option>
-          ))}
-        </select>
+        <Escolha rotulo="UF" name="uf" opcoes={[{ id: "", nome: "Sem UF" }, ...ESTADOS.map((id) => ({ id, nome: id }))]} valorInicial={valores.uf ?? ""} />
       </Campo>
       <Campo rotulo="Marca do veículo">
-        <input name="veiculo_marca" defaultValue={valores.veiculo_marca ?? ""} maxLength={80} list="marcas" autoComplete="off" />
-        <datalist id="marcas">
-          {MARCAS.map((m) => (
-            <option key={m} value={m} />
-          ))}
-        </datalist>
+        <Escolha rotulo="Marca do veículo" name="veiculo_marca" livre opcoes={[{ id: "", nome: "Sem marca" }, ...MARCAS.map((id) => ({ id, nome: id }))]} valorInicial={valores.veiculo_marca ?? ""} />
       </Campo>
       <Campo rotulo="Modelo">
         <input name="veiculo_modelo" defaultValue={valores.veiculo_modelo ?? ""} maxLength={80} />

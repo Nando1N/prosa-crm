@@ -6,7 +6,8 @@
 
 body {
   margin: 0;
-  background: var(--fundo);
+  /* A trama de pontos da marca, bem de leve, atrás de tudo. */
+  background: radial-gradient(circle, var(--trama) 1px, transparent 1.5px) 0 0 / 22px 22px var(--fundo);
   color: var(--texto);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;

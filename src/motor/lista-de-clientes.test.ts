@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type ClienteDaLista, enderecoDaLista, lerFiltros, listarClientes, POR_PAGINA } from "./lista-de-clientes";
+import { type ClienteDaLista, contarFiltros, enderecoDaLista, lerFiltros, listarClientes, POR_PAGINA } from "./lista-de-clientes";
 
 const HOJE = "2026-12-28";
 const cliente = (p: Partial<ClienteDaLista> & { id: string }): ClienteDaLista => ({
@@ -23,6 +23,14 @@ const ids = (todos: ClienteDaLista[], parametros: Record<string, string>) => lis
 describe("RN-34 · Lista de clientes", () => {
   const joao = cliente({ id: "joao", nome: "João Araújo", cidade: "Ribeirão Preto", veiculo: "Corolla 2022", telefone: "5516998765432", temperatura: "quente" });
   const ana = cliente({ id: "ana", nome: "Ana Lima", objecoes: ["acha a adesão cara"], etapa: "negociando", consultorId: "b" });
+
+  it("cada opção conta com os outros filtros valendo, sem contar o próprio", () => {
+    const contagem = contarFiltros([joao, ana], lerFiltros({ etapa: "negociando" }), HOJE);
+    expect(contagem.etapa).toEqual({ conversando: 1, negociando: 1 });
+    expect(contagem.temperatura).toEqual({ morno: 1 });
+    expect(contagem.consultor).toEqual({ b: 1 });
+    expect(contagem.situacao).toEqual({ sem_data: 1 });
+  });
 
   it("busca sem ligar para acento em nome, cidade, veículo e objeção", () => {
     for (const q of ["joao", "RIBEIRAO", "corolla 2022"]) expect(ids([joao, ana], { q })).toEqual(["joao"]);

@@ -129,12 +129,6 @@
   box-shadow: var(--sombra-alta);
   animation: chegar 160ms var(--curva);
 }
-.filtro-consultor {
-  width: auto;
-  max-width: 100%;
-  min-height: 2.5rem;
-  border-radius: 999px;
-}
 @media (max-width: 40rem) {
   .filtros-do-painel .periodos {
     flex-basis: 100%;
@@ -146,9 +140,6 @@
   }
   .filtros-do-painel .periodos a {
     flex: none;
-  }
-  .filtro-consultor {
-    flex: 1 1 8rem;
   }
 }
 

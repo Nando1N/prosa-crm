@@ -3,9 +3,10 @@ import { notFound } from "next/navigation";
 import { paraClienteDoDia } from "@/banco/clientes";
 import { exigirPerfil } from "@/banco/sessao";
 import { bancoDoUsuario } from "@/banco/servidor";
-import { Cabecalho, Cartao, EtiquetaDaEtapa, EtiquetaDaTemperatura } from "@/componentes/base";
+import { Avatar, Cabecalho, Cartao, EtiquetaDaEtapa, EtiquetaDaTemperatura } from "@/componentes/base";
 import { BotaoWhatsApp } from "@/componentes/botao-whatsapp";
 import { CamposDaFicha } from "@/componentes/campos-da-ficha";
+import { Escolha } from "@/componentes/escolha";
 import { Campo, Formulario } from "@/componentes/formulario";
 import { LinhaDoTempo } from "@/componentes/linha-do-tempo";
 import { Abas } from "@/componentes/abas";
@@ -257,17 +258,16 @@ export default async function FichaDoCliente({ params }: PageProps<"/clientes/[i
             <Cartao titulo="Consultor">
               <Formulario acao={transferirCliente.bind(null, id)} botao="Passar o cliente">
                 <Campo rotulo="Passar para" dica="O novo consultor vê o histórico inteiro; o antigo deixa de ver.">
-                  <select name="consultor_id" defaultValue={cliente.consultor_id}>
-                    {(consultores.data ?? []).map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.nome}
-                        {c.id === cliente.consultor_id ? " (atual)" : ""}
-                      </option>
-                    ))}
-                    {!(consultores.data ?? []).some((c) => c.id === cliente.consultor_id) && (
-                      <option value={cliente.consultor_id}>{cliente.consultor?.nome ?? "Consultor"} (desativado)</option>
-                    )}
-                  </select>
+                  <Escolha
+                    rotulo="Passar para"
+                    name="consultor_id"
+                    buscar
+                    valorInicial={cliente.consultor_id}
+                    opcoes={[
+                      ...(consultores.data ?? []).map((c) => ({ id: c.id, nome: c.nome, apoio: c.id === cliente.consultor_id ? "Atual" : undefined })),
+                      ...((consultores.data ?? []).some((c) => c.id === cliente.consultor_id) ? [] : [{ id: cliente.consultor_id, nome: cliente.consultor?.nome ?? "Consultor", apoio: "Desativado" }]),
+                    ].map((o) => ({ ...o, marca: <Avatar nome={o.nome} /> }))}
+                  />
                 </Campo>
               </Formulario>
             </Cartao>

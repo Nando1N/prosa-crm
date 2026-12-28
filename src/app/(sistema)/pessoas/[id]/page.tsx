@@ -62,10 +62,7 @@ export default async function PessoaDoTime({ params, searchParams }: PageProps<"
 
   return (
     <div className="pagina">
-      <div className="topo-da-pessoa">
-        <Avatar nome={pessoa.nome} grande />
-        <Cabecalho titulo={pessoa.nome} voltar={{ href: "/pessoas", rotulo: "Pessoas" }} apoio={`${pessoa.papel === "gestor" ? "Gestor" : "Consultor"}${pessoa.ativo ? "" : " desativado"} · ${email ?? "sem e-mail"}`} />
-      </div>
+      <Cabecalho avatar={<Avatar nome={pessoa.nome} grande />} destaque titulo={pessoa.nome} voltar={{ href: "/pessoas", rotulo: "Pessoas" }} apoio={`${pessoa.papel === "gestor" ? "Gestor" : "Consultor"}${pessoa.ativo ? "" : " desativado"} · ${email ?? "sem e-mail"}`} />
       {pessoa.papel === "consultor" && <DesempenhoDaPessoa pessoa={pessoa} escolhido={lerPeriodo(parametros, hoje)} hoje={hoje} />}
       <div className="painel-grade iguais">
         <Cartao titulo="Dados">

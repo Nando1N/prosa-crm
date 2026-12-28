@@ -47,7 +47,7 @@ export default async function Hoje() {
     <div className="pagina">
       <Cabecalho
         titulo={`${saudacao()}, ${primeiroNome}`}
-        apoio={`Hoje, ${dataPorExtenso} · ${total === 0 ? "ninguém para chamar" : total === 1 ? "1 cliente para cuidar" : `${total} clientes para cuidar`}`}
+        apoio={`${dataPorExtenso[0]!.toUpperCase()}${dataPorExtenso.slice(1)}${total === 0 ? " · ninguém para chamar" : ""}`}
         acao={
           <Link className="botao" href="/conversa">
             Trazer conversa

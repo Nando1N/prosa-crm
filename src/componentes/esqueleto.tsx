@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Demora } from "./demora";
 
 /** O desenho de cada tela enquanto os dados chegam: mesmo lugar e tamanho do conteúdo, para nada pular. */
 
@@ -8,13 +9,16 @@ function Linha({ largura = "100%", altura }: { largura?: string; altura?: string
 
 const vezes = (n: number) => Array.from({ length: n }, (_, i) => i);
 
-function Base({ children }: { children: ReactNode }) {
+function Base({ children, destaque = true }: { children: ReactNode; destaque?: boolean }) {
   return (
     <div className="pagina esqueleto" role="status" aria-label="Carregando">
-      <div className="esqueleto-bloco">
-        <Linha largura="11rem" altura="1.9rem" />
-        <Linha largura="min(20rem, 80%)" />
+      <div className={destaque ? "cabecalho destaque" : undefined}>
+        <div className="esqueleto-bloco cabecalho-texto">
+          <Linha largura="11rem" altura="1.9rem" />
+          <Linha largura="min(20rem, 80%)" />
+        </div>
       </div>
+      <Demora />
       {children}
     </div>
   );
@@ -67,7 +71,7 @@ export function EsqueletoDePainel() {
 
 export function EsqueletoDeFicha() {
   return (
-    <Base>
+    <Base destaque={false}>
       <div className="ficha">
         <div className="ficha-principal">
           <Linha altura="2.9rem" />

@@ -1,11 +1,14 @@
 "use client";
 
+import { UserPlus } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { listarAutores, recortarRecentes, separarMensagens } from "@/motor/whatsapp";
 import { textoDoZip } from "@/motor/zip";
 import { type ClienteParaSugerir, sugerirCliente } from "@/motor/sugerir-cliente";
 import { formatarTelefone } from "@/motor/telefone";
+import { Avatar } from "./base";
 import { EntradaComMascara } from "./entradas";
+import { Escolha } from "./escolha";
 import { type Acao, Campo, Formulario } from "./formulario";
 
 const TAMANHO_MAXIMO_ARQUIVO = 2_000_000;
@@ -198,15 +201,17 @@ function EscolhaDoCliente({
               : undefined
         }
       >
-        <select name="cliente" value={valor} onChange={(e) => escolher(e.currentTarget.value)}>
-          <option value="novo">Cliente novo</option>
-          {ordenados.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.nome}
-              {c.telefone ? ` · ${formatarTelefone(c.telefone)}` : ""}
-            </option>
-          ))}
-        </select>
+        <Escolha
+          rotulo="De qual cliente é a conversa?"
+          name="cliente"
+          buscar
+          valor={valor}
+          aoEscolher={escolher}
+          opcoes={[
+            { id: "novo", nome: "Cliente novo", marca: <UserPlus className="icone" aria-hidden /> },
+            ...ordenados.map((c) => ({ id: c.id, nome: c.nome, apoio: c.telefone ? formatarTelefone(c.telefone) : undefined, marca: <Avatar nome={c.nome} /> })),
+          ]}
+        />
       </Campo>
       {valor === "novo" && (
         <div className="grade-campos" key={`${nomeNovo}|${telefoneNovo}`}>

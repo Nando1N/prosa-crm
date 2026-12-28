@@ -34,7 +34,7 @@ test("o gestor cria um acesso, a pessoa cuida do perfil e o gestor desativa", as
   await entrar(gestor, SEED_GESTOR_EMAIL!, SEED_GESTOR_SENHA!);
   await gestor.waitForURL("**/time");
   await gestor.goto("/pessoas");
-  await gestor.getByLabel("Nome").fill("Teste Automático");
+  await gestor.getByLabel("Nome", { exact: true }).fill("Teste Automático");
   await gestor.getByLabel("E-mail").fill(email);
   await gestor.getByRole("button", { name: "Criar acesso" }).click();
   const primeira = await gestor.locator(".senha-provisoria code").innerText();
@@ -52,7 +52,7 @@ test("o gestor cria um acesso, a pessoa cuida do perfil e o gestor desativa", as
   await expect(pessoa.getByRole("heading", { name: "Esta parte é do gestor" })).toBeVisible();
 
   await pessoa.goto("/perfil");
-  await pessoa.getByLabel("Nome").fill("Teste Renomeado");
+  await pessoa.getByLabel("Nome", { exact: true }).fill("Teste Renomeado");
   await pessoa.getByRole("button", { name: "Salvar" }).click();
   await expect(pessoa.getByRole("heading", { level: 1, name: "Teste Renomeado" })).toBeVisible();
 

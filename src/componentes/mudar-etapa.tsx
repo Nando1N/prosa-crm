@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { ETAPAS, type Etapa, MOTIVOS_PERDA, ROTULO_ETAPA, ROTULO_MOTIVO_PERDA } from "@/motor/funil";
+import { type Etapa, MOTIVOS_PERDA, ROTULO_ETAPA, ROTULO_MOTIVO_PERDA } from "@/motor/funil";
+import { Escolha } from "./escolha";
 import { type Acao, Campo, Formulario } from "./formulario";
+import { OPCOES_DE_ETAPA } from "./icones-do-funil";
 
 /** Muda a etapa. Perdido pede o motivo (RN-06); fechado ou perdido mostra o Reabrir (RN-07). */
 export function MudarEtapa({
@@ -34,25 +36,12 @@ export function MudarEtapa({
 
   return (
     <Formulario acao={acao} botao={etapa === "fechado" ? "Confirmar venda" : "Mudar etapa"} aoConcluir={aoConcluir}>
-      <Campo rotulo="Etapa">
-        <select name="etapa" value={etapa} onChange={(e) => setEtapa(e.target.value)}>
-          {ETAPAS.map((e) => (
-            <option key={e} value={e}>
-              {ROTULO_ETAPA[e]}
-            </option>
-          ))}
-        </select>
+      <Campo rotulo="Nova etapa">
+        <Escolha rotulo="Nova etapa" name="etapa" opcoes={OPCOES_DE_ETAPA} valor={etapa} aoEscolher={setEtapa} />
       </Campo>
       {etapa === "perdido" && (
         <Campo rotulo="Motivo da perda">
-          <select name="motivo_perda" value={motivo} onChange={(e) => setMotivo(e.target.value)} required>
-            <option value="">Escolha</option>
-            {MOTIVOS_PERDA.map((m) => (
-              <option key={m} value={m}>
-                {ROTULO_MOTIVO_PERDA[m]}
-              </option>
-            ))}
-          </select>
+          <Escolha rotulo="Motivo da perda" name="motivo_perda" required opcoes={MOTIVOS_PERDA.map((id) => ({ id, nome: ROTULO_MOTIVO_PERDA[id] }))} valor={motivo} aoEscolher={setMotivo} />
         </Campo>
       )}
       {etapa === "perdido" && motivo === "outro" && (
