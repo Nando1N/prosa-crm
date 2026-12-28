@@ -128,7 +128,7 @@ test("as contas de demonstração não mudam de senha nem são desativadas", asy
 test("a tabela de preços confere os campos e salva sem mudar nada", async ({ page }) => {
   await entrar(page, SEED_GESTOR_EMAIL!, SEED_GESTOR_SENHA!);
   await page.waitForURL("**/time");
-  await page.goto("/ajustes");
+  await page.goto("/ajustes?aba=precos");
   const primeira = page.getByLabel("Mensalidade (R$), faixa 1");
   const valor = await primeira.inputValue();
   await primeira.fill("0");

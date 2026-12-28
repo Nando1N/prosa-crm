@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, type ReactNode, useActionState, useEffect, useId, useRef } from "react";
+import { startTransition, type ReactNode, useActionState, useEffect, useId, useRef, useState } from "react";
 import type { RetornoPessoa } from "@/app/(sistema)/pessoas/acoes";
 import { MINIMO_DA_SENHA } from "@/motor/pessoa";
 import { BotaoEnviar } from "./base";
@@ -11,7 +11,13 @@ import { SenhaProvisoria } from "./senha-provisoria";
 type AcaoDeAcesso = (anterior: RetornoPessoa, dados: FormData) => Promise<RetornoPessoa>;
 
 /** RN-35: escolhe ou gera a senha, e mostra uma vez só para o gestor passar à pessoa. */
-function FormularioDeAcesso({ acao, botao, children }: { acao: AcaoDeAcesso; botao: string; children?: ReactNode }) {
+function FormularioDeAcesso(props: { acao: AcaoDeAcesso; botao: string; children?: ReactNode }) {
+  // Fechou a folha, a senha some: a chave nova remonta o formulário e zera o retorno da ação.
+  const [vez, setVez] = useState(0);
+  return <Formulario key={vez} {...props} aoFecharFolha={() => setVez((v) => v + 1)} />;
+}
+
+function Formulario({ acao, botao, children, aoFecharFolha }: { acao: AcaoDeAcesso; botao: string; children?: ReactNode; aoFecharFolha: () => void }) {
   const [retorno, enviar, enviando] = useActionState(acao, null);
   const form = useRef<HTMLFormElement>(null);
   const idDoRecado = useId();
@@ -20,6 +26,14 @@ function FormularioDeAcesso({ acao, botao, children }: { acao: AcaoDeAcesso; bot
     if (retorno?.senha) form.current?.reset();
     if (retorno?.campo) apontarCampo(form.current, retorno.campo, idDoRecado);
   }, [retorno, idDoRecado]);
+
+  // O "close" do dialog vale para o X, o Esc e o toque fora. Fora de uma folha não há o que ouvir.
+  useEffect(() => {
+    const folha = form.current?.closest("dialog");
+    if (!folha) return;
+    folha.addEventListener("close", aoFecharFolha);
+    return () => folha.removeEventListener("close", aoFecharFolha);
+  }, [aoFecharFolha]);
 
   return (
     <form
@@ -57,7 +71,7 @@ function FormularioDeAcesso({ acao, botao, children }: { acao: AcaoDeAcesso; bot
 export function NovaSenha({ acao }: { acao: AcaoDeAcesso }) {
   return (
     <FormularioDeAcesso acao={acao} botao="Trocar senha">
-      <p className="suave">A senha de agora para de funcionar assim que você trocar.</p>
+      <p className="suave">A senha de agora para de funcionar assim que você trocar, e quem estiver dentro com ela precisa entrar de novo.</p>
     </FormularioDeAcesso>
   );
 }

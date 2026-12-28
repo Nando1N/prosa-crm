@@ -90,7 +90,13 @@ export async function definirSenha(id: string, _: RetornoPessoa, dados: FormData
     console.error("Erro ao trocar a senha:", error.code);
     return { erro: "Não foi possível trocar a senha agora. Tente de novo." };
   }
-  return { ok: "Senha nova pronta.", senha, email };
+  // Quem estava dentro com a senha antiga sai: o app recusa o acesso aberto antes desta hora.
+  const encerrar = await (await bancoDoUsuario()).rpc("encerrar_sessoes", { p_pessoa: id });
+  if (encerrar.error) {
+    console.error("Erro ao encerrar as sessões:", encerrar.error.code);
+    return { ok: "Senha nova pronta. Não consegui tirar quem já estava dentro: para cortar agora, desative o acesso.", senha, email };
+  }
+  return { ok: "Senha nova pronta. Quem estava dentro com a antiga precisa entrar de novo.", senha, email };
 }
 
 /** RN-43: o gestor muda ou tira a foto de alguém do time. */

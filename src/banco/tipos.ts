@@ -676,6 +676,7 @@ export type Database = {
           id: string
           nome: string
           papel: string
+          senha_trocada_em: string | null
           whatsapp: string | null
         }
         ComputedFields: never
@@ -687,6 +688,7 @@ export type Database = {
           id: string
           nome: string
           papel: string
+          senha_trocada_em?: string | null
           whatsapp?: string | null
         }
         Update: {
@@ -697,6 +699,7 @@ export type Database = {
           id?: string
           nome?: string
           papel?: string
+          senha_trocada_em?: string | null
           whatsapp?: string | null
         }
         Relationships: []
@@ -839,6 +842,7 @@ export type Database = {
       }
       devolver_cota: { Args: Record<PropertyKey, never>; Returns: undefined }
       devolver_cota_de: { Args: { p_perfil: string }; Returns: undefined }
+      encerrar_sessoes: { Args: { p_pessoa: string }; Returns: undefined }
       lista_de_clientes: { Args: { p?: Json }; Returns: Json }
       situacao_da_ia: {
         Args: Record<PropertyKey, never>

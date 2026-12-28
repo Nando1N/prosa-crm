@@ -1,52 +1,141 @@
 /* RN-36: Ajustes. As partes, os marcadores do time e o simulador de cotação. */
 
-.partes-dos-ajustes {
-  display: flex;
-  gap: 0.5rem;
-  overflow-x: auto;
-  scrollbar-width: none;
-  /* A rolagem é só desta faixa: a página nunca anda de lado. */
-  margin-inline: calc(-1 * clamp(0.75rem, 3vw, 2rem));
-  padding: 0.15rem clamp(0.75rem, 3vw, 2rem);
+.ajustes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
 }
-.partes-dos-ajustes a {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: 0.45rem;
-  min-height: 2.5rem;
-  padding: 0.3rem 0.9rem;
+.menu-dos-ajustes {
+  display: grid;
+  gap: 1.1rem;
+}
+.menu-dos-ajustes section {
+  display: grid;
+  gap: 0.35rem;
+}
+.menu-dos-ajustes h2 {
+  margin: 0;
+  padding-inline: 0.25rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--suave);
+}
+.menu-dos-ajustes ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   border: 1px solid var(--borda);
-  border-radius: 999px;
+  border-radius: var(--raio);
   background: var(--superficie);
+  overflow: hidden;
+}
+.menu-dos-ajustes li + li {
+  border-top: 1px solid var(--borda);
+}
+.menu-dos-ajustes a {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.5rem;
+  padding: 0.6rem 0.85rem;
   color: var(--texto);
-  font-size: 0.92rem;
-  font-weight: 500;
   text-decoration: none;
-  transition: border-color var(--rapido) var(--curva), background var(--rapido) var(--curva), translate var(--rapido) var(--curva);
+  transition: background var(--rapido) var(--curva);
 }
-.partes-dos-ajustes a:hover {
-  border-color: var(--destaque);
-  background: var(--destaque-suave);
-  translate: 0 -1px;
+.menu-dos-ajustes a:hover {
+  background: var(--superficie-2);
 }
-.partes-dos-ajustes .icone {
-  width: 1rem;
-  height: 1rem;
+.menu-dos-ajustes a > .icone:first-child {
+  flex: none;
   color: var(--destaque);
 }
-.cartao[id] {
-  scroll-margin-top: 5rem;
+.menu-dos-ajustes a > span {
+  flex: 1;
+  display: grid;
+  min-width: 0;
 }
-.cartao:target {
-  animation: chegou-aqui 1.4s var(--curva);
+.menu-dos-ajustes strong {
+  font-weight: 600;
 }
-@keyframes chegou-aqui {
-  0%,
-  45% {
-    border-color: var(--destaque);
-    box-shadow: 0 0 0 3px var(--destaque-suave);
+.menu-dos-ajustes small {
+  color: var(--suave);
+  font-size: 0.82rem;
+}
+.menu-dos-ajustes .seta {
+  flex: none;
+  color: var(--suave);
+  transition: translate var(--rapido) var(--curva);
+}
+.menu-dos-ajustes a:hover .seta {
+  translate: 2px 0;
+}
+.parte-dos-ajustes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  min-width: 0;
+  animation: chegar 200ms var(--curva);
+}
+.voltar-aos-ajustes {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 2.75rem;
+  justify-self: start;
+  color: var(--destaque);
+  font-weight: 600;
+  text-decoration: none;
+}
+/* No celular o menu é a tela; escolhida uma parte, ela abre sozinha, com a volta em cima. */
+@media (max-width: 959px) {
+  .ajustes:not([data-escolhida]) .parte-dos-ajustes,
+  .ajustes[data-escolhida] .menu-dos-ajustes {
+    display: none;
   }
+}
+@media (min-width: 960px) {
+  .ajustes {
+    grid-template-columns: 17rem minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+  .menu-dos-ajustes {
+    position: sticky;
+    top: 1.25rem;
+  }
+  .menu-dos-ajustes a[aria-current="page"] {
+    background: var(--destaque-suave);
+    box-shadow: inset 3px 0 0 var(--acao);
+  }
+  .menu-dos-ajustes .seta,
+  .voltar-aos-ajustes {
+    display: none;
+  }
+}
+.numeros-da-equipe {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+}
+.numeros-da-equipe > div {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.8rem 0.9rem;
+  border-radius: var(--raio-pequeno);
+  background: var(--superficie-2);
+}
+.numeros-da-equipe dd {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.numeros-da-equipe dt {
+  color: var(--suave);
+  font-size: 0.85rem;
 }
 .cartao.com-icone h2 {
   display: flex;
