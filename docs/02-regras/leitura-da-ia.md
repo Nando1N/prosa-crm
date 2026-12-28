@@ -63,9 +63,18 @@ flowchart LR
 
 ## RN-18 · Limite diário de leituras por usuário
 
-- **Regra:** cada usuário tem até `IA_LIMITE_DIARIO` leituras por dia (padrão 15), contadas no banco.
+- **Regra:** cada usuário tem até `IA_LIMITE_DIARIO` leituras por dia (padrão 15; em produção, 40), contadas no banco.
 - **Por quê:** a chave gratuita tem cota baixa, e o link é público.
 - **Comportamento:** a tela mostra quantas restam. No limite, a conversa é salva sem leitura (RN-19).
+
+## RN-31 · Aviso de cota da IA
+
+- **Regra:** quando a cota gratuita da IA acaba, um aviso aparece no topo de toda tela, dizendo que **não é falha do Prosa**, o que continua funcionando e quando volta. São duas cotas:
+  - **a da pessoa** (RN-18): leituras do dia iguais ao limite. Volta à meia-noite de Brasília;
+  - **a do Google**: a última leitura que falhou com 429 ("A cota gratuita da IA acabou por agora.") é mais nova que a última leitura boa, de qualquer pessoa, e tem até 60 minutos. Some sozinho na primeira leitura boa.
+- **Por quê:** quem avalia ou usa o Prosa pode gastar a cota gratuita. Sem o aviso, a conversa Não lida parece defeito.
+- **Como:** `situacao_da_ia()` no banco devolve só a contagem da pessoa e dois horários, sem dado de cliente; a decisão fica em `src/motor/cota.ts`; o aviso é `src/componentes/aviso-da-cota.tsx`, no layout. Se a consulta falhar, o aviso não aparece e a tela abre normal.
+- **Aceite:** testes em `src/motor/cota.test.ts` e em `permissoes.banco.test.ts`; conferido no app com a cota de um consultor de demonstração em 40, em 320, 390 e 1280 px.
 
 ## RN-19 · Sem IA, o CRM continua funcionando
 

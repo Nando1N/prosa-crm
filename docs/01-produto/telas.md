@@ -24,6 +24,8 @@ Todas funcionam de 320 px a monitor largo, com teclado, em tema claro e escuro. 
 | Política de privacidade | `/privacidade` | todos, sem login | O que o Prosa guarda, para quê, com quem divide (Supabase, Vercel, Gemini, Meta) e como pedir para apagar. A Meta pede esta página | — | conferido no app |
 | Pessoas | `/pessoas` | gestor | Criar consultor (senha provisória mostrada uma vez), desativar e reativar | H23 | conferido no app |
 
+**Aviso de cota (RN-31):** em toda tela logada, quando a cota gratuita da IA acaba, um recado âmbar no topo diz que não é falha do Prosa, o que segue funcionando e quando volta. Conferido no app em 320, 390 e 1280 px.
+
 ## Navegação
 
 - **Consultor:** Hoje, Clientes, **+**, Funil, Conversa. O **+** abre uma folha com Trazer conversa e Cliente novo. A conversa também entra pela ficha do cliente.

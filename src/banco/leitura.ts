@@ -57,7 +57,7 @@ export type ResultadoDaLeitura =
 const SELECT_FICHA = `id, nome, telefone, cidade, uf, veiculo_marca, veiculo_modelo, veiculo_ano, etapa, motivo_perda,
   temperatura, temperatura_manual_em, objecoes, interesses, proximo_passo, proximo_contato_em, resumo` as const;
 
-function limiteDiario(): number {
+export function limiteDiario(): number {
   const n = Number(process.env.IA_LIMITE_DIARIO ?? 15);
   return Number.isFinite(n) ? Math.min(Math.max(Math.trunc(n), 0), 100) : 15;
 }
