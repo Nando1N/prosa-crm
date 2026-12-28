@@ -44,7 +44,7 @@ O PDF pede: **"Faça pouco, completo e funcionando, em vez de muito pela metade.
    - [x] **T44** (P0) **Assistente responde o lead** ([0012](../05-decisoes/adr/0012-ia-responde-no-whatsapp.md)): regra antes da IA, filtro de número e link, tetos, passagem para o consultor, liga e desliga por cliente.
    - [x] **T45** (P0) **FIPE e cotação** ([0013](../05-decisoes/adr/0013-fipe-e-cotacao.md)): consulta com cache, faixa quando há várias versões, tabela de preços do gestor, proposta na ficha e na resposta do copiloto.
 2. **Tarde · Painéis**
-   - [ ] **T34**, **T35**, **T36**, **T39** (P0) Eventos, metas, painel do gestor e semente com história. **T37** (Eu) se der tempo.
+   - [x] **T34**, **T35**, **T36**, **T37**, **T39** (P0) Indicadores, metas, Painel do gestor, Meu desempenho e semente com 90 dias de história.
 3. **Fim da tarde · Entregar** (até umas 20h)
    - [ ] **T41**, **T42**, **T19** (P0) Testes, manual e observações (com o limite do número de teste explicado), vídeo da mensagem chegando, semear, conferência no celular e em aba anônima. Entregar.
 
@@ -77,12 +77,12 @@ O plano está em [Prosa 2](../01-produto/prosa-2.md). Ordem por impacto; cada bl
 
 ### Bloco 4 · Metas, painéis e Radar
 
-- [ ] **T34** (P0) Eventos que faltam (proposta enviada, retorno feito, primeira resposta) e funções puras dos indicadores, com testes de datas fixas ([0011](../05-decisoes/adr/0011-metas-paineis-e-radar.md)).
-- [ ] **T35** (P0) Tabela `metas` com RLS (gestor edita, consultor vê as dele) e a tela Metas.
-- [ ] **T36** (P0) Painel do gestor: números, meta do time, leads × vendas por dia, funil, motivos de perda, previsão. Gráficos simples em SVG próprio, sem biblioteca pesada.
-- [ ] **T37** (P0) Tela **Eu** (meu desempenho) do consultor.
+- [x] **T34** (P0) Eventos que faltam (proposta enviada, retorno feito, primeira resposta) e funções puras dos indicadores, com testes de datas fixas ([0011](../05-decisoes/adr/0011-metas-paineis-e-radar.md)).
+- [x] **T35** (P0) Tabela `metas` com RLS (gestor edita, consultor vê as dele) e a tela Metas.
+- [x] **T36** (P0) Painel do gestor: números, meta do time, leads × vendas por dia, funil, motivos de perda, previsão. Gráficos simples em SVG próprio, sem biblioteca pesada.
+- [x] **T37** (P0) Tela **Eu** (meu desempenho) do consultor.
 - [ ] **T38** (P1) **Radar Prosa** (alertas do plano), no painel do gestor e o pessoal no Hoje.
-- [ ] **T39** (P1) Semente com 60 a 90 dias de história (eventos, vendas, perdas, metas) para os gráficos fazerem sentido.
+- [x] **T39** (P1) Semente com 60 a 90 dias de história (eventos, vendas, perdas, metas) para os gráficos fazerem sentido.
 
 ### Bloco 5 · App instalável
 

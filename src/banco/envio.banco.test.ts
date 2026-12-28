@@ -54,8 +54,12 @@ function meta(falhar?: string): Enviar & { enviadas: { para: string; texto: stri
 }
 const semDigitar = async () => undefined;
 
+// Os leads que chegam pelo webhook vão para quem tem menos leads, que pode ser outra pessoa: apaga pelo número.
+const numerosCriados: string[] = [];
 function waId() {
-  return `551698${String(parseInt(randomBytes(4).toString("hex"), 16)).padStart(7, "0").slice(0, 7)}`;
+  const n = `551698${String(parseInt(randomBytes(4).toString("hex"), 16)).padStart(7, "0").slice(0, 7)}`;
+  numerosCriados.push(n);
+  return n;
 }
 
 async function novoCliente(extra: Partial<Database["public"]["Tables"]["clientes"]["Insert"]> = {}) {
@@ -90,6 +94,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+  if (numerosCriados.length) await servidor.from("clientes").delete().in("whatsapp_id", numerosCriados);
   if (!perfilId) return;
   await servidor.from("clientes").delete().eq("consultor_id", perfilId);
   await servidor.from("uso_ia").delete().eq("perfil_id", perfilId);
@@ -106,7 +111,7 @@ describe("RN-26: o assistente responde", () => {
     expect(l.chamadas).toBe(0);
     expect(enviar.enviadas).toHaveLength(1);
     expect(enviar.enviadas[0]!.para).toBe(c.whatsapp_id);
-    expect(enviar.enviadas[0]!.texto).toMatch(/^Oi! Aqui é o assistente do A, da proteção veicular\. .*cotação/);
+    expect(enviar.enviadas[0]!.texto).toMatch(/^Oi! Aqui é o assistente de A, da proteção veicular\. .*cotação/);
     const [s] = await saidas(c.id);
     expect(s).toMatchObject({ autor_nome: "Assistente", automatica: true, envio: "enviada" });
     expect(s!.wamid).toMatch(/^wamid\.saida-/);

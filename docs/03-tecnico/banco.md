@@ -33,6 +33,7 @@ erDiagram
 | `uso_ia` | `perfil_id`, `dia` (date), `leituras` | `primary key (perfil_id, dia)` (RN-18) |
 | `whatsapp_eventos` | `id`, `recebido_em`, `corpo` (jsonb) | O aviso cru da Meta, para depurar. RLS ligada e sem política: só a chave do servidor |
 | `fipe_consultas` | `url`, `resposta` (jsonb), `consultado_em` | Cache da FIPE por 7 dias (RN-28). RLS ligada e sem política: só a chave do servidor |
+| `metas` | `perfil_id` (nulo = time), `mes` (dia 1), `tipo` (vendas, leads, propostas), `alvo` (1 a 10.000) | Metas do mês (RN-30). Um por pessoa, mês e tipo (`unique nulls not distinct`). O gestor vê e muda todas; o consultor só vê a dele e a do time |
 | `tabela_precos` | `id`, `ate_valor`, `mensalidade`, `adesao` | A tabela da associação (RN-28). Todos leem; só o gestor muda. A do banco é de exemplo, fictícia |
 
 ## Funções e gatilhos

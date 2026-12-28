@@ -9,10 +9,10 @@ const DO_CONSULTOR: ItemDoMenu[] = [
   { href: "/", rotulo: "Hoje", icone: "hoje" },
   { href: "/clientes", rotulo: "Clientes", icone: "clientes" },
   { href: "/funil", rotulo: "Funil", icone: "funil" },
-  { href: "/conversa", rotulo: "Conversa", icone: "conversa" },
+  { href: "/desempenho", rotulo: "Desempenho", icone: "time" },
 ];
 const DO_GESTOR: ItemDoMenu[] = [
-  { href: "/time", rotulo: "Time", icone: "time" },
+  { href: "/time", rotulo: "Painel", icone: "time" },
   { href: "/clientes", rotulo: "Clientes", icone: "clientes" },
   { href: "/funil", rotulo: "Funil", icone: "funil" },
   { href: "/pessoas", rotulo: "Pessoas", icone: "pessoas" },
