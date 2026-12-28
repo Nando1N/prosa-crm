@@ -6,7 +6,7 @@ atualizado: 2026-12-27
 
 # WhatsApp pela API oficial da Meta
 
-Situação: **webhook pronto no código; app criado na Meta em 28/12** ([decisão 0009](../05-decisoes/adr/0009-whatsapp-api-oficial.md)). Pesquisa feita em 27/12/2026 na documentação da Meta e em guias de terceiros; as fontes estão no fim. Onde a documentação não diz, está escrito "não confirmado", e a configuração do dia 28 confirma.
+Situação: **funcionando: mensagem real recebida e lida em 27/12, às 23h13** ([decisão 0009](../05-decisoes/adr/0009-whatsapp-api-oficial.md)). Pesquisa feita em 27/12/2026 na documentação da Meta e em guias de terceiros; as fontes estão no fim. Onde a documentação não diz, está escrito "não confirmado", e a configuração do dia 28 confirma.
 
 ## O que dá para fazer, e se precisa de aprovação
 
@@ -16,7 +16,7 @@ Situação: **webhook pronto no código; app criado na Meta em 28/12** ([decisã
 | Precisa de App Review? | **Não, para usar o próprio app.** A documentação pede App Review só para parceiros que atendem outras empresas. |
 | O que a Meta dá de graça | Um **número de teste** do WhatsApp, um token temporário e um painel para cadastrar os números que conversam com ele. |
 | Quantos números podem conversar | Guias de terceiros falam em **até 5 números cadastrados**, cada um confirmado por um código que chega no WhatsApp. A documentação oficial lida não diz o número: confirmar no painel. |
-| Recebe mensagem? | **Sim:** o webhook `messages` traz cada mensagem que chega. O guia oficial mostra a resposta do próprio número chegando. De números fora da lista: não confirmado. |
+| Recebe mensagem? | **Sim, de qualquer número, conferido.** Com o app publicado, uma mensagem de um número **não cadastrado** chegou ao webhook, virou lead e a IA leu (27/12, 23h13). A lista de até 5 números vale para o Prosa **enviar**. |
 | Modo de desenvolvimento basta? | A documentação avisa: "alguns webhooks não são enviados se o app estiver em modo Dev". Se faltar algum, pôr o app em **Live**, o que pede uma URL de política de privacidade (o Prosa ganha `/privacidade`). |
 | Token | O temporário dura **poucas horas**. Para a entrega: **usuário do sistema** no Gerenciador de Negócios, com o app e a conta do WhatsApp como ativos e as permissões `whatsapp_business_messaging`, `whatsapp_business_management` e `business_management`. A documentação sugere validade de 60 dias para testes; o número de teste não limita a validade. Se isso pedir verificação da empresa: não confirmado. |
 | Responder pelo Prosa | **Sim, texto livre** dentro de 24 horas depois da última mensagem do cliente (a "janela de atendimento"). Fora da janela, só modelos aprovados (o `hello_world` vem pronto). |
@@ -78,7 +78,8 @@ O dono entra com a conta dele e digita os códigos; a IA abre as páginas e pree
 - App **Prosa CRM** criado no Meta for Developers, caso de uso "Conectar-se com clientes pelo WhatsApp", em modo de desenvolvimento. O dono escolheu ligar ao portfólio empresarial que ele já tem verificado.
 - **Número de teste novo: +1 555 651 8696.** O portfólio já tinha um número de produção de outro projeto do dono; ele **não** é usado pelo Prosa, para não misturar as conversas de lá.
 - Os IDs (app, número, conta) estão só no `.env.local`. O token de verificação do webhook foi gerado ao acaso e também só está lá.
-- Falta: cadastrar o celular do dono como destinatário (código no WhatsApp), o segredo do app, o token do usuário do sistema, as variáveis na Vercel e o cadastro do webhook.
+- Feito depois: segredo do app e token temporário no `.env.local` e na Vercel; webhook verificado e assinado no campo `messages`; app **publicado** (modo Live), com a política de privacidade e a categoria. Teste: mensagem do celular do dono, sem estar cadastrado, virou o lead "Nando" (Corolla 2022, Ribeirão Preto, retorno em 28/12), distribuído para o Diego Martins.
+- Falta: token do usuário do sistema (o temporário vence em horas e é preciso para áudio e para responder) e cadastrar o celular do dono como destinatário, para testar as respostas.
 
 ## Riscos
 
