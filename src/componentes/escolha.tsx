@@ -99,6 +99,26 @@ export function Escolha({ rotulo, opcoes, valor, valorInicial = "", aoEscolher, 
     };
   }, [aberto]);
 
+  // No celular a folha é a única coisa que rola: a página de trás fica parada,
+  // senão o dedo arrasta a tela e o toque na opção se perde.
+  useEffect(() => {
+    if (!aberto || !matchMedia(CELULAR).matches) return;
+    const raiz = document.documentElement;
+    const antes = raiz.style.overflow;
+    raiz.style.overflow = "hidden";
+    const folha = caixa.current;
+    const segurar = (e: TouchEvent) => {
+      const l = lista.current;
+      const rola = !!l && l.scrollHeight > l.clientHeight && e.target instanceof Node && l.contains(e.target);
+      if (!rola && e.cancelable) e.preventDefault();
+    };
+    folha?.addEventListener("touchmove", segurar, { passive: false });
+    return () => {
+      raiz.style.overflow = antes;
+      folha?.removeEventListener("touchmove", segurar);
+    };
+  }, [aberto]);
+
   const abrir = () => {
     posicionar();
     setTermo("");

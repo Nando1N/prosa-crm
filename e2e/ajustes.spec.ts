@@ -41,7 +41,7 @@ test("o gestor cria, muda e apaga um marcador, e simula uma cotação", async ({
   await linha.getByText("Verde", { exact: true }).click();
   await linha.getByRole("button", { name: "Salvar" }).click();
   // A etiqueta da linha, e não a da prévia do formulário que ainda está fechando.
-  const etiqueta = linha.locator(":scope > .marcador");
+  const etiqueta = linha.locator(".marcador-e-uso > .marcador");
   await expect(etiqueta).toHaveText(`${nome} B`);
   await expect(etiqueta).toHaveClass(/cor-verde/);
 

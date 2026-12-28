@@ -70,8 +70,10 @@ export function GerenciarMarcadores({ marcadores, maximo, acoes }: { marcadores:
                 </Formulario>
               ) : (
                 <>
-                  <EtiquetaDoMarcador marcador={m} />
-                  <span className="suave">{quantos(m.clientes)}</span>
+                  <span className="marcador-e-uso">
+                    <EtiquetaDoMarcador marcador={m} />
+                    <span className="suave">{quantos(m.clientes)}</span>
+                  </span>
                   <span className="acoes-do-marcador">
                     {m.clientes > 0 && (
                       <Link href={`/clientes?marcador=${m.id}`} className="botao-de-linha" aria-label={`Ver os clientes com ${m.nome}`} title="Ver os clientes">

@@ -87,9 +87,25 @@ export default async function Ajustes() {
                 {whatsapp.assistente ? "ligado" : "desligado"} para a equipe.
               </Ligacao>
               <Ligacao nome="Leitura por IA" ligada={ia.ligada}>
-                {ia.limite} leituras por pessoa a cada dia.{" "}
-                {ia.usoDeHoje.length ? `Hoje: ${ia.usoDeHoje.map((u) => `${u.nome}, ${u.leituras}`).join("; ")}.` : "Ninguém usou hoje."}
+                {ia.limite} leituras por pessoa a cada dia. {ia.usoDeHoje.length ? "Uso de hoje:" : "Ninguém usou hoje."}
               </Ligacao>
+              {ia.usoDeHoje.length > 0 && (
+                <li>
+                  <ul className="uso-da-ia" aria-label="Leituras de hoje, por pessoa">
+                    {ia.usoDeHoje.map((u) => (
+                      <li key={u.nome}>
+                        <span>{u.nome}</span>
+                        <span className="suave">
+                          {u.leituras} de {ia.limite}
+                        </span>
+                        <span className="barra-de-uso" aria-hidden>
+                          <span style={{ inlineSize: `${Math.min(100, Math.round((u.leituras / ia.limite) * 100))}%` }} data-cheia={u.leituras >= ia.limite || undefined} />
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+              )}
             </ul>
           </Cartao>
           <Cartao titulo="Equipe" ancora="equipe">

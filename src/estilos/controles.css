@@ -88,6 +88,19 @@ textarea {
   border: 1px solid var(--borda-campo);
   background: var(--superficie);
 }
+/* No iPhone o campo de data tem largura própria e vaza da caixa: aqui ele obedece à largura dada. */
+input[type="date"],
+input[type="time"],
+input[type="datetime-local"] {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  -webkit-appearance: none;
+  appearance: none;
+}
+input::-webkit-date-and-time-value {
+  text-align: left;
+}
 textarea {
   min-height: 8rem;
   resize: vertical;

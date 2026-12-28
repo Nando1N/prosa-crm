@@ -129,17 +129,37 @@
   box-shadow: var(--sombra-alta);
   animation: chegar 160ms var(--curva);
 }
+.escolher-datas > form .botao {
+  width: 100%;
+}
+.periodo-no-celular {
+  display: none;
+}
+/* No celular: o período numa lista (sem fileira que rola de lado) e as datas numa caixa que cabe na tela. */
 @media (max-width: 40rem) {
   .filtros-do-painel .periodos {
-    flex-basis: 100%;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-    margin-inline: -0.75rem;
-    padding-inline: 0.75rem;
+    display: none;
   }
-  .filtros-do-painel .periodos a {
-    flex: none;
+  .periodo-no-celular {
+    display: block;
+    flex-basis: 100%;
+  }
+  .periodo-no-celular .escolha,
+  .periodo-no-celular .escolha-botao {
+    width: 100%;
+  }
+  .escolher-datas {
+    position: static;
+  }
+  .filtros-do-painel {
+    position: relative;
+  }
+  .escolher-datas > form {
+    top: auto;
+    left: 0;
+    right: 0;
+    width: auto;
+    margin-top: 0.4rem;
   }
 }
 
