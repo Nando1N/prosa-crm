@@ -1237,13 +1237,13 @@ fieldset.campo {
   display: grid;
   gap: 0.9rem;
 }
-.aviso {
+.radar-item {
   display: grid;
   grid-template-columns: 2.1rem minmax(0, 1fr);
   gap: 0.7rem;
   align-items: start;
 }
-.aviso > .icone {
+.radar-item > .icone {
   width: 2.1rem;
   height: 2.1rem;
   padding: 0.45rem;
@@ -1251,25 +1251,25 @@ fieldset.campo {
   background: var(--destaque-suave);
   color: var(--destaque);
 }
-.aviso-atrasados > .icone {
+.radar-item-atrasados > .icone {
   background: var(--perigo-suave);
   color: var(--perigo);
 }
-.aviso-quente_esfriando > .icone {
+.radar-item-quente_esfriando > .icone {
   background: var(--quente-suave);
   color: var(--quente);
 }
-.aviso p {
+.radar-item p {
   margin: 0.15rem 0 0;
   color: var(--suave);
   font-size: 0.92rem;
 }
-.aviso-clientes {
+.radar-item-clientes {
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem 0.75rem;
 }
-.aviso-clientes a {
+.radar-item-clientes a {
   color: var(--destaque);
   font-weight: 600;
 }
