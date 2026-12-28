@@ -302,7 +302,7 @@ async function pensarComIa(banco: BancoDoServidor, clienteId: string, consultor:
   const segura = saidaSegura(r.resposta.resposta);
   if (!segura.ok) {
     // A IA escreveu valor, link ou promessa: nada sai, e o consultor assume.
-    return { texto: `Já passei para o ${primeiroNome(consultor)}, ele te responde com a cotação certinha.`, passar: `A resposta da IA foi barrada (${segura.motivo.toLowerCase()})` };
+    return { texto: `Já passei para ${primeiroNome(consultor)}, que te responde com a cotação certinha.`, passar: `A resposta da IA foi barrada (${segura.motivo.toLowerCase()})` };
   }
   return { texto: segura.texto, passar: r.resposta.passar_para_consultor ? r.resposta.motivo || "A IA pediu o consultor." : null };
 }

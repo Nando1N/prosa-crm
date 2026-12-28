@@ -70,9 +70,9 @@ const SO_CUMPRIMENTO = /^((oi+|ola|opa|e ai|eai|bom dia|boa tarde|boa noite|tudo
 export function regraAntesDaIa(texto: string, f: FichaDoAssistente, consultor: string): DecisaoDaRegra {
   const t = sem(texto);
   const quem = primeiroNome(consultor);
-  if (PEDE_PESSOA.test(t)) return { tipo: "passar", motivo: "Pediu para falar com uma pessoa.", texto: `Claro! Já avisei o ${quem}, ele continua com você por aqui.` };
-  if (RECLAMACAO.test(t)) return { tipo: "passar", motivo: "Mensagem com reclamação.", texto: `Entendi. Já chamei o ${quem} para cuidar disso com você pessoalmente.` };
-  if (SINISTRO.test(t)) return { tipo: "passar", motivo: "Falou de batida, roubo ou sinistro.", texto: `Sinto muito! Já avisei o ${quem}, ele vai te orientar sobre isso agora.` };
+  if (PEDE_PESSOA.test(t)) return { tipo: "passar", motivo: "Pediu para falar com uma pessoa.", texto: `Claro! Já avisei ${quem}, que continua com você por aqui.` };
+  if (RECLAMACAO.test(t)) return { tipo: "passar", motivo: "Mensagem com reclamação.", texto: `Entendi. Já chamei ${quem} para cuidar disso com você pessoalmente.` };
+  if (SINISTRO.test(t)) return { tipo: "passar", motivo: "Falou de batida, roubo ou sinistro.", texto: `Sinto muito! Já avisei ${quem}, que vai te orientar sobre isso agora.` };
   if (SO_CUMPRIMENTO.test(t)) {
     const pergunta = perguntarOQueFalta(oQueFalta(f)) ?? "Em que posso te ajudar?";
     return { tipo: "responder", texto: `Oi! Tudo bem? ${pergunta}` };
@@ -117,7 +117,7 @@ export function comApresentacao(texto: string, consultor: string, primeira: bool
   if (!primeira) return texto;
   const quem = primeiroNome(consultor);
   const semOi = texto.replace(/^(oi|olá|ola)[!,.]?\s*(tudo bem\??)?\s*/i, "");
-  return `Oi! Aqui é o assistente do ${quem}, da proteção veicular. ${semOi}`.trim();
+  return `Oi! Aqui é o assistente de ${quem}, da proteção veicular. ${semOi}`.trim();
 }
 
 /** Com modelo, ano e cidade, o consultor já consegue cotar: o assistente passa a vez. */
@@ -135,10 +135,10 @@ export function textoDePassagemComFipe(
   consultor: string,
 ): string {
   const quem = primeiroNome(consultor);
-  if (!fipe) return `Anotei tudo! O ${quem} já te manda a cotação certinha.`;
+  if (!fipe) return `Anotei tudo! ${quem} já te manda a cotação certinha.`;
   const real = (n: number) => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 }).format(n);
   const valor = fipe.minimo === fipe.maximo ? `vale ${real(fipe.minimo)}` : `vale de ${real(fipe.minimo)} a ${real(fipe.maximo)}, conforme a versão`;
-  return `Anotei tudo! Pela tabela FIPE de ${fipe.referencia}, o seu ${carro} ${valor}. O ${quem} já te manda a cotação certinha.`;
+  return `Anotei tudo! Pela tabela FIPE de ${fipe.referencia}, o seu ${carro} ${valor}. ${quem} já te manda a cotação certinha.`;
 }
 
 /** Cumprimento sozinho ("oi", "bom dia!"): não tem o que ler, então não gasta a IA. */
