@@ -235,9 +235,10 @@ export function recusaDoProsa(texto: string, papel: "gestor" | "consultor"): str
 /**
  * Assunto que não é do CRM: recusa educada, sem gastar a IA (clima, piada,
  * receita, futebol, política, programação, conta de matemática, tradução…).
+ * Telefone (90000-0109), data (28/12) e tração 4x4 não são conta.
  */
 const FORA_DO_CRM =
-  /\b(hospita\w*|internad\w*|juridic\w*|advogad\w*|noticia\w*|previsao do tempo|vai chover|clima|temperatura (de|em|hoje)|piada|conta uma historia|poema|receita|bolo|futebol|jogo do|campeonato|time do coracao|politic\w*|eleic\w*|presidente|bitcoin|cripto\w*|acoes da bolsa|horoscopo|signo|traduz\w*|traducao|em ingles|codigo|programa(r|cao) em|python|javascript|sql|html|redacao|trabalho da escola|letra da musica|filme|serie|netflix|namorad\w*|quem (e|foi) (o|a) (presidente|dono)|capital d[aoe]|quanto e \d|raiz quadrada|\d+\s*[x*+/-]\s*\d+)\b/;
+  /\b(hospita\w*|internad\w*|juridic\w*|advogad\w*|noticia\w*|previsao do tempo|vai chover|clima|temperatura (de|em|hoje)|piada|conta uma historia|poema|receita|bolo|futebol|jogo do|campeonato|time do coracao|politic\w*|eleic\w*|presidente|bitcoin|cripto\w*|acoes da bolsa|horoscopo|signo|traduz\w*|traducao|em ingles|codigo|programa(r|cao) em|python|javascript|sql|html|redacao|trabalho da escola|letra da musica|filme|serie|netflix|namorad\w*|quem (e|foi) (o|a) (presidente|dono)|capital d[aoe]|quanto e \d|raiz quadrada|\d+\s*[*+]\s*\d+|\d+\s+[x/-]\s+\d+)\b/;
 
 export function foraDoCrm(texto: string): boolean {
   const t = semAcento(texto);
