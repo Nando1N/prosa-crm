@@ -87,18 +87,6 @@ p > .pontos {
   height: 3.75rem;
   font-size: 1.25rem;
 }
-.abrir-perfil {
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: 50%;
-  text-decoration: none;
-}
-/* Com o perfil aberto, o fundo do item é o mesmo do círculo: o círculo clareia. */
-.quem[aria-current="page"] .avatar {
-  background: var(--moldura-borda);
-}
 .quem-nome {
   display: flex;
   flex-direction: column;
@@ -109,15 +97,13 @@ p > .pontos {
 .quem-nome small {
   color: var(--moldura-suave);
 }
-/* Sair, dentro da moldura: discreto, sem disputar com a ação principal. */
-.topo .botao.claro,
-.navegacao-rodape .botao.claro {
+/* A busca, dentro da moldura: discreta, sem disputar com a ação principal. */
+.topo .botao.claro {
   background: transparent;
   color: var(--moldura-texto);
   border-color: var(--moldura-borda);
 }
-.topo .botao.claro:hover,
-.navegacao-rodape .botao.claro:hover {
+.topo .botao.claro:hover {
   background: var(--moldura-2);
 }
 .topo .botao.claro {
@@ -125,8 +111,8 @@ p > .pontos {
   min-height: 2.75rem;
 }
 .topo :focus-visible,
-.navegacao-rodape :focus-visible,
-.navegacao-marca:focus-visible {
+.navegacao-topo :focus-visible,
+.navegacao-rodape :focus-visible {
   box-shadow: 0 0 0 2px var(--moldura), 0 0 0 4px var(--destaque);
 }
 
@@ -169,7 +155,7 @@ p > .pontos {
   color: var(--destaque);
   font-weight: 600;
 }
-.navegacao .navegacao-marca,
+.navegacao-topo,
 .navegacao .abrir-busca,
 .navegacao .navegacao-rodape {
   display: none;
@@ -302,10 +288,8 @@ main#conteudo {
   .navegacao .navegacao-rodape {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: 0.5rem;
     margin-top: auto;
-    padding: 0.9rem 0.35rem 0;
-    border-top: 1px solid var(--moldura-borda);
   }
   main#conteudo {
     padding-bottom: 4rem;

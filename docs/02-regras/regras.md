@@ -45,6 +45,7 @@ Situação de todas: **planejado**.
 | RN-32 | O período dos painéis e a comparação com o período anterior equivalente | [painéis e listas](paineis-e-listas.md#rn-32--período-e-comparação) |
 | RN-33 | O Radar do time: aviso, prova em número e ação | [painéis e listas](paineis-e-listas.md#rn-33--radar-do-time) |
 | RN-34 | A lista de clientes: busca, filtros, ordem e páginas | [painéis e listas](paineis-e-listas.md#rn-34--lista-de-clientes) |
+| RN-38 | Os avisos do menu: o que espera por contato, com o mesmo número da lista | [painéis e listas](paineis-e-listas.md#rn-38--avisos-do-menu) |
 | RN-35 | Cada um cuida do próprio perfil; o gestor cuida dos dados, da carteira e do acesso do time | [permissões](permissoes.md#rn-35--perfil-e-equipe) |
 | RN-37 | Número novo passa pela triagem: só proteção veicular vira lead; outro assunto recebe uma resposta educada; spam, golpe e ofensa ficam sem resposta; SAIR para as mensagens | [leitura da IA](leitura-da-ia.md#rn-37--triagem-do-número-novo-antes-de-virar-lead) |
 | RN-36 | O gestor edita a tabela de preços e vê a situação real das ligações | [permissões](permissoes.md#rn-36--ajustes) |

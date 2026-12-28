@@ -14,3 +14,18 @@ export function observarTema(avisar: () => void) {
     aparelho.removeEventListener("change", avisar);
   };
 }
+
+/** O que está valendo agora, contando a escolha do aparelho. */
+export const estaEscuro = () => lerTema() === "escuro" || (lerTema() === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+
+/** Troca o tema neste aparelho e guarda a escolha. */
+export function mudarTema(tema: Tema) {
+  if (tema === "auto") delete document.documentElement.dataset.tema;
+  else document.documentElement.dataset.tema = tema;
+  try {
+    if (tema === "auto") localStorage.removeItem("tema");
+    else localStorage.setItem("tema", tema);
+  } catch {
+    // Navegador sem armazenamento: vale até fechar a página.
+  }
+}
