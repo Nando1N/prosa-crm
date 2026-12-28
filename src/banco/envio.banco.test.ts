@@ -344,6 +344,31 @@ describe("RN-26: o assistente entende a conversa", () => {
     expect(p).not.toMatch(/123\.456|bruna@|Civic|Fulano|XYZ9K88/);
   });
 
+  it("a IA fora do ar: a regra responde perguntando o que falta, e a leitura não é gasta", async () => {
+    const c = await novoCliente({ veiculo_modelo: "Gol" });
+    const enviar = meta();
+    const foraDoAr: Leitor = {
+      modelos: ["modelo-de-teste"],
+      ligada: true,
+      limite: 15,
+      chamar: (async () => {
+        throw new Error("503: alta demanda");
+      }) as Chamar,
+    };
+    const r = await assistenteResponde(servidor, { clienteId: c.id, wamid: "wamid.fora", texto: "vocês fazem pra Gol?" }, { leitor: foraDoAr, cota, enviar, digitando: semDigitar, ligadoNaEquipe: true });
+    expect(r).toMatchObject({ tipo: "respondeu", deIa: false, passou: false });
+    expect(enviar.enviadas[0]!.texto).toContain("me conta o ano e em que cidade você mora?");
+  });
+
+  it("a IA fora do ar com a ficha completa: sai a passagem com a FIPE", async () => {
+    const c = await novoCliente({ veiculo_modelo: "Corolla", veiculo_ano: 2022, cidade: "Ribeirão Preto", fipe_minimo: 109476, fipe_maximo: 129077, fipe_referencia: "dezembro de 2026" });
+    const enviar = meta();
+    const sem: Leitor = { modelos: ["m"], ligada: false, limite: 15, chamar: (async () => "") as Chamar };
+    const r = await assistenteResponde(servidor, { clienteId: c.id, wamid: "wamid.fora2", texto: "cobre roubo?" }, { leitor: sem, cota, enviar, digitando: semDigitar, ligadoNaEquipe: true });
+    expect(r).toMatchObject({ tipo: "respondeu", passou: true, deIa: false });
+    expect(enviar.enviadas[0]!.texto.replace(/\s/g, " ")).toContain("Corolla 2022 vale de R$ 109.476");
+  });
+
   it("não manda a mesma resposta duas vezes seguidas", async () => {
     const c = await novoCliente();
     const enviar = meta();

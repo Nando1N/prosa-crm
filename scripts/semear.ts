@@ -582,6 +582,85 @@ async function criarHistoria(ids: Record<Pessoa, string>) {
   return planejados.length;
 }
 
+/**
+ * RN-25 a RN-28: um lead de exemplo que chegou pelo WhatsApp oficial, para quem
+ * avalia ver o assistente sem precisar mandar mensagem. Número e conversa
+ * fictícios; a janela de 24 horas já fechou, então nada é enviado.
+ */
+async function criarLeadDoWhatsapp(ids: Record<Pessoa, string>) {
+  const quando = (min: number) => new Date(new Date(instante(-2, "19:00")).getTime() + min * 60000).toISOString();
+  const cliente = await ou(
+    banco
+      .from("clientes")
+      .insert({
+        consultor_id: ids.diego,
+        nome: "Marcos Vieira",
+        telefone: "+5511900000777",
+        whatsapp_id: "5511900000777",
+        whatsapp_janela_ate: quando(-60 + 24 * 60),
+        cidade: "Campinas",
+        uf: "SP",
+        veiculo_marca: "Chevrolet",
+        veiculo_modelo: "Onix",
+        veiculo_ano: 2019,
+        etapa: "conversando",
+        temperatura: "quente",
+        resumo: "Chegou pelo WhatsApp do Prosa querendo cotar um Onix 2019 em Campinas. O assistente passou para o Diego cotar.",
+        proximo_passo: "Mandar a cotação do Onix 2019",
+        proximo_contato_em: dia(0),
+        atendimento: "consultor",
+        atendimento_motivo: "Pronto para cotar.",
+        fipe_chave: "chevrolet|onix|2019",
+        fipe_minimo: 52300,
+        fipe_maximo: 61900,
+        fipe_versoes: 4,
+        fipe_descricao: "ONIX HATCH LT 1.0 8V FlexPower 5p Mec.",
+        fipe_referencia: "dezembro de 2026",
+        fipe_consultado_em: quando(1),
+        criado_em: quando(0),
+      })
+      .select("id")
+      .single(),
+    "lead do WhatsApp",
+  );
+  const falas: { min: number; lado: "cliente" | "consultor"; texto: string; automatica: boolean }[] = [
+    { min: 0, lado: "cliente", texto: "Boa noite! Quanto fica a proteção pra um Onix?", automatica: false },
+    { min: 1, lado: "consultor", texto: "Oi! Aqui é o assistente de Diego, da proteção veicular. Dá sim! Pra adiantar a sua cotação, me conta o ano do Onix e em que cidade você mora?", automatica: true },
+    { min: 3, lado: "cliente", texto: "2019, moro em Campinas", automatica: false },
+    { min: 4, lado: "consultor", texto: "Anotei tudo! Pela tabela FIPE de dezembro de 2026, o seu Onix 2019 vale de R$ 52.300 a R$ 61.900, conforme a versão. Diego já te manda a cotação certinha.", automatica: true },
+  ];
+  for (const [i, f] of falas.entries()) {
+    const conversa = await ou(
+      banco
+        .from("conversas")
+        .insert({ cliente_id: cliente.id, autor_id: ids.diego, origem: f.lado === "cliente" ? "whatsapp" : "resposta_whatsapp", texto: f.texto, situacao: f.lado === "cliente" ? "lida" : "sem_novidade", criada_em: quando(f.min) })
+        .select("id")
+        .single(),
+      "conversa do WhatsApp",
+    );
+    await ou(
+      banco.from("mensagens").insert({
+        conversa_id: conversa.id,
+        cliente_id: cliente.id,
+        enviada_em: quando(f.min),
+        autor_nome: f.lado === "cliente" ? "Marcos Vieira" : "Assistente",
+        lado: f.lado,
+        texto: f.texto,
+        tipo: "texto",
+        impressao: imprimir(cliente.id, [{ enviadaEm: quando(f.min), autor: `exemplo-${i}`, texto: f.texto, tipo: "texto" }])[0]!.impressao,
+        wamid: `wamid.exemplo-${i}-${randomBytes(4).toString("hex")}`,
+        envio: f.lado === "consultor" ? "lida" : null,
+        automatica: f.automatica,
+      }),
+      "mensagem do WhatsApp",
+    );
+  }
+  await ou(
+    banco.from("eventos").insert({ cliente_id: cliente.id, autor_id: null, tipo: "atendimento", detalhe: { para: "consultor", motivo: "Pronto para cotar." }, em: quando(4) }),
+    "passagem do assistente",
+  );
+}
+
 async function principal() {
   const apagadas = await limpar();
   const ids = await criarPessoas();
@@ -589,7 +668,8 @@ async function principal() {
   // A meta do time não é de ninguém: apaga a do mês antes de criar de novo.
   await ou(banco.from("metas").delete().is("perfil_id", null), "apagar metas do time");
   const historia = await criarHistoria(ids);
-  console.log(`Prontos: ${Object.keys(ids).length} pessoas, ${EXEMPLOS.length} clientes de hoje e ${historia} da história de 90 dias (dia ${HOJE}). Pessoas antigas apagadas: ${apagadas}.`);
+  await criarLeadDoWhatsapp(ids);
+  console.log(`Prontos: ${Object.keys(ids).length} pessoas, ${EXEMPLOS.length} clientes de hoje e ${historia} da história de 90 dias, mais 1 lead de exemplo do WhatsApp (dia ${HOJE}). Pessoas antigas apagadas: ${apagadas}.`);
 }
 
 principal().catch((erro) => {
