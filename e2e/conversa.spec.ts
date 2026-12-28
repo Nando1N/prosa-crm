@@ -30,6 +30,7 @@ test("o .zip exportado pelo iPhone vira conversa, e o consultor é achado sozinh
   await page.goto("/clientes");
   await page.locator(".lista-clientes a").first().click();
   await page.waitForURL(/\/clientes\/[0-9a-f-]{36}$/);
+  await page.getByRole("tab", { name: "Conversa" }).click();
   await page.locator('input[type="file"][accept*=".zip"]').setInputFiles(join(__dirname, "..", "src", "motor", "__arquivos__", "conversa-iphone.zip"));
   await expect(page.getByText("Conversa tirada do .zip: _chat.txt")).toBeVisible();
   await expect(page.locator('textarea[name="conversa"]')).toHaveValue(/Marcos Lima: Boa tarde!/);
@@ -45,7 +46,8 @@ test("Trazer conversa pelo menu sugere o cliente pelo nome que aparece na conver
   await page.waitForURL(/\/clientes\/[0-9a-f-]{36}$/);
   const id = page.url().split("/").pop()!;
 
-  await page.getByRole("link", { name: "Conversa", exact: true }).click();
+  await page.getByRole("button", { name: "Novo: trazer conversa ou cliente" }).click();
+  await page.getByRole("link", { name: "Trazer conversa" }).click();
   await page.waitForURL(/\/conversa$/);
   await page.locator('textarea[name="conversa"]').fill(conversaCom(nome));
   await expect(page.getByLabel("De qual cliente é a conversa?")).toHaveValue(id);
