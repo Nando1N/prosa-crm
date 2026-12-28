@@ -1237,13 +1237,13 @@ fieldset.campo {
   display: grid;
   gap: 0.9rem;
 }
-.alerta {
+.aviso {
   display: grid;
   grid-template-columns: 2.1rem minmax(0, 1fr);
   gap: 0.7rem;
   align-items: start;
 }
-.alerta > .icone {
+.aviso > .icone {
   width: 2.1rem;
   height: 2.1rem;
   padding: 0.45rem;
@@ -1251,25 +1251,25 @@ fieldset.campo {
   background: var(--destaque-suave);
   color: var(--destaque);
 }
-.alerta-atrasados > .icone {
+.aviso-atrasados > .icone {
   background: var(--perigo-suave);
   color: var(--perigo);
 }
-.alerta-quente_esfriando > .icone {
+.aviso-quente_esfriando > .icone {
   background: var(--quente-suave);
   color: var(--quente);
 }
-.alerta p {
+.aviso p {
   margin: 0.15rem 0 0;
   color: var(--suave);
   font-size: 0.92rem;
 }
-.alerta-clientes {
+.aviso-clientes {
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem 0.75rem;
 }
-.alerta-clientes a {
+.aviso-clientes a {
   color: var(--destaque);
   font-weight: 600;
 }

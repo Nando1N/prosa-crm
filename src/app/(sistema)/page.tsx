@@ -81,12 +81,12 @@ export default async function Hoje() {
             {radar.map((alerta) => {
               const Icone = ICONE_ALERTA[alerta.tipo];
               return (
-                <li key={alerta.tipo} className={`alerta alerta-${alerta.tipo}`}>
+                <li key={alerta.tipo} className={`aviso aviso-${alerta.tipo}`}>
                   <Icone className="icone" aria-hidden />
                   <div>
                     <strong>{alerta.titulo}</strong>
                     <p>{alerta.porque}</p>
-                    <p className="alerta-clientes">
+                    <p className="aviso-clientes">
                       {alerta.clientes.slice(0, 3).map((c) => (
                         <Link key={c.id} href={`/clientes/${c.id}`}>
                           {c.nome}
