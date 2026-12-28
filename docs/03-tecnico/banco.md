@@ -47,6 +47,7 @@ erDiagram
 | gatilho `registrar_historico_do_cliente` | Grava em `eventos`: criado, etapa, reaberto, transferência e temperatura escolhida à mão |
 | gatilhos `atualizar_ultima_conversa` | Mensagem nova, contato pelo WhatsApp, anotação ou áudio atualizam `ultima_conversa_em` (RN-13, RN-21) |
 | `consumir_cota(limite)` | Soma uma leitura do dia de São Paulo e devolve quantas restam, ou `-1` (RN-18) |
+| `situacao_da_ia()` | Leituras usadas hoje por quem pede, a última falha de cota do Google e a última leitura boa (de qualquer pessoa, só os horários). Alimenta o aviso de cota (RN-31) |
 | `devolver_cota()` | Desfaz uma leitura quando a IA falha (RN-19) |
 | `consumir_cota_de(perfil, limite)` e `devolver_cota_de(perfil)` | O mesmo, para a cota de um consultor dado. Só a chave do servidor executa: é o webhook do WhatsApp, que não tem sessão (RN-25) |
 
