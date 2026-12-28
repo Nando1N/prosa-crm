@@ -9,7 +9,7 @@ import { type Cota, type Leitor, leitorDeVerdade, lerConversa, type ResultadoDaL
 import type { Database } from "./tipos";
 import { soCumprimento } from "@/motor/assistente";
 import { triarComIa } from "@/ia/triar";
-import { type Assunto, decidirTriagem, MENSAGENS_DA_TRIAGEM, primeiroNomeDoContato, textoDaTriagem, TRIAGENS_COM_IA_POR_NUMERO, triarPorRegra } from "@/motor/triagem";
+import { type Assunto, decidirTriagem, HORAS_PARA_ZERAR_A_TRIAGEM, MENSAGENS_DA_TRIAGEM, primeiroNomeDoContato, textoDaTriagem, TRIAGENS_COM_IA_POR_NUMERO, triarPorRegra } from "@/motor/triagem";
 import { atualizarFipeDoCliente, type Buscar } from "./fipe";
 import { assistenteResponde, type Digitando, type Enviar, type ResultadoDoAssistente } from "./envio";
 
@@ -116,7 +116,11 @@ async function triar(
   const doCliente = [...historico.filter((h) => h.lado === "cliente").map((h) => h.texto), texto].slice(-4);
   let assunto: Assunto | null = triarPorRegra(texto);
   let usouIa = false;
-  const iaDisponivel = leitor.ligada && (contato?.triagens_com_ia ?? 0) < TRIAGENS_COM_IA_POR_NUMERO;
+  // 24 horas sem falar: a triagem recomeça (quem conversou ontem não fica sem resposta hoje).
+  // Spam, golpe e quem pediu para sair continuam marcados.
+  const zerada =
+    !!contato && (contato.situacao === "triagem" || contato.situacao === "fora_do_assunto") && Date.now() - new Date(contato.ultima_em).getTime() > HORAS_PARA_ZERAR_A_TRIAGEM * 3600_000;
+  const iaDisponivel = leitor.ligada && (zerada ? 0 : (contato?.triagens_com_ia ?? 0)) < TRIAGENS_COM_IA_POR_NUMERO;
   if (!assunto && iaDisponivel) {
     const r = await triarComIa(leitor.chamar, leitor.modelos, doCliente);
     usouIa = true;
@@ -124,11 +128,15 @@ async function triar(
   }
   if (!assunto) {
     // Sem IA para decidir: primeiro se apresenta e pergunta; se a pessoa insistir, vira lead (cliente não se perde).
-    if (contato?.situacao === "fora_do_assunto") assunto = "fora_do_assunto";
-    else assunto = (contato?.respostas ?? 0) === 0 ? "cumprimento" : "protecao";
+    if (contato?.situacao === "fora_do_assunto" && !zerada) assunto = "fora_do_assunto";
+    else assunto = zerada || (contato?.respostas ?? 0) === 0 ? "cumprimento" : "protecao";
   }
 
-  const situacao = contato ? { situacao: contato.situacao as "triagem" | "fora_do_assunto" | "spam" | "golpe" | "saiu", respostas: contato.respostas, triagensComIa: contato.triagens_com_ia, motivo: contato.motivo } : null;
+  const situacao = contato
+    ? zerada
+      ? { situacao: "triagem" as const, respostas: 0, triagensComIa: 0, motivo: null }
+      : { situacao: contato.situacao as "triagem" | "fora_do_assunto" | "spam" | "golpe" | "saiu", respostas: contato.respostas, triagensComIa: contato.triagens_com_ia, motivo: contato.motivo }
+    : null;
   const decisao = decidirTriagem(assunto, situacao);
   if (decisao.tipo === "virar_lead") return { seguir: true, anteriores: historico };
 
@@ -136,7 +144,7 @@ async function triar(
   const novas: MensagemDaTriagem[] = [{ lado: "cliente", texto: texto.slice(0, 1000), enviada_em: m.enviadaEm, wamid: m.wamid }];
   if (decisao.tipo === "responder" && assistente) {
     await assistente.digitando(m.wamid);
-    const resposta = textoDaTriagem(decisao.texto, primeiroNomeDoContato(m.nomeDoPerfil), agora, (contato?.respostas ?? 0) > 0);
+    const resposta = textoDaTriagem(decisao.texto, primeiroNomeDoContato(m.nomeDoPerfil), agora, (situacao?.respostas ?? 0) > 0);
     const enviado = await assistente.enviar(m.waId, resposta);
     if (enviado.ok) novas.push({ lado: "assistente", texto: resposta, enviada_em: agora.toISOString(), wamid: enviado.wamid });
   }
@@ -148,8 +156,8 @@ async function triar(
     motivo: (decisao.tipo === "calar" ? decisao.motivo : `Assunto: ${assunto}.`).slice(0, 200),
     mensagens: [...historico, ...novas].slice(-MENSAGENS_DA_TRIAGEM) as never,
     recebidas: (contato?.recebidas ?? 0) + 1,
-    respostas: (contato?.respostas ?? 0) + (respondeu ? 1 : 0),
-    triagens_com_ia: (contato?.triagens_com_ia ?? 0) + (usouIa ? 1 : 0),
+    respostas: (situacao?.respostas ?? 0) + (respondeu ? 1 : 0),
+    triagens_com_ia: (zerada ? 0 : (contato?.triagens_com_ia ?? 0)) + (usouIa ? 1 : 0),
     primeira_em: contato?.primeira_em ?? agora.toISOString(),
     ultima_em: agora.toISOString(),
   });

@@ -27,6 +27,9 @@ import {
   TEXTO_SAIU,
   textoDePassagemComFipe,
   TAMANHO_MAXIMO_RESPOSTA,
+  recadoDoAtendimento,
+  TEXTO_DO_RECADO,
+  textoDoRecado,
 } from "@/motor/assistente";
 import { primeiroNomeDoContato } from "@/motor/triagem";
 import { type Buscar, consultarFipe } from "./fipe";
@@ -193,7 +196,7 @@ export async function assistenteResponde(
   const agora = opcoes.agora ?? new Date();
   const { data: c } = await banco
     .from("clientes")
-    .select("id, nome, consultor_id, whatsapp_id, whatsapp_janela_ate, atendimento, cidade, uf, veiculo_marca, veiculo_modelo, veiculo_ano, fipe_chave, fipe_minimo, fipe_maximo, fipe_referencia, consultor:perfis!clientes_consultor_id_fkey(nome, genero)")
+    .select("id, nome, consultor_id, whatsapp_id, whatsapp_janela_ate, atendimento, atendimento_motivo, cidade, uf, veiculo_marca, veiculo_modelo, veiculo_ano, fipe_chave, fipe_minimo, fipe_maximo, fipe_referencia, consultor:perfis!clientes_consultor_id_fkey(nome, genero)")
     .eq("id", entrada.clienteId)
     .maybeSingle();
   if (!c?.whatsapp_id) return { tipo: "calado", motivo: "Cliente sem WhatsApp." };
@@ -222,6 +225,23 @@ export async function assistenteResponde(
     automaticasEm24h: automaticas ?? 0,
     agora,
   });
+  if (!pode.ok && c.atendimento === "consultor" && (opcoes.ligadoNaEquipe ?? assistenteLigadoNaEquipe())) {
+    // O cliente voltou e o especialista está com ele: o assistente confirma que recebeu, sem sumir.
+    const [{ data: ultimaNossa }, { data: ultimoRecado }] = await Promise.all([
+      banco.from("mensagens").select("enviada_em").eq("cliente_id", c.id).neq("lado", "cliente").order("enviada_em", { ascending: false }).limit(1).maybeSingle(),
+      banco.from("mensagens").select("enviada_em").eq("cliente_id", c.id).eq("automatica", true).like("texto", `%${TEXTO_DO_RECADO}%`).order("enviada_em", { ascending: false }).limit(1).maybeSingle(),
+    ]);
+    const janelaAberta = !!c.whatsapp_janela_ate && new Date(c.whatsapp_janela_ate).getTime() > agora.getTime();
+    const pediuParaSair = /para de|não receber|nao receber/i.test(c.atendimento_motivo ?? "") || ultimaAutomatica?.texto === TEXTO_SAIU;
+    const mandar = recadoDoAtendimento({ janelaAberta, pediuParaSair, ultimaNossaEm: ultimaNossa?.enviada_em ?? null, ultimoRecadoEm: ultimoRecado?.enviada_em ?? null, agora });
+    if (mandar && (!maisNova?.wamid || maisNova.wamid === entrada.wamid)) {
+      const texto = textoDoRecado(primeiroNomeDoContato(c.nome), agora);
+      await opcoes.digitando(entrada.wamid);
+      const resultado = await opcoes.enviar(c.whatsapp_id, texto);
+      await guardarSaida(banco, { clienteId: c.id, autorId: c.consultor_id, autorNome: "Assistente", texto, automatica: true, resultado });
+      return { tipo: "respondeu", texto, enviada: resultado.ok, passou: false, motivo: "Recado: o especialista está atendendo.", deIa: false };
+    }
+  }
   if (!pode.ok) return { tipo: "calado", motivo: pode.motivo };
   // O cliente mandou várias mensagens seguidas: só a mais nova responde, já sabendo das outras.
   if (maisNova?.wamid && maisNova.wamid !== entrada.wamid) return { tipo: "calado", motivo: "Chegou uma mensagem mais nova; ela responde." };

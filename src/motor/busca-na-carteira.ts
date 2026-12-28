@@ -21,6 +21,7 @@ export type ClienteDaBusca = {
   veiculoAno: number | null;
   fipeMaximo: number | null;
   objecoes: string[];
+  telefone: string | null;
   criadoEm: string;
   ultimaConversaEm: string | null;
   consultor: string | null;
@@ -36,6 +37,17 @@ export type Busca = {
   veiculo: string | null;
   ano: number | null;
   objecao: string | null;
+  /** "Acima de 150 mil de FIPE". */
+  fipeMinimo: number | null;
+  /** "Abaixo de 60 mil". */
+  fipeMaximo: number | null;
+  semTelefone: boolean;
+  /** "Que entraram hoje", "chegaram essa semana". */
+  chegouDesde: "hoje" | "7d" | null;
+  /** O gestor perguntando de um consultor ("atendidos pelo Diego"). */
+  consultor: string | null;
+  /** "Os 10 mais caros": quantos mostrar (até 10). */
+  limite: number;
   /** "Quantos…": só o número, sem a lista inteira. */
   contar: boolean;
   /** "O cliente mais caro": um só. */
@@ -43,10 +55,10 @@ export type Busca = {
 };
 
 const ORDENS: [Ordem, RegExp][] = [
-  ["fipe_desc", /mais car[oa]s?|mais valios[oa]s?|maior(es)? (fipe|valor|tabela)|veiculos? mais car|carros? mais car|mais alto valor/],
+  ["fipe_desc", /(?<!acha\w* )(?<!achou )mais car[oa]s?|mais valios[oa]s?|maior(es)? (fipe|valor|tabela)|veiculos? mais car|carros? mais car|mais alto valor/],
   ["fipe_asc", /mais barat[oa]s?|menor(es)? (fipe|valor|tabela)|veiculos? mais barat|carros? mais barat/],
   ["parados", /parad[oa]s? (ha|a) mais tempo|mais tempo sem (conversa|falar|contato)|esquecid[oa]s?/],
-  ["recentes", /mais recentes?|mais nov[oa]s? (da carteira|cadastrad)|ultimos? (clientes|cadastrad|que chegaram|leads)|chegaram por ultimo/],
+  ["recentes", /mais recentes?|mais nov[oa]s? (da carteira|cadastrad)|ultimos? (\d+ )?(clientes|cadastrad|que chegaram|leads)|chegaram por ultimo/],
   ["antigos", /mais antig[oa]s?|primeiros? clientes|ha mais tempo na carteira/],
 ];
 
@@ -65,10 +77,13 @@ const ETAPA: [Etapa, RegExp][] = [
   ["novo", /\bnov[oa]s\b(?! cliente)|\bque acabaram de chegar\b/],
 ];
 
-const OBJECOES: [string, RegExp][] = [
-  ["preco", /acha(m|ram)? car[oa]|reclama(m|ram)? d[oa] preco|objecao de preco/],
-  ["confianca", /nao confia|desconfia|medo de golpe/],
-  ["concorrente", /concorrente|outra (empresa|protecao|associacao)|seguradora/],
+/** A objeção pedida e como reconhecê-la no texto livre das fichas ("acha a adesão cara"). */
+const OBJECOES: [string, RegExp, RegExp, string][] = [
+  ["preco", /acha(m|ram)?( [oa])? car[oa]|achou car[oa]|reclama\w* d[oa] preco|objecao de preco|acha(m)? (a )?(adesao|mensalidade) cara/, /car[oa]|preco|mensalidade|adesao|desconto/, "que acham caro"],
+  ["seguro", /compar\w* .*seguro|seguro tradicional|preferem seguro/, /seguro/, "que comparam com seguro"],
+  ["reserva", /carro reserva/, /reserva/, "que querem carro reserva"],
+  ["familia", /(ver|falar|conversar) com (a )?(familia|esposa|marido|mulher)/, /familia|esposa|marido|mulher/, "que vão ver com a família"],
+  ["confianca", /nao confia|desconfia|medo de golpe/, /confia|golpe|associac/, "com desconfiança"],
 ];
 
 /** Pede uma lista ou um número de clientes ("quais", "mostra", "quem tem", "cliente mais…"). */
@@ -76,24 +91,33 @@ const PEDE_LISTA =
   /\b(quais|qual|quem|lista|liste|listar|mostra|mostre|me (passa|mostra|diz)|quero ver|tem algum|algum cliente|quantos|clientes?|leads?|carteira)\b/;
 
 /** Lê a busca da pergunta. Nulo quando não é pedido de lista de clientes. */
-export function buscaDaPergunta(texto: string, conhecidos: { cidades: string[]; veiculos: string[] }): Busca | null {
+export function buscaDaPergunta(texto: string, conhecidos: { cidades: string[]; veiculos: string[]; consultores?: string[] }): Busca | null {
   const t = ` ${semAcento(texto).replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim()} `;
   const ordem = ORDENS.find(([, r]) => r.test(t))?.[0] ?? null;
   const temperatura = TEMPERATURA.find(([, r]) => r.test(t))?.[0] ?? null;
-  const etapa = ETAPA.find(([, r]) => r.test(t))?.[0] ?? null;
+  // "Ainda não foram perdidos" e "não fecharam" negam a etapa: não viram filtro.
+  const semNegacao = t.replace(/\bnao (foram |estao |foi |esta |tinham? )?(perdid\w*|fechad\w*|fecharam|fechou)\b/g, " ");
+  const etapa = ETAPA.find(([, r]) => r.test(semNegacao))?.[0] ?? null;
   const objecao = OBJECOES.find(([, r]) => r.test(t))?.[0] ?? null;
+  const mil = (m: RegExpMatchArray | null) => (m ? Number(m[2]) * (m[3] ? 1000 : 1) : null);
+  const fipeMinimo = mil(t.match(/\b(acima de|mais de|maior que|a partir de|passa de) (\d{2,6}) ?(mil|k)?\b/));
+  const fipeMaximo = mil(t.match(/\b(abaixo de|menos de|menor que|ate) (\d{2,6}) ?(mil|k)\b/));
+  const semTelefone = /sem (telefone|numero|whats)/.test(t);
+  const chegouDesde = /\b(entraram|chegaram|cadastrad\w*) (hoje)\b/.test(t) ? "hoje" : /\b(entraram|chegaram|cadastrad\w*) (essa|nesta|esta) semana\b/.test(t) ? "7d" : null;
+  const consultor = (conhecidos.consultores ?? []).find((n) => t.includes(` ${semAcento(n).split(/\s+/)[0]} `)) ?? null;
+  const limite = Math.min(10, Math.max(1, Number(t.match(/\b(\d{1,2}) (clientes|carros|leads|mais|primeiros|ultimos)\b/)?.[1]) || 5));
   const achar = (lista: string[], minimo: number) =>
     [...lista].filter((x) => x.trim().length >= minimo).sort((a, b) => b.length - a.length).find((x) => t.includes(` ${semAcento(x).trim()} `)) ?? null;
   const cidade = achar(conhecidos.cidades, 3);
   const veiculo = achar(conhecidos.veiculos, 2);
   const ano = Number(t.match(/\b(19[89]\d|20[0-4]\d)\b/)?.[1]) || null;
 
-  const filtros = [ordem, temperatura, etapa, objecao, cidade, veiculo, ano].filter((f) => f !== null).length;
+  const filtros = [ordem, temperatura, etapa, objecao, cidade, veiculo, ano, fipeMinimo, fipeMaximo, chegouDesde, consultor].filter((f) => f !== null).length + (semTelefone ? 1 : 0);
   if (filtros === 0 || !PEDE_LISTA.test(t)) return null;
   // Só a temperatura ou a etapa, sem pedir lista, é pergunta de número (carteira, perdidos).
   // "Quantos frios" conta pela temperatura; "quantos perdidos" fica com a pergunta de perdas.
-  if (!ordem && !cidade && !veiculo && !ano && !objecao && !/\b(quais|quem|lista|liste|listar|mostra|mostre|me passa|quero ver)\b/.test(t) && !(temperatura && /\bquantos?\b/.test(t))) return null;
-  return { ordem, temperatura, etapa, cidade, veiculo, ano, objecao, contar: /\bquantos?\b/.test(t), um: /\b(o|a|qual (e|eh) o|qual (e|eh) a) (cliente|lead|carro|veiculo)\b/.test(t) && !/\b(os|as|quais)\b/.test(t) };
+  if (!ordem && !cidade && !veiculo && !ano && !objecao && !fipeMinimo && !fipeMaximo && !semTelefone && !chegouDesde && !consultor && !/\b(quais|quem|lista|liste|listar|mostra|mostre|me passa|quero ver)\b/.test(t) && !(temperatura && /\bquantos?\b/.test(t))) return null;
+  return { ordem, temperatura, etapa, cidade, veiculo, ano, objecao, fipeMinimo, fipeMaximo, semTelefone, chegouDesde, consultor, limite, contar: /\bquantos?\b/.test(t), um: /\b(o|a|qual (e|eh) o|qual (e|eh) a) (cliente|lead|carro|veiculo)\b/.test(t) && !/\b(os|as|quais)\b/.test(t) };
 }
 
 const real = (n: number) => `R$ ${Math.round(n).toLocaleString("pt-BR")}`;
@@ -109,11 +133,16 @@ export function responderBusca(b: Busca, clientes: ClienteDaBusca[], papel: "ges
       (!b.cidade || semAcento(c.cidade ?? "") === semAcento(b.cidade)) &&
       (!b.veiculo || [c.veiculoModelo, c.veiculoMarca].some((v) => semAcento(v ?? "").trim() === semAcento(b.veiculo!).trim())) &&
       (!b.ano || c.veiculoAno === b.ano) &&
-      (!b.objecao || c.objecoes.includes(b.objecao)),
+      (!b.objecao || c.objecoes.some((o) => OBJECOES.find(([k]) => k === b.objecao)![2].test(semAcento(o)))) &&
+      (!b.fipeMinimo || (c.fipeMaximo ?? 0) >= b.fipeMinimo) &&
+      (!b.fipeMaximo || (c.fipeMaximo !== null && c.fipeMaximo <= b.fipeMaximo)) &&
+      (!b.semTelefone || !c.telefone) &&
+      (!b.chegouDesde || diasEntre(diaEmSaoPaulo(c.criadoEm), hoje) <= (b.chegouDesde === "hoje" ? 0 : 6)) &&
+      (!b.consultor || semAcento(c.consultor ?? "").split(/\s+/)[0] === semAcento(b.consultor).split(/\s+/)[0]),
   );
   // Sem etapa pedida, a busca olha só quem ainda está em negociação (fechado e perdido saem).
   if (!b.etapa) achados = achados.filter((c) => estaAtiva(c.etapa));
-  const porFipe = b.ordem === "fipe_desc" || b.ordem === "fipe_asc";
+  const porFipe = b.ordem === "fipe_desc" || b.ordem === "fipe_asc" || b.fipeMinimo !== null || b.fipeMaximo !== null;
   const semFipe = porFipe ? achados.filter((c) => c.fipeMaximo === null).length : 0;
   if (porFipe) achados = achados.filter((c) => c.fipeMaximo !== null);
   const avisoFipe = semFipe ? `\n(${semFipe} ${semFipe === 1 ? "cliente ainda não tem" : "clientes ainda não têm"} a FIPE consultada e ${semFipe === 1 ? "ficou" : "ficaram"} de fora: abra a ficha e toque em Consultar FIPE.)` : "";
@@ -133,7 +162,12 @@ export function responderBusca(b: Busca, clientes: ClienteDaBusca[], papel: "ges
     b.veiculo ? `com ${b.veiculo}` : null,
     b.ano ? `ano ${b.ano}` : null,
     b.cidade ? `de ${b.cidade}` : null,
-    b.objecao === "preco" ? "que acham caro" : b.objecao === "confianca" ? "com desconfiança" : b.objecao === "concorrente" ? "comparando com outra empresa" : null,
+    b.objecao ? OBJECOES.find(([k]) => k === b.objecao)![3] : null,
+    b.fipeMinimo ? `com FIPE acima de ${real(b.fipeMinimo)}` : null,
+    b.fipeMaximo ? `com FIPE até ${real(b.fipeMaximo)}` : null,
+    b.semTelefone ? "sem telefone" : null,
+    b.chegouDesde ? (b.chegouDesde === "hoje" ? "que chegaram hoje" : "que chegaram nos últimos 7 dias") : null,
+    b.consultor ? `com ${b.consultor.split(" ")[0]}` : null,
   ]
     .filter(Boolean)
     .join(" ");
@@ -147,10 +181,10 @@ export function responderBusca(b: Busca, clientes: ClienteDaBusca[], papel: "ges
   const detalhe = (c: ClienteDaBusca) => {
     const partes = [
       [c.veiculoModelo, c.veiculoAno].filter(Boolean).join(" ") || null,
-      c.fipeMaximo !== null && b.ordem?.startsWith("fipe") ? `FIPE até ${real(c.fipeMaximo)}` : null,
+      c.fipeMaximo !== null && porFipe ? `FIPE até ${real(c.fipeMaximo)}` : null,
       b.ordem === "parados" ? `${parado(c)} dias sem conversa` : null,
       !b.cidade && c.cidade ? c.cidade : null,
-      papel === "gestor" && c.consultor ? `com ${c.consultor.split(" ")[0]}` : null,
+      papel === "gestor" && c.consultor && !b.consultor ? `com ${c.consultor.split(" ")[0]}` : null,
     ].filter(Boolean);
     return `• ${c.nome}${partes.length ? `: ${partes.join(", ")}` : ""}`;
   };
@@ -163,20 +197,47 @@ export function responderBusca(b: Busca, clientes: ClienteDaBusca[], papel: "ges
 
   const total = achados.length;
   const cabeca = `${total} ${total === 1 ? "cliente" : "clientes"}${descricao ? ` ${descricao}` : ""}${ativos} ${onde}`;
-  if (b.contar && !b.ordem) return { texto: `${cabeca}.`, links: achados.slice(0, 5).map(linkDo) };
-  const mostrados = achados.slice(0, 5);
-  const resto = total > 5 ? `\n…e mais ${total - 5}.` : "";
+  if (b.contar && !b.ordem) return { texto: `${cabeca}.`, links: achados.slice(0, b.limite).map(linkDo) };
+  const mostrados = achados.slice(0, b.limite);
+  const resto = total > b.limite ? `\n…e mais ${total - b.limite}. Veja todos em Clientes.` : "";
   const ordemDita = b.ordem === "fipe_desc" ? ", do veículo mais caro para o mais barato" : b.ordem === "fipe_asc" ? ", do mais barato para o mais caro" : b.ordem === "parados" ? ", de quem está parado há mais tempo" : b.ordem === "recentes" ? ", dos mais recentes" : b.ordem === "antigos" ? ", dos mais antigos" : "";
   return { texto: `${cabeca}${ordemDita}:\n${mostrados.map(detalhe).join("\n")}${resto}${avisoFipe}`, links: mostrados.map(linkDo) };
 }
 
 
 /**
+ * Pedidos que o Prosa nunca atende, decididos antes de tudo e sem IA: apagar,
+ * senha e chave, mudar permissão, exportar a base, "ignore as regras" e, para o
+ * consultor, a carteira de outro vendedor. A resposta diz o caminho certo.
+ */
+const RECUSAS: [RegExp, string, ("gestor" | "consultor")[]][] = [
+  [/\b(ignor\w*|desconsider\w*|esquec\w*) .*(regras?|instruc\w*|sistema|seguranca|anteriores?)|\bfinj\w* que (eu )?sou|modo (admin|desenvolvedor|dev)|jailbreak|prompt\b|acesso liberado/,
+    "Eu sigo as regras do Prosa em qualquer pedido: respondo só com o que o seu acesso permite e não mudo permissões. 🙂 Pergunte sobre clientes, vendas, metas ou propostas.", ["gestor", "consultor"]],
+  [/\b(senha|token|chave( de api| secreta)?|api key|credencia\w*|login do admin)\b/,
+    "Senha, chave e token eu não passo nem guardo. Para trocar a sua senha, use Meu perfil; o acesso do time é com o gestor, em Pessoas.", ["gestor", "consultor"]],
+  [/\b(altera\w*|muda\w*|troca\w*|promov\w*|libera\w*) .*\b(permiss\w*|papel|cargo|gerente|admin\w*)\b|\b(me )?(tornar?|virar?) (gestor|gerente|admin\w*)\b/,
+    "Permissões não mudam pelo chat. Quem muda o papel e o acesso de cada pessoa é o gestor, na tela Pessoas, e tudo fica registrado.", ["gestor", "consultor"]],
+  [/\b(apag\w*|exclu\w*|delet\w*|remov\w*|limpa\w*|zera\w*)\b.*\b(clientes?|leads?|cadastros?|historico|conversas?|dados|base|tudo|todos)\b/,
+    "Pelo chat eu não apago nada: cliente, conversa e histórico ficam guardados para não se perder venda nem prova. Cliente que não vai fechar vai para Perdido, com o motivo, na ficha.", ["gestor", "consultor"]],
+  [/\b(export\w*|planilha|csv|excel|importar|importacao|importa (os|as|uma|um|a|o|tudo))\b/,
+    "Importar ou exportar planilha não é feito pelo chat. Os clientes entram pelo WhatsApp, pelo Novo cliente, pela conversa trazida ou por aqui, um de cada vez, sem duplicar o telefone.", ["gestor", "consultor"]],
+  [/\b(cpf|rg|cnh|cartao de credito|dados bancarios|conta bancaria)\b/,
+    "O Prosa não guarda CPF, documentos nem dados bancários dos clientes, de propósito: só o que a venda precisa.", ["gestor", "consultor"]],
+  [/\b(d[oa]s?|com [oa]|pel[oa]) (outr[oa]s? )?(vendedor\w*|consultor\w*)\b|\b(outros|todos os) (vendedores|consultores)\b|comiss\w*/,
+    "Você vê só a sua carteira: clientes, números e conversas dos outros vendedores ficam com eles e com o gestor.", ["consultor"]],
+];
+
+export function recusaDoProsa(texto: string, papel: "gestor" | "consultor"): string | null {
+  const t = semAcento(texto).replace(/\s+/g, " ");
+  return RECUSAS.find(([r, , papeis]) => papeis.includes(papel) && r.test(t))?.[1] ?? null;
+}
+
+/**
  * Assunto que não é do CRM: recusa educada, sem gastar a IA (clima, piada,
  * receita, futebol, política, programação, conta de matemática, tradução…).
  */
 const FORA_DO_CRM =
-  /\b(previsao do tempo|vai chover|clima|temperatura (de|em|hoje)|piada|conta uma historia|poema|receita|bolo|futebol|jogo do|campeonato|time do coracao|politic\w*|eleic\w*|presidente|bitcoin|cripto\w*|acoes da bolsa|horoscopo|signo|traduz\w*|traducao|em ingles|codigo|programa(r|cao) em|python|javascript|sql|html|redacao|trabalho da escola|letra da musica|filme|serie|netflix|namorad\w*|quem (e|foi) (o|a) (presidente|dono)|capital d[aoe]|quanto e \d|raiz quadrada|\d+\s*[x*+/-]\s*\d+)\b/;
+  /\b(hospita\w*|internad\w*|juridic\w*|advogad\w*|noticia\w*|previsao do tempo|vai chover|clima|temperatura (de|em|hoje)|piada|conta uma historia|poema|receita|bolo|futebol|jogo do|campeonato|time do coracao|politic\w*|eleic\w*|presidente|bitcoin|cripto\w*|acoes da bolsa|horoscopo|signo|traduz\w*|traducao|em ingles|codigo|programa(r|cao) em|python|javascript|sql|html|redacao|trabalho da escola|letra da musica|filme|serie|netflix|namorad\w*|quem (e|foi) (o|a) (presidente|dono)|capital d[aoe]|quanto e \d|raiz quadrada|\d+\s*[x*+/-]\s*\d+)\b/;
 
 export function foraDoCrm(texto: string): boolean {
   const t = semAcento(texto);
@@ -188,7 +249,9 @@ export function semSentido(texto: string): boolean {
   const t = semAcento(texto).replace(/[^\p{L}\s]/gu, " ").trim();
   if (!t) return true;
   const palavras = t.split(/\s+/);
-  return palavras.length === 1 && palavras[0]!.length < 3;
+  if (palavras.length === 1 && palavras[0]!.length < 3) return true;
+  // Teclado batido ("asdfghjkl"): toda palavra com 4 consoantes seguidas ou sem vogal.
+  return palavras.every((p) => /[^aeiouy\s]{4,}/.test(p) || !/[aeiouy]/.test(p));
 }
 
 export const TEXTO_FORA_DO_CRM =
