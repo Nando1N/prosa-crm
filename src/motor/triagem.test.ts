@@ -123,8 +123,14 @@ describe("RN-37 · textos da triagem", () => {
     expect(t).toContain("responder SAIR");
   });
   it("outro assunto e veículo que não atendemos são educados e dizem o que a gente faz", () => {
-    expect(textoDaTriagem("fora_do_assunto", null, tarde)).toContain("não era para a gente");
+    expect(textoDaTriagem("fora_do_assunto", null, tarde)).toContain("Esse pedido eu não consigo atender");
+    expect(textoDaTriagem("fora_do_assunto", null, tarde)).toContain("Aqui é o assistente virtual do Prosa");
     expect(textoDaTriagem("nao_atendido", null, tarde)).toContain("só para carros, motos e caminhões");
+  });
+  it("depois da apresentação, não se apresenta de novo", () => {
+    const t = textoDaTriagem("fora_do_assunto", "Nando", tarde, true);
+    expect(t.startsWith("Esse pedido eu não consigo atender")).toBe(true);
+    expect(t).not.toContain("Boa tarde");
   });
 });
 

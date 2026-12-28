@@ -136,7 +136,7 @@ async function triar(
   const novas: MensagemDaTriagem[] = [{ lado: "cliente", texto: texto.slice(0, 1000), enviada_em: m.enviadaEm, wamid: m.wamid }];
   if (decisao.tipo === "responder" && assistente) {
     await assistente.digitando(m.wamid);
-    const resposta = textoDaTriagem(decisao.texto, primeiroNomeDoContato(m.nomeDoPerfil), agora);
+    const resposta = textoDaTriagem(decisao.texto, primeiroNomeDoContato(m.nomeDoPerfil), agora, (contato?.respostas ?? 0) > 0);
     const enviado = await assistente.enviar(m.waId, resposta);
     if (enviado.ok) novas.push({ lado: "assistente", texto: resposta, enviada_em: agora.toISOString(), wamid: enviado.wamid });
   }
