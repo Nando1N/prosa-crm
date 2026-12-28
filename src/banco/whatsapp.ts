@@ -7,6 +7,7 @@ import { formatarTelefone } from "@/motor/telefone";
 import { type AvisoDeEnvio, escolherConsultor, fimDaJanela, type MensagemRecebida, telefoneDoWhatsapp, textoDaMensagem } from "@/motor/whatsapp-oficial";
 import { type Cota, type Leitor, leitorDeVerdade, lerConversa, type ResultadoDaLeitura, TAMANHO_MAXIMO_AUDIO } from "./leitura";
 import type { Database } from "./tipos";
+import { soCumprimento } from "@/motor/assistente";
 import { atualizarFipeDoCliente, type Buscar } from "./fipe";
 import { assistenteResponde, type Digitando, type Enviar, type ResultadoDoAssistente } from "./envio";
 
@@ -176,11 +177,14 @@ export async function receberDoWhatsapp(
 
     await banco.from("clientes").update({ whatsapp_janela_ate: fimDaJanela(m.enviadaEm) }).eq("id", cliente.id);
 
-    const leitura = ehTexto ? await lerConversa(banco, conversa.id, { ...leitor, cota }) : null;
+    // Cumprimento sozinho não tem o que ler: não gasta a IA (RN-26).
+    const cumprimento = ehTexto && soCumprimento(texto);
+    if (cumprimento) await banco.from("conversas").update({ situacao: "sem_novidade" }).eq("id", conversa.id);
+    const leitura = ehTexto && !cumprimento ? await lerConversa(banco, conversa.id, { ...leitor, cota }) : null;
     // RN-28: com modelo e ano, a FIPE entra antes da resposta, para o assistente poder dizer o valor.
     if (ehTexto && opcoes.fipe) await atualizarFipeDoCliente(banco, cliente.id, { buscar: opcoes.fipe });
     // Depois da leitura, a ficha já tem o que a mensagem trouxe: o assistente não pergunta de novo.
-    const assistente = ehTexto && opcoes.assistente ? await assistenteResponde(banco, { clienteId: cliente.id, wamid: m.wamid, texto }, { leitor, cota, ...opcoes.assistente }) : null;
+    const assistente = ehTexto && opcoes.assistente ? await assistenteResponde(banco, { clienteId: cliente.id, wamid: m.wamid, texto }, { leitor, cota, fipe: opcoes.fipe, ...opcoes.assistente }) : null;
     resultados.push({ tipo: "recebida", wamid: m.wamid, clienteId: cliente.id, clienteNovo: novo, conversaId: conversa.id, leitura, assistente });
   }
   return resultados;

@@ -140,3 +140,88 @@ export function textoDePassagemComFipe(
   const valor = fipe.minimo === fipe.maximo ? `vale ${real(fipe.minimo)}` : `vale de ${real(fipe.minimo)} a ${real(fipe.maximo)}, conforme a versão`;
   return `Anotei tudo! Pela tabela FIPE de ${fipe.referencia}, o seu ${carro} ${valor}. O ${quem} já te manda a cotação certinha.`;
 }
+
+/** Cumprimento sozinho ("oi", "bom dia!"): não tem o que ler, então não gasta a IA. */
+export function soCumprimento(texto: string): boolean {
+  return SO_CUMPRIMENTO.test(sem(texto));
+}
+
+export type MudancaEsperando = { campo: string; valor: unknown };
+
+const CAMPO_DA_FICHA = {
+  veiculo_marca: "veiculoMarca",
+  veiculo_modelo: "veiculoModelo",
+  veiculo_ano: "veiculoAno",
+  cidade: "cidade",
+  uf: "uf",
+} as const;
+/** Os campos da ficha que o assistente usa e que a leitura pode deixar esperando confirmação. */
+export const CAMPOS_DO_ASSISTENTE = Object.keys(CAMPO_DA_FICHA) as (keyof typeof CAMPO_DA_FICHA)[];
+
+/**
+ * RN-15 e RN-26: mudar um dado do carro espera o consultor confirmar, mas o
+ * cliente acabou de dizer. O assistente conversa com o que o cliente disse por
+ * último; a ficha só muda quando o consultor confirma. A lista vem da mais nova
+ * para a mais velha: vale a primeira de cada campo.
+ */
+export function fichaComPendentes(f: FichaDoAssistente, pendentes: MudancaEsperando[]): FichaDoAssistente {
+  const nova: FichaDoAssistente = { ...f };
+  const vistos = new Set<string>();
+  for (const p of pendentes) {
+    const chave = CAMPO_DA_FICHA[p.campo as keyof typeof CAMPO_DA_FICHA];
+    if (!chave || vistos.has(chave)) continue;
+    if (chave === "veiculoAno") {
+      if (typeof p.valor !== "number" || !Number.isInteger(p.valor) || p.valor < 1950 || p.valor > 2100) continue;
+      nova.veiculoAno = p.valor;
+    } else {
+      if (typeof p.valor !== "string" || !p.valor.trim()) continue;
+      nova[chave] = p.valor.trim();
+    }
+    vistos.add(chave);
+  }
+  // Carro novo sem marca dita: a marca do carro antigo não serve.
+  if (vistos.has("veiculoModelo") && !vistos.has("veiculoMarca") && nova.veiculoModelo !== f.veiculoModelo) nova.veiculoMarca = null;
+  return nova;
+}
+
+/**
+ * Privacidade: antes de qualquer texto ir para a IA, CPF, CNPJ, cartão,
+ * telefone, e-mail e placa viram marcadores. A IA não precisa deles.
+ */
+export function mascararDados(texto: string): string {
+  return texto
+    .replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, "[e-mail]")
+    .replace(/\b\d{2}\.?\d{3}\.?\d{3}\/\d{4}-?\d{2}\b/g, "[cnpj]")
+    .replace(/\b(?:\d[ .-]?){13,19}\b/g, "[cartão]")
+    .replace(/\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/g, "[cpf]")
+    .replace(/(\+?55[\s-]?)?\(?\b\d{2}\)?[\s-]?9?\d{4}[\s-]?\d{4}\b/g, "[telefone]")
+    .replace(/\b[A-Za-z]{3}-?\d[A-Za-z0-9]\d{2}\b/g, "[placa]");
+}
+
+/** Quantas mensagens da conversa vão para a IA, e até quantas letras cada uma. */
+export const HISTORICO_MAXIMO = 8;
+export const CORTE_DA_MENSAGEM = 280;
+
+export type MensagemDoHistorico = { lado: "cliente" | "consultor"; autor: string; texto: string };
+
+/**
+ * Só as últimas mensagens deste cliente, cortadas e mascaradas: o bastante
+ * para entender "e o ano é 2019", sem gastar token à toa.
+ */
+export function historicoCompacto(mensagens: MensagemDoHistorico[]): MensagemDoHistorico[] {
+  return mensagens.slice(-HISTORICO_MAXIMO).map((m) => {
+    const texto = mascararDados(m.texto.replace(/\s+/g, " ").trim());
+    return { ...m, texto: texto.length > CORTE_DA_MENSAGEM ? `${texto.slice(0, CORTE_DA_MENSAGEM)}…` : texto };
+  });
+}
+
+const ALEM_DO_PRECO =
+  /\b(cobre|cobert|cobrir|funciona|vistoria|rastreador|reserva|vidro|terceiro|franquia|carencia|assistencia|reboque|documento|boleto|pix|cartao|pagamento|pagar|cancelament|fidelidade|aplicativo|app|seguro|diferenca|contrato|quanto tempo|demora|prazo)\w*/;
+
+/**
+ * Com a ficha completa, preço e dado do carro o código responde (passagem com
+ * a FIPE). Pergunta sobre cobertura, pagamento ou como funciona vai para a IA.
+ */
+export function perguntaAlemDoPreco(texto: string): boolean {
+  return ALEM_DO_PRECO.test(sem(texto));
+}

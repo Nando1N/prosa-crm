@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { comApresentacao, oQueFalta, perguntarOQueFalta, podeResponderSozinho, prontoParaCotar, regraAntesDaIa, saidaSegura } from "./assistente";
+import { comApresentacao, CORTE_DA_MENSAGEM, fichaComPendentes, HISTORICO_MAXIMO, historicoCompacto, mascararDados, oQueFalta, perguntaAlemDoPreco, perguntarOQueFalta, podeResponderSozinho, prontoParaCotar, regraAntesDaIa, saidaSegura, soCumprimento } from "./assistente";
 
 const vazia = { nome: "Rafael", veiculoMarca: null, veiculoModelo: null, veiculoAno: null, cidade: null, uf: null };
 const completa = { ...vazia, veiculoMarca: "Toyota", veiculoModelo: "Corolla", veiculoAno: 2022, cidade: "Ribeirão Preto", uf: "SP" };
@@ -103,5 +103,88 @@ describe("RN-28 · passagem com o valor FIPE", () => {
       "Anotei tudo! Pela tabela FIPE de dezembro de 2026, o seu Corolla 2022 vale R$ 129.077. O Diego já te manda a cotação certinha.",
     );
     expect(textoDePassagemComFipe("Onix 2019", null, "Diego")).toBe("Anotei tudo! O Diego já te manda a cotação certinha.");
+  });
+});
+
+describe("RN-26 · a ficha que o assistente usa inclui o que o cliente acabou de dizer", () => {
+  it("o carro novo, ainda esperando confirmação, vale para a conversa", () => {
+    const f = fichaComPendentes(completa, [
+      { campo: "veiculo_modelo", valor: "Onix" },
+      { campo: "veiculo_ano", valor: 2019 },
+      { campo: "cidade", valor: "Campinas" },
+    ]);
+    expect(f).toMatchObject({ veiculoModelo: "Onix", veiculoAno: 2019, cidade: "Campinas", uf: "SP" });
+    // A marca do carro antigo não vale para o novo: a FIPE acha a marca pelo modelo.
+    expect(f.veiculoMarca).toBeNull();
+  });
+
+  it("vale a mudança mais nova de cada campo e ignora campo que não é do carro", () => {
+    const f = fichaComPendentes(vazia, [
+      { campo: "veiculo_ano", valor: 2020 },
+      { campo: "veiculo_ano", valor: 2018 },
+      { campo: "etapa", valor: "fechado" },
+      { campo: "veiculo_ano", valor: "abc" },
+    ]);
+    expect(f.veiculoAno).toBe(2020);
+    expect(f).not.toHaveProperty("etapa");
+  });
+
+  it("sem mudanças esperando, a ficha fica igual", () => {
+    expect(fichaComPendentes(completa, [])).toEqual(completa);
+  });
+});
+
+describe("RN-26 · dados pessoais nunca vão para a IA", () => {
+  it("esconde CPF, CNPJ, telefone, e-mail, cartão e placa", () => {
+    const t = mascararDados(
+      "meu cpf é 123.456.789-09, cnpj 12.345.678/0001-90, zap (11) 98765-4321 ou +55 11 98765 4321, email joao.silva@gmail.com, cartão 4111 1111 1111 1111, placa ABC1D23 e BRA-2E19",
+    );
+    expect(t).not.toMatch(/\d{3}\.\d{3}\.\d{3}/);
+    expect(t).not.toMatch(/98765/);
+    expect(t).not.toMatch(/@/);
+    expect(t).not.toMatch(/4111/);
+    expect(t).not.toMatch(/ABC1D23|BRA-2E19/);
+    expect(t).toContain("[cpf]");
+    expect(t).toContain("[telefone]");
+    expect(t).toContain("[e-mail]");
+    expect(t).toContain("[placa]");
+  });
+
+  it("não esconde o ano nem o modelo do carro", () => {
+    expect(mascararDados("Onix 2019, moro em Campinas, quero até 2020")).toBe("Onix 2019, moro em Campinas, quero até 2020");
+  });
+});
+
+describe("RN-26 · histórico curto para gastar pouco", () => {
+  it("leva só as últimas mensagens, cortadas, mascaradas e em ordem", () => {
+    const msgs = Array.from({ length: 20 }, (_, i) => ({ lado: (i % 2 ? "consultor" : "cliente") as "cliente" | "consultor", autor: i % 2 ? "Assistente" : "Rafael", texto: `mensagem ${i} ${"x".repeat(400)}` }));
+    msgs[19] = { lado: "cliente", autor: "Rafael", texto: "meu email é a@b.com" };
+    const h = historicoCompacto(msgs);
+    expect(h).toHaveLength(HISTORICO_MAXIMO);
+    expect(h.at(-1)?.texto).toBe("meu email é [e-mail]");
+    expect(h[0]!.texto.length).toBeLessThanOrEqual(CORTE_DA_MENSAGEM + 1);
+    expect(h[0]!.texto.startsWith(`mensagem ${20 - HISTORICO_MAXIMO}`)).toBe(true);
+  });
+});
+
+describe("RN-26 · cumprimento não gasta leitura", () => {
+  it("reconhece cumprimento sozinho", () => {
+    expect(soCumprimento("oi")).toBe(true);
+    expect(soCumprimento("Bom dia!! tudo bem?")).toBe(true);
+    expect(soCumprimento("oi, quanto fica pro onix 2019?")).toBe(false);
+  });
+});
+
+describe("RN-26 · com a ficha completa, pergunta além do preço vai para a IA", () => {
+  it("pergunta sobre cobertura ou como funciona", () => {
+    expect(perguntaAlemDoPreco("cobre roubo e furto?")).toBe(true);
+    expect(perguntaAlemDoPreco("como funciona a vistoria?")).toBe(true);
+    expect(perguntaAlemDoPreco("tem carro reserva")).toBe(true);
+  });
+  it("preço, dado do carro ou recado não precisam da IA", () => {
+    expect(perguntaAlemDoPreco("quanto fica?")).toBe(false);
+    expect(perguntaAlemDoPreco("oi, quanto fica a proteção pro meu onix 2019? moro em campinas")).toBe(false);
+    expect(perguntaAlemDoPreco("é um corolla 2022")).toBe(false);
+    expect(perguntaAlemDoPreco("ok, obrigado")).toBe(false);
   });
 });
