@@ -49,6 +49,8 @@ beforeAll(async () => {
 afterAll(async () => {
   if (marcadores.length) await servidor.from("marcadores").delete().in("id", marcadores);
   if (pessoas.length) await servidor.from("clientes").delete().in("consultor_id", pessoas);
+  // Primeiro desativa: se apagar falhar, a conta que sobra não recebe lead do WhatsApp (RN-25).
+  if (pessoas.length) await servidor.from("perfis").update({ ativo: false }).in("id", pessoas);
   for (const id of pessoas) await servidor.auth.admin.deleteUser(id);
 });
 
@@ -112,5 +114,23 @@ describe("RN-42: as conversas do Pergunte são de cada um", () => {
 
     const { data } = await gestor.from("conversas_do_prosa").select("chat_id").eq("perfil_id", pessoas[1]!);
     expect(data).toEqual([{ chat_id: null }]);
+  });
+});
+
+describe("RN-43: o cofre de fotos só abre pelo servidor", () => {
+  it("nem visitante nem quem tem login lê, lista ou grava direto no cofre", async () => {
+    const nome = `teste-${sufixo}`;
+    const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    expect((await servidor.storage.from("fotos").upload(nome, png, { contentType: "image/png" })).error).toBeNull();
+    try {
+      for (const cliente of [novo(publica), a, gestor]) {
+        expect((await cliente.storage.from("fotos").download(nome)).error).not.toBeNull();
+        expect((await cliente.storage.from("fotos").createSignedUrl(nome, 60)).error).not.toBeNull();
+        expect((await cliente.storage.from("fotos").list()).data ?? []).toEqual([]);
+        expect((await cliente.storage.from("fotos").upload(`${nome}-de-fora`, png, { contentType: "image/png" })).error).not.toBeNull();
+      }
+    } finally {
+      await servidor.storage.from("fotos").remove([nome]);
+    }
   });
 });

@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { mudarFoto } from "@/banco/fotos";
 import { bancoAvulso, bancoDoServidor, bancoDoUsuario } from "@/banco/servidor";
 import { anotarErro, chavesDaTentativa, tentativaBloqueada } from "@/banco/tentativas";
 import { exigirPerfil } from "@/banco/sessao";
@@ -17,6 +18,14 @@ export async function salvarPerfil(_: Retorno, dados: FormData): Promise<Retorno
   if (error) return { erro: "Não foi possível salvar agora. Tente de novo." };
   revalidatePath("/", "layout");
   return { ok: "Perfil salvo." };
+}
+
+/** RN-43: cada um muda a própria foto. Sem arquivo, tira a que tem. */
+export async function mudarMinhaFoto(dados: FormData): Promise<Retorno> {
+  const perfil = await exigirPerfil();
+  const r = await mudarFoto(perfil.id, dados);
+  if (r.ok) revalidatePath("/", "layout");
+  return r;
 }
 
 /** RN-35: troca a senha depois de conferir a atual. As contas de demonstração ficam como estão. */

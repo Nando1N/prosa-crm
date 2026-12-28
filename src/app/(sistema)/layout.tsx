@@ -43,7 +43,7 @@ export default async function Sistema({ children }: LayoutProps<"/">) {
   const banco = await bancoDoUsuario();
   const [aviso, contagem] = await Promise.all([carregarAvisoDaCota(banco, { limite: limiteDiario(), ligada: iaConfigurada() }), contarAvisos(banco)]);
   const telas = gestor ? DO_GESTOR : DO_CONSULTOR.map((t) => (t.href === "/" && contagem ? { ...t, contador: { total: paraCuidarHoje(contagem), diz: "para cuidar" } } : t));
-  const pessoa = { nome: perfil.nome, papel, sair };
+  const pessoa = { nome: perfil.nome, foto: perfil.foto, papel, sair };
   return (
     <div className="sistema">
       <a className="pular" href="#conteudo">

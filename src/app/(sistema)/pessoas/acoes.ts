@@ -1,15 +1,18 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { mudarFoto } from "@/banco/fotos";
 import { emailDe, senhaProvisoria } from "@/banco/pessoas";
 import { bancoDoServidor, bancoDoUsuario } from "@/banco/servidor";
 import { exigirGestor } from "@/banco/sessao";
 import type { Retorno } from "@/componentes/formulario";
 import { ETAPAS_ATIVAS } from "@/motor/funil";
-import { eContaDeDemonstracao, esquemaDadosDaPessoa, esquemaPessoaNova, lerFormulario } from "@/motor/pessoa";
+import { eContaDeDemonstracao, esquemaDadosDaPessoa, esquemaPessoaNova, esquemaSenhaDada, lerFormulario } from "@/motor/pessoa";
 
 /** O link é público: um teto evita que alguém encha o banco de contas. */
 const MAXIMO_DE_PESSOAS = 30;
+
+const SENHA_FRACA = { erro: "Senha fraca. Misture letras e números.", campo: "senha" };
 
 export type RetornoPessoa = (NonNullable<Retorno> & { senha?: string; email?: string }) | null;
 
@@ -24,9 +27,10 @@ export async function criarConsultor(_: RetornoPessoa, dados: FormData): Promise
   const { count } = await servidor.from("perfis").select("id", { count: "exact", head: true });
   if ((count ?? 0) >= MAXIMO_DE_PESSOAS) return { erro: `O time já tem ${MAXIMO_DE_PESSOAS} pessoas, o limite desta demonstração.` };
 
-  const senha = senhaProvisoria();
+  const senha = lido.dados.senha || senhaProvisoria();
   const { data, error } = await servidor.auth.admin.createUser({ email, password: senha, email_confirm: true });
   if (error || !data.user) {
+    if (error?.code === "weak_password") return SENHA_FRACA;
     if (error?.code === "email_exists" || error?.status === 422) return { erro: "Já existe um acesso com este e-mail.", campo: "email" };
     console.error("Erro ao criar acesso:", error?.message);
     return { erro: "Não foi possível criar o acesso agora. Tente de novo." };
@@ -70,20 +74,33 @@ export async function salvarPessoa(id: string, _: Retorno, dados: FormData): Pro
   return { ok: "Dados salvos." };
 }
 
-/** RN-35: senha nova para quem esqueceu. A própria senha se troca no Perfil, conferindo a atual. */
-export async function gerarSenha(id: string): Promise<RetornoPessoa> {
+/** RN-35: o gestor escolhe a senha nova, ou deixa em branco para o Prosa criar. A própria se troca no Perfil, conferindo a atual. */
+export async function definirSenha(id: string, _: RetornoPessoa, dados: FormData): Promise<RetornoPessoa> {
   const gestor = await exigirGestor();
   if (id === gestor.id) return { erro: "A sua senha você troca em Meu perfil." };
   const email = await emailDe(id);
   if (!email) return { erro: "Pessoa não encontrada." };
   if (eContaDeDemonstracao(email)) return { erro: "A senha dos acessos de demonstração não muda." };
-  const senha = senhaProvisoria();
+  const lido = lerFormulario(esquemaSenhaDada, dados);
+  if (!lido.dados) return lido;
+  const senha = lido.dados.senha || senhaProvisoria();
   const { error } = await bancoDoServidor().auth.admin.updateUserById(id, { password: senha });
   if (error) {
-    console.error("Erro ao gerar senha:", error.code);
-    return { erro: "Não foi possível gerar a senha agora. Tente de novo." };
+    if (error.code === "weak_password") return SENHA_FRACA;
+    console.error("Erro ao trocar a senha:", error.code);
+    return { erro: "Não foi possível trocar a senha agora. Tente de novo." };
   }
   return { ok: "Senha nova pronta.", senha, email };
+}
+
+/** RN-43: o gestor muda ou tira a foto de alguém do time. */
+export async function mudarFotoDe(id: string, dados: FormData): Promise<Retorno> {
+  await exigirGestor();
+  const { data } = await (await bancoDoUsuario()).from("perfis").select("id").eq("id", id).maybeSingle();
+  if (!data) return { erro: "Pessoa não encontrada." };
+  const r = await mudarFoto(id, dados);
+  if (r.ok) revalidatePath("/", "layout");
+  return r;
 }
 
 /** RN-02: passa todos os clientes em andamento para outro consultor. O gatilho registra cada um no histórico. */

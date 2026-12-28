@@ -1,13 +1,14 @@
 import { LogOut } from "lucide-react";
 import { exigirPerfil } from "@/banco/sessao";
 import { sair } from "@/app/entrar/acoes";
-import { Avatar, Cabecalho, Cartao } from "@/componentes/base";
+import { Cabecalho, Cartao } from "@/componentes/base";
 import { DadosDaPessoa } from "@/componentes/dados-da-pessoa";
 import { CampoSenha } from "@/componentes/entradas";
 import { EscolherTema } from "@/componentes/escolher-tema";
 import { Formulario } from "@/componentes/formulario";
+import { FotoDePerfil } from "@/componentes/foto-de-perfil";
 import { eContaDeDemonstracao, MINIMO_DA_SENHA } from "@/motor/pessoa";
-import { salvarPerfil, trocarSenha } from "./acoes";
+import { mudarMinhaFoto, salvarPerfil, trocarSenha } from "./acoes";
 
 export const metadata = { title: "Meu perfil · Prosa" };
 
@@ -16,7 +17,7 @@ export default async function MeuPerfil() {
   const perfil = await exigirPerfil();
   return (
     <div className="pagina">
-      <Cabecalho avatar={<Avatar nome={perfil.nome} grande />} titulo={perfil.nome} apoio={`${perfil.papel === "gestor" ? "Gestor" : "Consultor"} · ${perfil.email}`} />
+      <Cabecalho avatar={<FotoDePerfil id={perfil.id} nome={perfil.nome} foto={perfil.foto} acao={mudarMinhaFoto} />} titulo={perfil.nome} apoio={`${perfil.papel === "gestor" ? "Gestor" : "Consultor"} · ${perfil.email}`} />
       <div className="painel-grade iguais">
       <Cartao titulo="Seus dados">
         <DadosDaPessoa acao={salvarPerfil} pessoa={perfil} />

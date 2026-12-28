@@ -4,10 +4,10 @@ import { carregarPaineis } from "@/banco/paineis";
 import { carregarPessoas, emailDe } from "@/banco/pessoas";
 import { bancoDoUsuario } from "@/banco/servidor";
 import { exigirGestor } from "@/banco/sessao";
-import { Avatar, Cabecalho, Cartao } from "@/componentes/base";
-import { BotaoDeAcao } from "@/componentes/botao-de-acao";
+import { AcessoDaPessoa } from "@/componentes/acesso-da-pessoa";
+import { Cabecalho, Cartao } from "@/componentes/base";
 import { DadosDaPessoa } from "@/componentes/dados-da-pessoa";
-import { NovaSenha } from "@/componentes/nova-senha";
+import { FotoDePerfil } from "@/componentes/foto-de-perfil";
 import { BarraDaMeta, ResumoDaCarteira } from "@/componentes/painel/barras";
 import { Evolucao } from "@/componentes/painel/evolucao";
 import { FiltrosDoPainel } from "@/componentes/painel/filtros";
@@ -16,7 +16,7 @@ import { PassarCarteira } from "@/componentes/passar-carteira";
 import { hojeEmSaoPaulo, nomeDoMes } from "@/motor/datas";
 import { lerPeriodo, type PeriodoEscolhido } from "@/motor/periodos";
 import { eContaDeDemonstracao } from "@/motor/pessoa";
-import { gerarSenha, mudarAcesso, passarCarteira, salvarPessoa } from "../acoes";
+import { definirSenha, mudarAcesso, mudarFotoDe, passarCarteira, salvarPessoa } from "../acoes";
 
 export const metadata = { title: "Pessoa · Prosa" };
 
@@ -55,14 +55,12 @@ export default async function PessoaDoTime({ params, searchParams }: PageProps<"
   const [pessoas, email] = await Promise.all([carregarPessoas(banco), emailDe(id)]);
   const pessoa = pessoas.find((p) => p.id === id);
   if (!pessoa) notFound();
-  const demonstracao = eContaDeDemonstracao(email);
-  const souEu = id === gestor.id;
   const hoje = hojeEmSaoPaulo();
   const destinos = pessoas.filter((p) => p.ativo && p.papel === "consultor" && p.id !== id);
 
   return (
     <div className="pagina">
-      <Cabecalho avatar={<Avatar nome={pessoa.nome} grande />} destaque titulo={pessoa.nome} voltar={{ href: "/pessoas", rotulo: "Pessoas" }} apoio={`${pessoa.papel === "gestor" ? "Gestor" : "Consultor"}${pessoa.ativo ? "" : " desativado"} · ${email ?? "sem e-mail"}`} />
+      <Cabecalho avatar={<FotoDePerfil id={id} nome={pessoa.nome} foto={pessoa.foto} acao={mudarFotoDe.bind(null, id)} />} destaque titulo={pessoa.nome} voltar={{ href: "/pessoas", rotulo: "Pessoas" }} apoio={`${pessoa.papel === "gestor" ? "Gestor" : "Consultor"}${pessoa.ativo ? "" : " desativado"} · ${email ?? "sem e-mail"}`} />
       {pessoa.papel === "consultor" && <DesempenhoDaPessoa pessoa={pessoa} escolhido={lerPeriodo(parametros, hoje)} hoje={hoje} />}
       <div className="painel-grade iguais">
         <Cartao titulo="Dados">
@@ -74,27 +72,13 @@ export default async function PessoaDoTime({ params, searchParams }: PageProps<"
           </Cartao>
         )}
         <Cartao titulo="Acesso">
-          {souEu ? (
-            <p className="suave">
-              Este é você. A senha se troca em <Link href="/perfil">Meu perfil</Link>.
-            </p>
-          ) : demonstracao ? (
-            <p className="suave">Acesso de demonstração: fica sempre ativo e com a mesma senha.</p>
-          ) : (
-            <div className="acoes">
-              {pessoa.ativo && <NovaSenha nome={pessoa.nome} acao={gerarSenha.bind(null, id)} />}
-              {pessoa.ativo ? (
-                <BotaoDeAcao
-                  acao={mudarAcesso.bind(null, id, false)}
-                  rotulo="Desativar"
-                  classe="perigo"
-                  confirmar={`Desativar ${pessoa.nome}? O acesso é cortado na hora. Os clientes continuam no sistema para você passar a outra pessoa.`}
-                />
-              ) : (
-                <BotaoDeAcao acao={mudarAcesso.bind(null, id, true)} rotulo="Reativar" />
-              )}
-            </div>
-          )}
+          <AcessoDaPessoa
+            nome={pessoa.nome}
+            ativo={pessoa.ativo}
+            souEu={id === gestor.id}
+            demonstracao={eContaDeDemonstracao(email)}
+            acoes={{ senha: definirSenha.bind(null, id), desativar: mudarAcesso.bind(null, id, false), reativar: mudarAcesso.bind(null, id, true) }}
+          />
         </Cartao>
       </div>
     </div>

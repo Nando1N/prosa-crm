@@ -28,7 +28,7 @@ erDiagram
 
 | Tabela | Campos principais | Observações |
 |---|---|---|
-| `perfis` | `id` (= `auth.users.id`), `nome`, `papel` (`gestor`, `consultor`), `whatsapp`, `ativo`, `genero` (`feminino`, `masculino` ou nulo: o artigo do nome no WhatsApp, RN-26) | |
+| `perfis` | `id` (= `auth.users.id`), `nome`, `papel` (`gestor`, `consultor`), `whatsapp`, `ativo`, `foto_em` (quando a foto mudou; nulo é sem foto, RN-43), `genero` (`feminino`, `masculino` ou nulo: o artigo do nome no WhatsApp, RN-26) | |
 | `tentativas_de_entrada` | `chave` (`email:` ou `ip:` + SHA-256), `em` | Limite de senha errada. Sem policy: só a chave do servidor. Apaga o que passou de 1 dia |
 | `conversas_do_prosa` | `perfil_id`, `pergunta`, `resposta`, `links` (jsonb), `tipo` (`texto`, `print`), `usou_ia`, `mudou_dados`, `em` | Histórico e auditoria do Pergunte ao Prosa (RN-38). Cada um lê e grava só as suas; o gestor lê todas. Sem update nem delete |
 | `contatos_whatsapp` | `wa_id`, `nome`, `situacao` (`triagem`, `fora_do_assunto`, `spam`, `golpe`, `saiu`), `motivo`, `mensagens` (jsonb, as últimas 6), `recebidas`, `respostas`, `triagens_com_ia` | Triagem do número novo (RN-37). Só o servidor grava; o gestor lê. Some quando o número vira lead |
@@ -45,6 +45,7 @@ erDiagram
 | `veiculos` | `cliente_id`, `marca`, `modelo`, `ano`, `placa` | Os outros veículos do cliente (RN-41). O principal continua em `clientes`, porque é dele que saem a FIPE e a cotação. Segue a permissão do cliente |
 | `marcadores` e `clientes_marcadores` | `nome` (único), `cor`; e o par `cliente_id`, `marcador_id` | Muitos para muitos, sem repetir o nome em cada cliente. O gestor cuida da lista; quem atende marca (RN-41) |
 | `chats_do_prosa` | `perfil_id`, `titulo`, `criado_em`, `atualizado_em` | As conversas do Pergunte. Cada um vê só as suas. Apagar uma não apaga a auditoria: `conversas_do_prosa.chat_id` fica nulo |
+| cofre `fotos` (Storage) | um arquivo por pessoa, com o id dela como nome | Privado, até 400 KB, só JPG, PNG e WebP. Sem política: só o servidor lê e grava, depois de conferir quem pede (RN-43) |
 | `tabela_precos` | `id`, `ate_valor`, `mensalidade`, `adesao` | A tabela da associação (RN-28). Todos leem; só o gestor muda. A do banco é de exemplo, fictícia |
 
 ## Funções e gatilhos
