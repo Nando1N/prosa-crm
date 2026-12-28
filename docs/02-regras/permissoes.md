@@ -53,7 +53,7 @@ Quem vê e quem muda o quê. Tudo aqui é garantido **no banco** (RLS), além do
 ## RN-35 · Perfil e equipe
 
 - **Regra:** cada pessoa muda o próprio nome, WhatsApp, tema e senha. O gestor muda nome e WhatsApp de qualquer um, gera senha nova, passa a carteira ativa para outro consultor e desativa ou reativa o acesso.
-- **Comportamento:** `perfis` não aceita escrita de quem usa o app. A ação do servidor confere quem pede e só então grava: no Perfil, sempre na linha da própria pessoa. Trocar a senha exige a atual, conferida sem mexer na sessão. A senha gerada aparece uma vez e não fica guardada. O tema fica no aparelho.
+- **Comportamento:** `perfis` não aceita escrita de quem usa o app. A ação do servidor confere quem pede e só então grava: no Perfil, sempre na linha da própria pessoa. Trocar a senha exige a atual, conferida sem mexer na sessão. A senha gerada aparece uma vez e não fica guardada. Quando o gestor troca a senha de alguém, o banco marca a hora (`perfis.senha_trocada_em`) e apaga as sessões da pessoa (`encerrar_sessoes`, só o gestor chama): o app recusa todo acesso aberto antes dessa hora, e a pessoa entra de novo com a senha nova. Pela API direta, um acesso já emitido ainda vale até vencer (uma hora); para cortar por inteiro na hora, o gestor desativa o acesso, que a RLS confere. O tema fica no aparelho.
 - **Passar a carteira:** só clientes em andamento; o gatilho registra cada transferência no histórico (RN-02).
 - **Exceções:** as contas de demonstração não trocam de senha nem são desativadas ([0008](../05-decisoes/decisoes.md)). Ninguém desativa o próprio acesso.
 - **Fora:** recuperar a senha por e-mail. O Prosa não envia e-mail; quem esqueceu pede ao gestor.
@@ -90,3 +90,5 @@ Quem vê e quem muda o quê. Tudo aqui é garantido **no banco** (RLS), além do
 - Sem foto, valem as iniciais.
 
 **Senha pelo gestor (RN-35):** em Pessoas, o gestor escreve a senha nova de alguém ou deixa em branco para o Prosa criar uma. A senha aparece uma vez, para ele passar à pessoa. Não vale para a própria senha (que se troca em Meu perfil, conferindo a atual) nem para os acessos de demonstração. Usuário novo entra sempre como consultor (RN-03).
+
+- **O servidor confere de novo:** além do tipo e do tamanho, lê as dimensões no cabeçalho do arquivo (até 1024 px de lado) e recusa foto com EXIF, que pode trazer o local. O recorte do app já manda sem esses dados.

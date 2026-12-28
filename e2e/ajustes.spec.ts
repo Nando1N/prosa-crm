@@ -19,7 +19,7 @@ test("o gestor cria, muda e apaga um marcador, e simula uma cotação", async ({
   await page.getByLabel("Senha").fill(SEED_GESTOR_SENHA!);
   await page.getByRole("button", { name: "Entrar" }).click();
   await page.waitForURL("**/time");
-  await page.goto("/ajustes");
+  await page.goto("/ajustes?aba=marcadores");
 
   const novo = page.locator(".novo-marcador");
   await novo.getByLabel("Nome").fill(nome);
@@ -50,6 +50,7 @@ test("o gestor cria, muda e apaga um marcador, e simula uma cotação", async ({
   await expect(linha).toHaveCount(0);
 
   // A simulação faz a conta da ficha, com a tabela salva.
+  await page.goto("/ajustes?aba=precos");
   const mensalidade = await page.getByLabel("Mensalidade (R$), faixa 1").inputValue();
   await page.getByLabel("Valor do carro (R$)").fill("1000");
   await expect(page.locator(".resultado-da-simulacao")).toContainText(`R$ ${mensalidade} por mês`);

@@ -61,7 +61,7 @@ export function MarcadoresDoCliente({
           </button>
         ))}
         {todos.length === 0 && <p className="suave">{podeCriar ? "Nenhum marcador ainda." : "O gestor ainda não criou marcadores."}</p>}
-        {podeCriar && <Link href="/ajustes#marcadores">Criar ou mudar marcadores</Link>}
+        {podeCriar && <Link href="/ajustes?aba=marcadores">Criar ou mudar marcadores</Link>}
         {erro && (
           <p className="com-erro" role="alert">
             {erro}

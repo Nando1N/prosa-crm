@@ -82,3 +82,7 @@ Tudo começa fechado (`revoke all`). Cada tabela abre só as colunas que a tela 
 - Toda tabela com RLS ligada, sem exceção.
 - Migração nova nunca edita uma antiga.
 - Depois de cada migração, gerar os tipos em `src/banco/tipos.ts`.
+
+## Sessões encerradas (RN-35)
+
+Migração `20261228233000_sessoes_encerradas.sql`, só de acréscimo: a coluna `perfis.senha_trocada_em` e a função `encerrar_sessoes(p_pessoa)`, que só o gestor chama. Ela marca a hora e apaga as linhas de `auth.sessions` da pessoa. O app compara a hora do acesso com essa marca em `src/banco/sessao.ts` (`acessoAindaVale`, em `src/motor/pessoa.ts`).

@@ -52,7 +52,7 @@ export async function carregarLigacoes(hoje: Dia = hojeEmSaoPaulo()): Promise<Si
   const servidor = bancoDoServidor();
   const [uso, pessoas, ultima] = await Promise.all([
     servidor.from("uso_ia").select("perfil_id, leituras").eq("dia", hoje).order("leituras", { ascending: false }),
-    servidor.from("perfis").select("id, nome"),
+    servidor.from("perfis").select("id, nome").eq("ativo", true),
     servidor.from("whatsapp_eventos").select("recebido_em").order("recebido_em", { ascending: false }).limit(1).maybeSingle(),
   ]);
   const nomes = new Map((pessoas.data ?? []).map((p) => [p.id, p.nome]));
@@ -65,7 +65,8 @@ export async function carregarLigacoes(hoje: Dia = hojeEmSaoPaulo()): Promise<Si
     ia: {
       ligada: iaConfigurada(),
       limite: limiteDiario(),
-      usoDeHoje: (uso.data ?? []).map((u) => ({ nome: nomes.get(u.perfil_id) ?? "Alguém", leituras: u.leituras })),
+      // Só de quem tem acesso hoje: conta desativada não entra na lista.
+      usoDeHoje: (uso.data ?? []).filter((u) => nomes.has(u.perfil_id)).map((u) => ({ nome: nomes.get(u.perfil_id)!, leituras: u.leituras })),
     },
   };
 }

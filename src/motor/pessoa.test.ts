@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { eContaDeDemonstracao, esquemaDadosDaPessoa, esquemaPessoaNova, esquemaTrocaDeSenha, lerFormulario } from "./pessoa";
+import { acessoAindaVale, eContaDeDemonstracao, esquemaDadosDaPessoa, esquemaPessoaNova, esquemaTrocaDeSenha, lerFormulario } from "./pessoa";
 
 const formulario = (campos: Record<string, string>) => {
   const dados = new FormData();
@@ -27,5 +27,22 @@ describe("RN-35 · Pessoas", () => {
     expect(eContaDeDemonstracao("Helena.Gestora@prosa.test")).toBe(true);
     expect(eContaDeDemonstracao("bianca@prosa.test")).toBe(false);
     expect(eContaDeDemonstracao(null)).toBe(false);
+  });
+});
+
+describe("RN-35: acesso aberto antes da troca de senha", () => {
+  const troca = "2026-12-28T21:00:00.000Z";
+  const segundos = (iso: string) => Date.parse(iso) / 1000;
+  it("sem troca de senha, o acesso vale", () => {
+    expect(acessoAindaVale(segundos("2026-12-01T10:00:00Z"), null)).toBe(true);
+  });
+  it("aberto antes da troca, não vale mais", () => {
+    expect(acessoAindaVale(segundos("2026-12-28T20:59:59Z"), troca)).toBe(false);
+  });
+  it("aberto depois da troca (a pessoa entrou com a senha nova), vale", () => {
+    expect(acessoAindaVale(segundos("2026-12-28T21:00:01Z"), troca)).toBe(true);
+  });
+  it("sem a hora do acesso, não vale quando houve troca", () => {
+    expect(acessoAindaVale(undefined, troca)).toBe(false);
   });
 });
