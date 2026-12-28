@@ -1,5 +1,6 @@
 import { after } from "next/server";
 import { envioDeVerdade } from "@/banco/envio";
+import { buscarNaFipe } from "@/banco/fipe";
 import { atualizarEnvios, baixarDaMeta, receberDoWhatsapp } from "@/banco/whatsapp";
 import { bancoDoServidor } from "@/banco/servidor";
 import { assinaturaValida, extrairAvisosDeEnvio, extrairMensagens, responderDesafio } from "@/motor/whatsapp-oficial";
@@ -38,7 +39,7 @@ export async function POST(request: Request) {
     await atualizarEnvios(banco, extrairAvisosDeEnvio(aviso));
     const mensagens = extrairMensagens(aviso);
     if (mensagens.length === 0) return;
-    const resultados = await receberDoWhatsapp(banco, mensagens, { numeroId, baixar: baixarDaMeta(token), assistente: envioDeVerdade() });
+    const resultados = await receberDoWhatsapp(banco, mensagens, { numeroId, baixar: baixarDaMeta(token), assistente: envioDeVerdade(), fipe: buscarNaFipe });
     for (const r of resultados) {
       console.log("WhatsApp:", r.tipo, r.wamid, r.tipo === "recebida" ? `${r.leitura?.tipo ?? "sem leitura"} · assistente ${r.assistente?.tipo ?? "-"}` : r.motivo);
     }

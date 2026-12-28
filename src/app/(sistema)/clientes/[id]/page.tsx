@@ -22,7 +22,8 @@ import { ROTULO_CAMPO } from "@/componentes/linha-do-tempo";
 import { conversaDeExemplo } from "@/motor/exemplo";
 import { anotar, mudarEtapa, registrarContato, salvarFicha, transferirCliente } from "../acoes";
 import { confirmarMudanca, lerDeNovo, recusarMudanca, trazerAudio, trazerConversa } from "../leitura-acoes";
-import { mudarAtendimento, responderPeloWhatsapp } from "../whatsapp-acoes";
+import { consultarFipeDaFicha, mudarAtendimento, responderPeloWhatsapp } from "../whatsapp-acoes";
+import { CartaoFipe } from "@/componentes/cartao-fipe";
 import { ConversaWhatsapp } from "@/componentes/conversa-whatsapp";
 
 /** A leitura pela IA, e mais ainda a transcrição de um áudio, pode levar quase um minuto. */
@@ -48,7 +49,7 @@ export default async function FichaDoCliente({ params }: PageProps<"/clientes/[i
   if (!cliente) notFound();
 
   const hojeSp = hojeEmSaoPaulo();
-  const [conversas, eventos, leituras, uso, consultores, doWhatsapp] = await Promise.all([
+  const [conversas, eventos, leituras, uso, consultores, doWhatsapp, tabela] = await Promise.all([
     banco.from("conversas").select("id, origem, texto, situacao, criada_em, autor:perfis(nome)").eq("cliente_id", id).order("criada_em", { ascending: false }).limit(50),
     banco.from("eventos").select("id, tipo, detalhe, em, autor:perfis(nome)").eq("cliente_id", id).order("em", { ascending: false }).limit(50),
     banco
@@ -70,6 +71,7 @@ export default async function FichaDoCliente({ params }: PageProps<"/clientes/[i
           .order("enviada_em", { ascending: false })
           .limit(40)
       : Promise.resolve({ data: [] }),
+    banco.from("tabela_precos").select("ate_valor, mensalidade, adesao").order("ate_valor"),
   ]);
 
   const hoje = hojeSp;
@@ -167,6 +169,18 @@ export default async function FichaDoCliente({ params }: PageProps<"/clientes/[i
                         </div>
                       )}
                     </section>
+
+                    <CartaoFipe
+                      nome={cliente.nome}
+                      carro={cliente.veiculo_modelo && cliente.veiculo_ano ? `${cliente.veiculo_modelo} ${cliente.veiculo_ano}` : null}
+                      fipe={
+                        cliente.fipe_minimo && cliente.fipe_maximo && cliente.fipe_referencia
+                          ? { minimo: cliente.fipe_minimo, maximo: cliente.fipe_maximo, versoes: cliente.fipe_versoes ?? 1, descricao: cliente.fipe_descricao, referencia: cliente.fipe_referencia }
+                          : null
+                      }
+                      tabela={tabela.data ?? []}
+                      consultar={consultarFipeDaFicha.bind(null, id)}
+                    />
 
                     {(cliente.resumo || cliente.objecoes.length > 0 || cliente.interesses.length > 0) && (
                       <section className="cartao" aria-labelledby="titulo-resumo">

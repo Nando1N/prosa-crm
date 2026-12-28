@@ -124,3 +124,19 @@ export function comApresentacao(texto: string, consultor: string, primeira: bool
 export function prontoParaCotar(f: FichaDoAssistente): boolean {
   return oQueFalta(f).length === 0;
 }
+
+/**
+ * RN-28: quando passa para o consultor cotar, o assistente diz o valor FIPE.
+ * O número vem da FIPE (código), nunca da IA.
+ */
+export function textoDePassagemComFipe(
+  carro: string,
+  fipe: { minimo: number; maximo: number; referencia: string } | null,
+  consultor: string,
+): string {
+  const quem = primeiroNome(consultor);
+  if (!fipe) return `Anotei tudo! O ${quem} já te manda a cotação certinha.`;
+  const real = (n: number) => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 }).format(n);
+  const valor = fipe.minimo === fipe.maximo ? `vale ${real(fipe.minimo)}` : `vale de ${real(fipe.minimo)} a ${real(fipe.maximo)}, conforme a versão`;
+  return `Anotei tudo! Pela tabela FIPE de ${fipe.referencia}, o seu ${carro} ${valor}. O ${quem} já te manda a cotação certinha.`;
+}

@@ -118,3 +118,13 @@ flowchart LR
 - **Sem recarregar:** a ficha busca de novo a cada 6 segundos com a aba visível.
 - **Código:** `src/banco/envio.ts` (`responderComoConsultor`, o único `fetch` de envio), `src/app/(sistema)/clientes/whatsapp-acoes.ts`, `src/componentes/conversa-whatsapp.tsx`.
 - **Situação:** pronto no código; testado em `envio.banco.test.ts`.
+
+## RN-28 · Valor FIPE e cotação pela tabela da associação
+
+- **Regra:** quando a ficha tem o modelo e o ano do carro, o Prosa consulta a tabela FIPE sozinho (na mensagem que chega pelo WhatsApp, antes de o assistente responder) e mostra na aba Resumo: a faixa de valor, a referência (mês da FIPE) e quantas versões existem. Decisão [0013](../05-decisoes/adr/0013-fipe-e-cotacao.md).
+- **Como acha o carro:** a marca pelo nome (com apelidos, como VW e GM) ou, se o cliente só disse o carro, pelo modelo (Onix → Chevrolet). As versões são as daquele ano que batem com o que foi dito; "Corolla" não traz o "Corolla Cross". Com várias versões, vale a faixa do menor ao maior valor.
+- **Cotação:** a mensalidade e a adesão vêm da **tabela de preços da associação** (`tabela_precos`), pela faixa do valor FIPE. A tabela do banco é de exemplo, fictícia; o gestor troca pela da associação. A ficha mostra a **Proposta pronta** para mandar.
+- **Número nunca da IA:** o valor FIPE e a mensalidade são do código. Quando o assistente passa para o consultor com a ficha completa, ele diz a faixa da FIPE com a referência, sem chamar a IA.
+- **Limites:** API pública e gratuita (`fipe.parallelum.com.br`, 1.000 consultas por dia, sem chave); cada resposta fica 7 dias em cache (`fipe_consultas`). Só consulta de novo se o carro mudar, ou no botão **Consultar de novo**. Se a FIPE não responde ou não tem o carro, a ficha diz por quê e não mostra valor.
+- **Código:** `src/motor/fipe.ts` (puro), `src/banco/fipe.ts`, `src/componentes/cartao-fipe.tsx`.
+- **Situação:** pronto; testado em `fipe.test.ts` (10) e `fipe.banco.test.ts` (4, com respostas no formato real da API); conferido no app com a FIPE de verdade (Corolla 2022: 6 versões, R$ 109.476 a R$ 129.077, dezembro de 2026).

@@ -42,7 +42,7 @@ O PDF pede: **"Faça pouco, completo e funcionando, em vez de muito pela metade.
    - [ ] **T43** (P0) Token do usuário do sistema (longa duração), na Vercel; cadastrar o número do dono como destinatário. Precisa do dono.
    - [x] **T32** (P0) Caixa de conversa na ficha (entrada e saída) e **Responder pelo Prosa** na janela de 24 horas, com "lido" e "digitando".
    - [x] **T44** (P0) **Assistente responde o lead** ([0012](../05-decisoes/adr/0012-ia-responde-no-whatsapp.md)): regra antes da IA, filtro de número e link, tetos, passagem para o consultor, liga e desliga por cliente.
-   - [ ] **T45** (P0) **FIPE e cotação** ([0013](../05-decisoes/adr/0013-fipe-e-cotacao.md)): consulta com cache, faixa quando há várias versões, tabela de preços do gestor, proposta na ficha e na resposta do copiloto.
+   - [x] **T45** (P0) **FIPE e cotação** ([0013](../05-decisoes/adr/0013-fipe-e-cotacao.md)): consulta com cache, faixa quando há várias versões, tabela de preços do gestor, proposta na ficha e na resposta do copiloto.
 2. **Tarde · Painéis**
    - [ ] **T34**, **T35**, **T36**, **T39** (P0) Eventos, metas, painel do gestor e semente com história. **T37** (Eu) se der tempo.
 3. **Fim da tarde · Entregar** (até umas 20h)
