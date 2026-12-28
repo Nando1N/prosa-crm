@@ -1,0 +1,56 @@
+/* A abertura: só na primeira tela da sessão (o layout põe data-abertura no html). */
+.abertura {
+  display: none;
+}
+[data-abertura] .abertura {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: var(--moldura);
+  color: var(--moldura-texto);
+  pointer-events: none;
+  visibility: hidden;
+  animation: sair-abertura 850ms var(--curva);
+}
+.abertura svg {
+  animation: entrar-abertura 260ms var(--curva);
+}
+@keyframes entrar-abertura {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+@keyframes sair-abertura {
+  0%,
+  72% {
+    opacity: 1;
+    visibility: visible;
+  }
+  100% {
+    opacity: 0;
+    visibility: visible;
+  }
+}
+
+/* Aviso de internet caída, acima da barra de baixo. */
+.sem-conexao {
+  position: fixed;
+  z-index: 60;
+  left: 50%;
+  bottom: calc(var(--barra) + env(safe-area-inset-bottom) + 0.75rem);
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  margin: 0;
+  padding: 0.65rem 1rem;
+  border-radius: var(--raio-pequeno);
+  background: var(--moldura);
+  color: var(--moldura-texto);
+  box-shadow: var(--sombra-alta);
+}

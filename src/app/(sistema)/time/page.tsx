@@ -4,6 +4,8 @@ import { exigirGestor } from "@/banco/sessao";
 import { bancoDoUsuario } from "@/banco/servidor";
 import { contarDias, hojeEmSaoPaulo, somarDias } from "@/motor/datas";
 import { carregarPainel } from "@/banco/paineis";
+import { Cabecalho, Cartao } from "@/componentes/base";
+import { EntradaComMascara } from "@/componentes/entradas";
 import { Campo, Formulario } from "@/componentes/formulario";
 import { BarraDaMeta, EscolherPeriodo, GraficosDoPainel, NumerosDoPainel } from "@/componentes/painel";
 import { ROTULO_ETAPA } from "@/motor/funil";
@@ -54,14 +56,7 @@ export default async function Time({ searchParams }: PageProps<"/time">) {
 
   return (
     <div className="pagina">
-      <header className="cabecalho">
-        <div>
-          <h1>Painel</h1>
-          <p className="suave">
-            {totais.ativos} clientes ativos · {totais.esfriando} esfriando · {totais.fechados} {totais.fechados === 1 ? "fechado" : "fechados"} no mês
-          </p>
-        </div>
-      </header>
+      <Cabecalho titulo="Painel" apoio={`${totais.ativos} clientes ativos · ${totais.esfriando} esfriando · ${totais.fechados} ${totais.fechados === 1 ? "fechado" : "fechados"} no mês`} />
 
       <EscolherPeriodo atual={tipo} base="/time" />
       <NumerosDoPainel p={painel} periodo={tipo} />
@@ -77,11 +72,11 @@ export default async function Time({ searchParams }: PageProps<"/time">) {
             <summary>Definir metas</summary>
             <Formulario acao={salvarMetas} botao="Salvar metas">
               <Campo rotulo="Meta do time (vendas no mês)" dica="Deixe vazio para tirar a meta.">
-                <input name="meta_time" inputMode="numeric" defaultValue={painel.meta?.alvo ?? ""} />
+                <EntradaComMascara mascara="inteiro" name="meta_time" defaultValue={painel.meta?.alvo ?? ""} />
               </Campo>
               {painel.porConsultor.map((c) => (
                 <Campo key={c.id} rotulo={`Meta de ${c.nome}`}>
-                  <input name={`meta_${c.id}`} inputMode="numeric" defaultValue={c.meta?.alvo ?? ""} />
+                  <EntradaComMascara mascara="inteiro" name={`meta_${c.id}`} defaultValue={c.meta?.alvo ?? ""} />
                 </Campo>
               ))}
             </Formulario>
@@ -91,8 +86,7 @@ export default async function Time({ searchParams }: PageProps<"/time">) {
 
       <GraficosDoPainel p={painel} />
 
-      <section className="cartao" aria-labelledby="titulo-consultores">
-        <h2 id="titulo-consultores">Por consultor</h2>
+      <Cartao titulo="Por consultor">
         <p className="suave">Leads, propostas, vendas e conversão no período escolhido; o resto, agora.</p>
         {linhas.length === 0 ? (
           <p className="suave">Nenhum consultor ativo. Crie um em Pessoas.</p>
@@ -140,7 +134,7 @@ export default async function Time({ searchParams }: PageProps<"/time">) {
           </div>
         )}
         <p className="suave">Conversas trazidas mostram quem está usando o Prosa: conversa colada, importada ou áudio.</p>
-      </section>
+      </Cartao>
 
       <section className="cartao" aria-labelledby="titulo-atencao">
         <h2 id="titulo-atencao">

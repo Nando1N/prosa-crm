@@ -5,6 +5,7 @@ import { listarAutores, recortarRecentes, separarMensagens } from "@/motor/whats
 import { textoDoZip } from "@/motor/zip";
 import { type ClienteParaSugerir, sugerirCliente } from "@/motor/sugerir-cliente";
 import { formatarTelefone } from "@/motor/telefone";
+import { EntradaComMascara } from "./entradas";
 import { type Acao, Campo, Formulario } from "./formulario";
 
 const TAMANHO_MAXIMO_ARQUIVO = 2_000_000;
@@ -213,7 +214,7 @@ function EscolhaDoCliente({
             <input name="nome_novo" defaultValue={nomeNovo} required maxLength={80} autoComplete="off" />
           </Campo>
           <Campo rotulo="WhatsApp" dica="Com DDD. Opcional.">
-            <input name="telefone_novo" type="tel" inputMode="tel" defaultValue={telefoneNovo} autoComplete="off" />
+            <EntradaComMascara mascara="telefone" name="telefone_novo" defaultValue={telefoneNovo} placeholder="(11) 98765-4321" />
           </Campo>
         </div>
       )}

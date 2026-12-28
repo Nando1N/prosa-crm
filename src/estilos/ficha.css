@@ -1,0 +1,146 @@
+/* Ficha */
+
+.ficha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+@media (min-width: 960px) {
+  .ficha {
+    grid-template-columns: minmax(0, 1fr) 22rem;
+  }
+}
+.ficha-principal,
+.ficha-lateral {
+  display: grid;
+  gap: 1rem;
+}
+.ficha section h2,
+.ficha details h2 {
+  font-size: 1.05rem;
+  margin-bottom: 0.6rem;
+}
+details.cartao h2 {
+  font-size: 1.05rem;
+}
+.ficha details summary,
+details.cartao > summary {
+  cursor: pointer;
+  list-style: none;
+}
+.ficha details summary::-webkit-details-marker,
+details.cartao > summary::-webkit-details-marker {
+  display: none;
+}
+.ficha details summary h2,
+details.cartao > summary h2 {
+  display: inline;
+}
+.ficha details summary::after,
+details.cartao > summary::after {
+  content: " ▾";
+  color: var(--suave);
+}
+.ficha details[open] summary,
+details.cartao[open] > summary {
+  margin-bottom: 0.75rem;
+}
+.cartao.alerta {
+  background: var(--alerta-suave);
+  border-color: color-mix(in srgb, var(--alerta) 35%, transparent);
+}
+.cartao.alerta .suave {
+  color: var(--texto);
+}
+.cartao p {
+  margin: 0.35rem 0;
+}
+.cartao > h2 {
+  font-size: 1.1rem;
+  margin-bottom: 0.6rem;
+}
+.motivo {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+.mensagem-pronta {
+  margin-top: 0.75rem;
+  padding: 0.75rem;
+  border-radius: var(--raio-pequeno);
+  background: var(--superficie-2);
+}
+.lista-simples {
+  margin: 0.25rem 0 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.linha-do-tempo {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.linha-do-tempo > li {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: 0.75rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--borda);
+}
+.linha-do-tempo > li:last-child {
+  border-bottom: 0;
+}
+.linha-do-tempo time {
+  color: var(--suave);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+.linha-do-tempo p {
+  margin: 0;
+}
+.linha-do-tempo summary {
+  cursor: pointer;
+}
+.texto-conversa {
+  white-space: pre-wrap;
+  word-break: break-word;
+  font: inherit;
+  font-size: 0.9rem;
+  background: var(--superficie-2);
+  padding: 0.75rem;
+  border-radius: var(--raio-pequeno);
+  margin: 0.5rem 0 0;
+  max-height: 20rem;
+  overflow: auto;
+}
+@media (max-width: 480px) {
+  .linha-do-tempo > li {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+  }
+}
+
+.botao.whatsapp {
+  background: var(--texto);
+  color: var(--superficie);
+}
+.botao.whatsapp:hover {
+  background: color-mix(in srgb, var(--texto) 86%, var(--superficie));
+}
+.botao-com-motivo {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+}
+.cliente-hoje a.nome {
+  color: inherit;
+  text-decoration: none;
+}
+.cliente-hoje a.nome:hover {
+  text-decoration: underline;
+}

@@ -1,0 +1,70 @@
+/* Movimento: a tela chega de leve, as barras crescem até o valor. Sempre curto e uma vez só. */
+.pagina > * {
+  animation: chegar 280ms var(--curva) backwards;
+}
+.pagina > :nth-child(2) {
+  animation-delay: 40ms;
+}
+.pagina > :nth-child(3) {
+  animation-delay: 80ms;
+}
+.pagina > :nth-child(n + 4) {
+  animation-delay: 120ms;
+}
+@keyframes chegar {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.meta-trilho span,
+.barras-h-trilho span {
+  transform-origin: left;
+  animation: encher 600ms var(--curva) 120ms backwards;
+}
+@keyframes encher {
+  from {
+    transform: scaleX(0);
+  }
+}
+.barras-v-barra {
+  transform-origin: bottom;
+  animation: subir 500ms var(--curva) 120ms backwards;
+}
+@keyframes subir {
+  from {
+    transform: scaleY(0);
+  }
+}
+.folha[open] {
+  animation: abrir-folha 220ms var(--curva);
+}
+.folha[open]::backdrop {
+  animation: aparecer 220ms ease-out;
+}
+@keyframes abrir-folha {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+@keyframes aparecer {
+  from {
+    opacity: 0;
+  }
+}
+[role="tabpanel"]:not([hidden]),
+.recado {
+  animation: chegar 200ms var(--curva);
+}
+
+/* Quem prefere menos movimento não recebe nenhum; o texto continua dizendo o que acontece. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  ::backdrop {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { perfilAtual } from "@/banco/sessao";
+import { CampoSenha } from "@/componentes/entradas";
 import { Campo, Formulario } from "@/componentes/formulario";
 import { Logo } from "@/componentes/marca";
 import { entrar } from "./acoes";
@@ -47,9 +48,7 @@ export default async function Entrar({ searchParams }: PageProps<"/entrar">) {
           <Campo rotulo="E-mail">
             <input name="email" type="email" inputMode="email" autoCapitalize="none" spellCheck={false} autoComplete="username" required autoFocus />
           </Campo>
-          <Campo rotulo="Senha">
-            <input name="senha" type="password" autoComplete="current-password" required />
-          </Campo>
+          <CampoSenha rotulo="Senha" name="senha" autoComplete="current-password" required />
         </Formulario>
         <p className="suave">Esqueceu a senha? Peça ao gestor do seu time.</p>
       </section>

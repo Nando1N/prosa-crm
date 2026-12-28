@@ -1,0 +1,62 @@
+/*
+ * Identidade do Prosa (decisão 0014): laranja, carbono e marfim; Manrope nos títulos,
+ * Inter no resto. Laranja é ação e assinatura, nunca estado. Regras de uso em
+ * docs/04-padroes/identidade-visual.md. Cor nova só entra aqui, como variável.
+ *
+ * Cada cor diz os dois temas na mesma linha: light-dark(claro, escuro).
+ *
+ * --acao é o laranja da marca, para fundo de botão e barra (texto carbono em cima).
+ * --destaque é o laranja que passa no contraste como texto e ícone.
+ */
+
+:root {
+  color-scheme: light dark;
+  --laranja: #ff6a00;
+  --moldura: #0f0f12;
+  --moldura-2: #232327;
+  --moldura-texto: #ffffff;
+  --moldura-suave: #b4b4bb;
+  --moldura-borda: #2f2f34;
+
+  --fundo: light-dark(#f7f4ef, #0f0f12);
+  --superficie: light-dark(#ffffff, #1a1a1e);
+  --superficie-2: light-dark(#f0ece5, #2a2a2e);
+  --texto: light-dark(#0f0f12, #f7f4ef);
+  --suave: light-dark(#5f5f67, #aeaeb6);
+  --borda: light-dark(#e4dfd6, #323237);
+  --borda-campo: light-dark(#8f8b84, #77777f);
+  --acao: #ff6a00;
+  --acao-forte: light-dark(#f06000, #ff8126);
+  --acao-texto: #0f0f12;
+  --destaque: light-dark(#a84300, #ff8a3d);
+  --destaque-suave: light-dark(#ffeadb, #35200f);
+  --perigo: light-dark(#b3282d, #ff8f88);
+  --perigo-suave: light-dark(#fbe9e8, #3a1a19);
+  --perigo-texto: light-dark(#ffffff, #0f0f12);
+  --ok: light-dark(#12694a, #5fd0a2);
+  --ok-suave: light-dark(#e0f2ea, #153026);
+  --alerta: light-dark(#7d5200, #ecb851);
+  --alerta-suave: light-dark(#fcf0d4, #33280e);
+  --quente: light-dark(#b3282d, #ff8f88);
+  --quente-suave: light-dark(#fbe9e8, #3a1a19);
+  --frio: light-dark(#28609f, #8bbcf0);
+  --frio-suave: light-dark(#e6eff9, #17273a);
+  --raio: 12px;
+  --raio-pequeno: 8px;
+  --sombra: none;
+  --sombra-alta: 0 12px 40px light-dark(rgb(15 15 18 / 22%), rgb(0 0 0 / 60%));
+  --foco: 0 0 0 2px var(--superficie), 0 0 0 4px var(--destaque);
+  --barra: 4.25rem;
+  --rapido: 150ms;
+  --curva: cubic-bezier(0.2, 0, 0, 1);
+  font-family: var(--fonte-texto), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 16px;
+}
+
+/* O tema escolhido no Perfil vale mais que o do aparelho. */
+:root[data-tema="claro"] {
+  color-scheme: light;
+}
+:root[data-tema="escuro"] {
+  color-scheme: dark;
+}

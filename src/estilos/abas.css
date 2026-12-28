@@ -1,0 +1,59 @@
+/* Abas */
+.abas {
+  display: grid;
+  gap: 1rem;
+}
+.abas-lista {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  background: var(--superficie-2);
+  border-radius: var(--raio);
+  overflow-x: auto;
+}
+.aba {
+  flex: 1 0 auto;
+  min-height: 2.5rem;
+  padding: 0.4rem 0.9rem;
+  border: 0;
+  border-radius: var(--raio-pequeno);
+  background: transparent;
+  color: var(--suave);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+}
+.aba[aria-selected="true"] {
+  background: var(--superficie);
+  color: var(--texto);
+  box-shadow: var(--sombra);
+}
+.aba:focus-visible {
+  outline: none;
+  box-shadow: var(--foco);
+}
+.abas-painel {
+  display: grid;
+  gap: 1rem;
+}
+.abas-painel[hidden] {
+  display: none;
+}
+
+/* Texto legal (política de privacidade) */
+.texto-legal {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 4rem;
+}
+.texto-legal h2 {
+  margin-top: 1.75rem;
+  font-size: 1.15rem;
+}
+.texto-legal li + li {
+  margin-top: 0.35rem;
+}

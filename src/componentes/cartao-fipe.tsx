@@ -1,6 +1,7 @@
 import { BotaoDeAcao } from "./botao-de-acao";
 import type { Retorno } from "./formulario";
 import { cotar, type LinhaDaTabela, propostaPronta, textoDaCotacao, textoDaFaixa } from "@/motor/fipe";
+import { Cartao } from "./base";
 
 /** RN-28: o valor FIPE do carro e a cotação pela tabela da associação. */
 export function CartaoFipe({
@@ -18,8 +19,7 @@ export function CartaoFipe({
 }) {
   const cotacao = fipe ? cotar(tabela, fipe) : null;
   return (
-    <section className="cartao" aria-labelledby="titulo-fipe">
-      <h2 id="titulo-fipe">Valor FIPE e cotação</h2>
+    <Cartao titulo="Valor FIPE e cotação">
       {!carro ? (
         <p className="suave">Quando a ficha tiver o modelo e o ano do carro, o Prosa consulta a tabela FIPE sozinho.</p>
       ) : fipe ? (
@@ -50,6 +50,6 @@ export function CartaoFipe({
         <p className="suave">Ainda sem valor FIPE para {carro}.</p>
       )}
       {carro && <BotaoDeAcao acao={consultar} rotulo={fipe ? "Consultar de novo" : "Consultar a FIPE"} />}
-    </section>
+    </Cartao>
   );
 }

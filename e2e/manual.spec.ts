@@ -40,7 +40,7 @@ test("imagens do consultor", async ({ page }) => {
   await foto(page, "04-ficha");
 
   await page.getByRole("button", { name: "Usar uma conversa de exemplo" }).click();
-  await page.locator("#titulo-conversa").scrollIntoViewIfNeeded();
+  await page.getByRole("heading", { name: "Trazer conversa do WhatsApp" }).scrollIntoViewIfNeeded();
   await page.locator('section[aria-labelledby="titulo-conversa"]').screenshot({ path: `${PASTA}/05-trazer-conversa.png` });
 
   await page.getByRole("link", { name: "Ver a leitura" }).first().click();

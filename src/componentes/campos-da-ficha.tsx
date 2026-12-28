@@ -1,3 +1,5 @@
+import { ESTADOS, MARCAS } from "@/motor/estados";
+import { EntradaComMascara } from "./entradas";
 import { Campo } from "./formulario";
 
 export type ValoresDaFicha = {
@@ -23,7 +25,7 @@ export function CamposDaFicha({ valores = {}, telefoneFormatado }: { valores?: V
         <input name="nome" defaultValue={valores.nome ?? ""} required maxLength={80} autoComplete="off" />
       </Campo>
       <Campo rotulo="WhatsApp" dica="Com DDD. Opcional.">
-        <input name="telefone" type="tel" inputMode="tel" defaultValue={telefoneFormatado ?? ""} autoComplete="off" />
+        <EntradaComMascara mascara="telefone" name="telefone" defaultValue={telefoneFormatado ?? ""} placeholder="(11) 98765-4321" />
       </Campo>
       <Campo rotulo="Temperatura">
         <select name="temperatura" defaultValue={valores.temperatura ?? "morno"}>
@@ -36,16 +38,26 @@ export function CamposDaFicha({ valores = {}, telefoneFormatado }: { valores?: V
         <input name="cidade" defaultValue={valores.cidade ?? ""} maxLength={80} />
       </Campo>
       <Campo rotulo="UF">
-        <input name="uf" defaultValue={valores.uf ?? ""} maxLength={2} autoCapitalize="characters" />
+        <select name="uf" defaultValue={valores.uf ?? ""}>
+          <option value="">Escolha</option>
+          {ESTADOS.map((uf) => (
+            <option key={uf}>{uf}</option>
+          ))}
+        </select>
       </Campo>
       <Campo rotulo="Marca do veículo">
-        <input name="veiculo_marca" defaultValue={valores.veiculo_marca ?? ""} maxLength={80} />
+        <input name="veiculo_marca" defaultValue={valores.veiculo_marca ?? ""} maxLength={80} list="marcas" autoComplete="off" />
+        <datalist id="marcas">
+          {MARCAS.map((m) => (
+            <option key={m} value={m} />
+          ))}
+        </datalist>
       </Campo>
       <Campo rotulo="Modelo">
         <input name="veiculo_modelo" defaultValue={valores.veiculo_modelo ?? ""} maxLength={80} />
       </Campo>
       <Campo rotulo="Ano">
-        <input name="veiculo_ano" inputMode="numeric" defaultValue={valores.veiculo_ano ?? ""} maxLength={4} />
+        <EntradaComMascara mascara="ano" name="veiculo_ano" defaultValue={valores.veiculo_ano ?? ""} placeholder="2019" />
       </Campo>
       <Campo rotulo="Próximo passo" classe="largo">
         <input name="proximo_passo" defaultValue={valores.proximo_passo ?? ""} maxLength={160} placeholder="Ex.: Ligar para mostrar a cotação" />

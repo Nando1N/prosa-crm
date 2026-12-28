@@ -1,0 +1,13 @@
+/* Áudio pronto para mandar (RN-22) */
+.audio-pronto {
+  display: grid;
+  gap: 0.4rem;
+}
+.audio-pronto audio {
+  width: 100%;
+  max-width: 28rem;
+}
+
+.largo-total {
+  width: 100%;
+}

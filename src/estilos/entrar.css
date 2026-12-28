@@ -1,0 +1,109 @@
+/* Entrar */
+
+.entrada {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+}
+.entrada-texto {
+  display: grid;
+  gap: 1.5rem;
+  align-content: center;
+  justify-items: start;
+  background: var(--moldura);
+  color: var(--moldura-texto);
+  padding: calc(2rem + env(safe-area-inset-top)) clamp(1.25rem, 6vw, 5rem) 2rem;
+}
+.entrada-texto h1 {
+  font-size: clamp(1.9rem, 4.4vw, 3.25rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  max-width: 14ch;
+}
+.entrada-texto p {
+  color: var(--moldura-suave);
+  font-size: 1.05rem;
+  max-width: 44ch;
+  margin: 0.9rem 0 0;
+}
+.entrada-exemplo {
+  display: none;
+}
+.entrada-formulario {
+  display: grid;
+  gap: 1.1rem;
+  align-content: start;
+  width: 100%;
+  max-width: 27rem;
+  margin: 0 auto;
+  padding: 2rem 1.25rem calc(2rem + env(safe-area-inset-bottom));
+}
+.entrada-formulario h2 {
+  font-size: 1.6rem;
+}
+.entrada-formulario p {
+  margin: 0;
+}
+.entrada-formulario .botao {
+  width: 100%;
+  min-height: 3rem;
+}
+@media (min-width: 960px) {
+  .entrada {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+  .entrada-texto {
+    gap: 2.5rem;
+  }
+  .entrada-formulario {
+    align-content: center;
+  }
+  /* A conversa vira ficha: a ideia do produto numa imagem só. */
+  .entrada-exemplo {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    width: 100%;
+    max-width: 30rem;
+  }
+  .entrada-exemplo figcaption {
+    color: var(--moldura-suave);
+    font-size: 0.85rem;
+  }
+  .entrada-exemplo blockquote {
+    margin: 0;
+    justify-self: start;
+    max-width: 24rem;
+    padding: 0.8rem 1rem;
+    border-radius: 4px 16px 16px 16px;
+    background: var(--laranja);
+    color: var(--moldura);
+    font-weight: 500;
+  }
+  .entrada-exemplo dl {
+    margin: 0;
+    padding: 0 1rem;
+    border-radius: var(--raio);
+    background: var(--moldura-2);
+  }
+  .entrada-exemplo dl div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.7rem 0;
+  }
+  .entrada-exemplo dl div + div {
+    border-top: 1px solid var(--moldura-borda);
+  }
+  .entrada-exemplo dt {
+    color: var(--moldura-suave);
+  }
+  .entrada-exemplo dd {
+    margin: 0;
+    font-weight: 600;
+    text-align: right;
+  }
+}

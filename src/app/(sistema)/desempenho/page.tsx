@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { carregarPainel } from "@/banco/paineis";
 import { exigirPerfil } from "@/banco/sessao";
 import { bancoDoUsuario } from "@/banco/servidor";
+import { Cabecalho, Cartao } from "@/componentes/base";
 import { BarraDaMeta, EscolherPeriodo, GraficosDoPainel, NumerosDoPainel } from "@/componentes/painel";
 import { hojeEmSaoPaulo } from "@/motor/datas";
 import { periodoDe, type TipoDePeriodo } from "@/motor/paineis";
@@ -20,20 +21,14 @@ export default async function Desempenho({ searchParams }: PageProps<"/desempenh
 
   return (
     <div className="pagina">
-      <header className="cabecalho">
-        <div>
-          <h1>Meu desempenho</h1>
-          <p className="suave">Seus leads, propostas e vendas. Só com os seus clientes.</p>
-        </div>
-      </header>
+      <Cabecalho titulo="Meu desempenho" apoio="Seus leads, propostas e vendas. Só com os seus clientes." />
       <EscolherPeriodo atual={tipo} base="/desempenho" />
       {tipo === "mes" && minha && (
-        <section className="cartao" aria-labelledby="titulo-minha-meta">
-          <h2 id="titulo-minha-meta">Minha meta do mês</h2>
+        <Cartao titulo="Minha meta do mês">
           <div className="metas-do-mes">
             <BarraDaMeta rotulo="Minhas vendas" resultado={painel.vendas} meta={minha} />
           </div>
-        </section>
+        </Cartao>
       )}
       <NumerosDoPainel p={painel} periodo={tipo} />
       <GraficosDoPainel p={painel} />

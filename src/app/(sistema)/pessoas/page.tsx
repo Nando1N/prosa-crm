@@ -1,5 +1,6 @@
 import { exigirGestor } from "@/banco/sessao";
 import { bancoDoUsuario } from "@/banco/servidor";
+import { Cabecalho, Cartao } from "@/componentes/base";
 import { BotaoDeAcao } from "@/componentes/botao-de-acao";
 import { CriarPessoa } from "@/componentes/criar-pessoa";
 import { formatarTelefone } from "@/motor/telefone";
@@ -20,15 +21,9 @@ export default async function Pessoas() {
 
   return (
     <div className="pagina estreita">
-      <header className="cabecalho">
-        <div>
-          <h1>Pessoas</h1>
-          <p className="suave">Quem tem acesso ao Prosa.</p>
-        </div>
-      </header>
+      <Cabecalho titulo="Pessoas" apoio="Quem tem acesso ao Prosa." />
 
-      <section className="cartao" aria-labelledby="titulo-lista">
-        <h2 id="titulo-lista">Time</h2>
+      <Cartao titulo="Time">
         <ul className="lista-mudancas">
           {(pessoas ?? []).map((p) => (
             <li key={p.id} className="pessoa">
@@ -53,12 +48,11 @@ export default async function Pessoas() {
             </li>
           ))}
         </ul>
-      </section>
+      </Cartao>
 
-      <section className="cartao" aria-labelledby="titulo-novo">
-        <h2 id="titulo-novo">Novo consultor</h2>
+      <Cartao titulo="Novo consultor">
         <CriarPessoa acao={criarConsultor} />
-      </section>
+      </Cartao>
     </div>
   );
 }

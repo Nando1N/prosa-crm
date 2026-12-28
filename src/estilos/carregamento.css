@@ -1,0 +1,27 @@
+/* Esqueleto de carregamento: pulsa de leve, sem brilho passando. */
+.esqueleto-bloco {
+  display: grid;
+  gap: 0.7rem;
+}
+.esqueleto-item {
+  padding: 0.95rem 1rem;
+}
+.esqueleto-item + .esqueleto-item {
+  border-top: 1px solid var(--borda);
+}
+.esqueleto-linha {
+  display: block;
+  height: 0.9rem;
+  max-width: 100%;
+  border-radius: 6px;
+  background: var(--superficie-2);
+  animation: pulsar 1.4s ease-in-out infinite;
+}
+.coluna .esqueleto-linha {
+  background: var(--borda);
+}
+@keyframes pulsar {
+  50% {
+    opacity: 0.45;
+  }
+}

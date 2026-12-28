@@ -4,7 +4,8 @@ import { exigirPerfil } from "@/banco/sessao";
 import { bancoDoUsuario } from "@/banco/servidor";
 import { hojeEmSaoPaulo, somarDias } from "@/motor/datas";
 import { estaEsfriando } from "@/motor/esfriando";
-import { ETAPAS, ROTULO_ETAPA, ROTULO_TEMPERATURA } from "@/motor/funil";
+import { ETAPAS, ROTULO_ETAPA } from "@/motor/funil";
+import { Cabecalho, EtiquetaDaTemperatura } from "@/componentes/base";
 
 export const metadata = { title: "Funil · Prosa" };
 
@@ -25,12 +26,7 @@ export default async function Funil() {
 
   return (
     <div className="pagina larga">
-      <header className="cabecalho">
-        <div>
-          <h1>Funil</h1>
-          <p className="suave">{gestor ? "O time todo." : "Os seus clientes."} Fechados e perdidos: últimos 30 dias.</p>
-        </div>
-      </header>
+      <Cabecalho titulo="Funil" apoio={`${gestor ? "O time todo." : "Os seus clientes."} Fechados e perdidos: últimos 30 dias.`} />
       <div className="funil">
         {ETAPAS.map((etapa) => {
           const daEtapa = (data ?? []).filter((c) => c.etapa === etapa);
@@ -54,7 +50,7 @@ export default async function Funil() {
                             <small className="suave">{[carro, gestor ? c.consultor?.nome : null].filter(Boolean).join(" · ")}</small>
                           )}
                           <span className="etiquetas">
-                            <span className={`etiqueta temperatura-${c.temperatura}`}>{ROTULO_TEMPERATURA[doDia.temperatura]}</span>
+                            <EtiquetaDaTemperatura temperatura={c.temperatura} />
                             {estaEsfriando(doDia, hoje) && <span className="etiqueta esfriando">Esfriando</span>}
                           </span>
                         </Link>

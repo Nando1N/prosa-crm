@@ -1,0 +1,38 @@
+/* No celular, cada linha da tabela vira um cartão com o rótulo ao lado do número. */
+@media (max-width: 40rem) {
+  .tabela thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .tabela,
+  .tabela tbody,
+  .tabela tr,
+  .tabela th,
+  .tabela td {
+    display: block;
+    width: 100%;
+  }
+  .tabela tr {
+    border-bottom: 1px solid var(--borda);
+    padding: 0.5rem 0;
+  }
+  .tabela th,
+  .tabela td {
+    border: 0;
+    padding: 0.15rem 0;
+    white-space: normal;
+  }
+  .tabela td {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .tabela td::before {
+    content: attr(data-rotulo);
+    color: var(--suave);
+    font-weight: 400;
+  }
+}

@@ -2,8 +2,9 @@
 
 import { startTransition, useActionState, useEffect, useRef } from "react";
 import type { RetornoPessoa } from "@/app/(sistema)/pessoas/acoes";
+import { EntradaComMascara } from "./entradas";
 import { Campo } from "./formulario";
-import { Pontos } from "./marca";
+import { BotaoEnviar } from "./base";
 
 /** Cria o acesso e mostra a senha provisória uma vez só, para o gestor passar ao consultor. */
 export function CriarPessoa({ acao }: { acao: (anterior: RetornoPessoa, dados: FormData) => Promise<RetornoPessoa> }) {
@@ -33,10 +34,10 @@ export function CriarPessoa({ acao }: { acao: (anterior: RetornoPessoa, dados: F
           <input name="nome" required maxLength={80} autoComplete="off" aria-invalid={retorno?.campo === "nome" || undefined} />
         </Campo>
         <Campo rotulo="E-mail" dica="É o login. Nenhum e-mail é enviado.">
-          <input name="email" type="email" required maxLength={120} autoComplete="off" aria-invalid={retorno?.campo === "email" || undefined} />
+          <input name="email" type="email" inputMode="email" autoCapitalize="none" spellCheck={false} required maxLength={120} autoComplete="off" aria-invalid={retorno?.campo === "email" || undefined} />
         </Campo>
         <Campo rotulo="WhatsApp" dica="Opcional, com DDD.">
-          <input name="whatsapp" inputMode="tel" maxLength={30} autoComplete="off" aria-invalid={retorno?.campo === "whatsapp" || undefined} />
+          <EntradaComMascara mascara="telefone" name="whatsapp" placeholder="(11) 98765-4321" aria-invalid={retorno?.campo === "whatsapp" || undefined} />
         </Campo>
       </div>
       {retorno?.erro && (
@@ -56,9 +57,7 @@ export function CriarPessoa({ acao }: { acao: (anterior: RetornoPessoa, dados: F
         </div>
       )}
       <div className="acoes">
-        <button className="botao" disabled={enviando} aria-busy={enviando || undefined}>
-          {enviando ? <>Um instante<Pontos /></> : "Criar acesso"}
-        </button>
+        <BotaoEnviar enviando={enviando}>Criar acesso</BotaoEnviar>
       </div>
     </form>
   );

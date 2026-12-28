@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Manrope } from "next/font/google";
+import { Abertura } from "@/componentes/abertura";
+import { SemConexao } from "@/componentes/sem-conexao";
 import "./globals.css";
 
 // Baixadas no build e servidas pelo próprio site: nada é pedido ao Google no navegador.
@@ -22,11 +24,21 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
+/** Antes de pintar: aplica o tema escolhido no Perfil e mostra a abertura só na primeira tela da sessão. */
+const AO_ABRIR = `try{var h=document.documentElement,t=localStorage.getItem("tema");if(t==="claro"||t==="escuro")h.dataset.tema=t;if(!sessionStorage.getItem("abriu")){sessionStorage.setItem("abriu","1");h.dataset.abertura=""}}catch(e){}`;
+
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" className={`${titulo.variable} ${texto.variable}`}>
+    <html lang="pt-BR" className={`${titulo.variable} ${texto.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: AO_ABRIR }} />
+      </head>
       {/* Extensões do navegador às vezes põem atributos no body antes do React; isso não é erro do app. */}
-      <body suppressHydrationWarning>{children}</body>
+      <body suppressHydrationWarning>
+        <Abertura />
+        {children}
+        <SemConexao />
+      </body>
     </html>
   );
 }

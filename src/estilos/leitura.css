@@ -1,0 +1,89 @@
+/* Conversa e leitura da IA */
+.linha-de-botoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+.escondido {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.botao.arquivo {
+  position: relative;
+  cursor: pointer;
+}
+.botao.arquivo:focus-within {
+  box-shadow: var(--foco);
+}
+.opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+.opcao {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.25rem;
+}
+fieldset.campo {
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  padding: 0.75rem;
+  margin: 0;
+}
+.lista-mudancas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.lista-mudancas > li {
+  border-top: 1px solid var(--borda);
+  padding-top: 0.75rem;
+  overflow-wrap: anywhere;
+}
+.lista-mudancas > li:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.motivo-mudanca {
+  margin: 0 0 0.25rem;
+  font-size: 0.875rem;
+  color: var(--alerta);
+  font-weight: 600;
+}
+.prova {
+  margin: 0.35rem 0 0;
+  padding: 0.35rem 0.6rem;
+  border-left: 3px solid var(--borda);
+  font-style: italic;
+}
+.recado-curto {
+  font-size: 0.8125rem;
+}
+.recado-curto.erro {
+  color: var(--perigo);
+}
+.recado-curto.ok {
+  color: var(--ok);
+}
+.recado.aviso {
+  background: var(--alerta-suave);
+  color: var(--alerta);
+}
+.opcao input {
+  width: 1.1rem;
+  height: 1.1rem;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  accent-color: var(--destaque);
+}
