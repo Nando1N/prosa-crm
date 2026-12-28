@@ -48,7 +48,7 @@ O PDF pede: **"Faça pouco, completo e funcionando, em vez de muito pela metade.
 3. **Fim da tarde · Entregar** (até umas 20h)
    - [ ] **T41**, **T42**, **T19** (P0) Testes, manual e observações, vídeo da mensagem chegando, semear, conferência no celular e em aba anônima. Entregar. *Manual, README e observações reescritos (#84); fotos a refazer depois dos últimos PRs de tela; vídeo, semear final e T19 pendentes.*
 
-**Cortados do dia 28** (ficam nas observações como próximos passos): T26 print, T27 Fale com o Prosa, T28 campos novos além de FIPE, T31 foto, T38 Radar do gestor (o pessoal já existe), T40 app instalável. Se sobrar tempo, T26 é o primeiro a voltar.
+**Cortados do dia 28** (ficam nas observações como próximos passos): T27 Fale com o Prosa, T31 foto pelo WhatsApp, T40 app instalável. *O print (T26), os campos novos (T28) e o Radar do gestor (T38) acabaram entrando.*
 
 ## Dia 28 · tarde, o que entrou além do plano
 
@@ -65,7 +65,22 @@ Telas (sessão de design, em paralelo):
 - [x] **#61** Identidade da marca prosa. ([0014](../05-decisoes/adr/0014-identidade-da-marca.md)); **#65** máscaras, telas de erro e peças de base ([0015](../05-decisoes/adr/0015-telas-em-pecas.md)).
 - [x] **#68** Painel que compara períodos, filtra por consultor e tem o Radar do time (RN-32, RN-33).
 - [x] **#70** Perfil, gestão do time e tabela de preços (RN-35, RN-36); **#72** funil que arrasta, com Desfazer; **#79** entrada viva, busca rápida e filtros (RN-34).
-- [ ] Em andamento: #83 temas, Novo cliente em passos, #82 Clientes no banco, menu lateral.
+- [x] **#86** tema claro em creme; **#89** cadastro em quatro passos; **#93** lista de clientes que filtra e pagina no banco; **#98** menu com avisos, ajuda e Pergunte (RN-39); **#102** menu que recolhe.
+- [x] **#107** Ficha que se preenche no lugar, com placa, e-mail, marcadores e hora do retorno (RN-41); **#111** foto de cada pessoa e gestão de senha e acesso (RN-43); **#114** marcadores e simulador de cotação nos Ajustes.
+
+## Dia 28 · noite, o que entrou
+
+Trabalho técnico:
+
+- [x] **#95** Pergunte ao Prosa, o chat interno do gestor e do consultor ([0017](../05-decisoes/adr/0017-pergunte-ao-prosa.md)).
+- [x] **#97** O aviso de veículo que não atendemos não trava por um silêncio antigo.
+- [x] **#101** Print pelo chat (RN-40, a T26 que tinha sido cortada), listas com filtro sem IA (RN-38), histórico, auditoria do gestor e o botão "Vamos bater uma prosa?" ([0018](../05-decisoes/adr/0018-historico-e-print-no-prosa.md)).
+- [x] **#105** Prosa responde sempre, recusa o perigoso sem IA e diz o que falta na ficha; triagem que não cala; recado ao cliente que volta.
+- [x] **#108** Segurança: limite de tentativas de login, CSP e HSTS, prazos de guarda e "apagar meus dados" pelo WhatsApp.
+- [x] **#113** Quem escreve logo depois da passagem recebe o recado.
+- [x] Dez testes ao vivo no WhatsApp ([passagem](../00-central/passagem.md#dez-testes-ao-vivo-no-whatsapp-2812-18h57-a-19h40)).
+- [ ] Clientes de demonstração criados pelos fluxos da tela: 8 no banco às 20h; faltam 2 pelo chat, 3 etapas e a passagem para outros consultores.
+- [ ] Fotos do manual, vídeo e T19.
 
 ## Dia 28 · Prosa 2 (plano original)
 
@@ -80,9 +95,9 @@ O plano está em [Prosa 2](../01-produto/prosa-2.md). Ordem por impacto; cada bl
 
 ### Bloco 2 · Alimentar sem digitar
 
-- [ ] **T26** (P0) **Print da conversa:** uma ou várias imagens → Gemini lê os balões no formato de conversa → acha o cliente pelo topo do print (`sugerirCliente`) → mesma leitura. Testes com prints fictícios gerados pelo próprio projeto.
+- [x] **T26** (P0) **Print da conversa:** *feito no #101, pelo chat do Prosa (RN-40): uma imagem, o Gemini lê os balões, o cliente é achado pelo nome completo do topo do print, e "cliente novo" no comentário força o cadastro.*
 - [ ] **T27** (P0) **Fale com o Prosa:** microfone global; transcrever, achar o cliente pela fala (ou propor um novo), ler. Reaproveita `transcreverComIa` e `guardarAudio`.
-- [ ] **T28** (P1) **Campos novos** que a IA captura (grupos Cliente, Veículo, Negócio, Inteligência do plano): migração, tipos, esquema da IA, `separarMudancas` (sensíveis esperam), ficha e semente. "Não informado" ≠ "não".
+- [x] **T28** (P1) *Feito em parte no #107 (placa, cor, uso, e-mail, origem, observações, marcadores, hora do retorno); a IA ainda não lê placa nem e-mail da conversa.* **Campos novos** que a IA captura (grupos Cliente, Veículo, Negócio, Inteligência do plano): migração, tipos, esquema da IA, `separarMudancas` (sensíveis esperam), ficha e semente. "Não informado" ≠ "não".
 
 ### Bloco 3 · WhatsApp oficial (com o dono, assim que ele acordar)
 
