@@ -126,7 +126,7 @@
   color: var(--moldura-texto);
 }
 .abrir-busca:focus-visible {
-  box-shadow: 0 0 0 2px var(--moldura), 0 0 0 4px var(--laranja);
+  box-shadow: 0 0 0 2px var(--moldura), 0 0 0 4px var(--destaque);
 }
 .abrir-busca kbd {
   margin-left: auto;

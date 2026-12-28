@@ -43,6 +43,32 @@ test("a política de privacidade abre sem login", async ({ page }) => {
   for (const largura of LARGURAS) await conferir(page, largura);
 });
 
+/** Do 0 (preto) ao 1 (branco): quanto o fundo de um elemento é claro. */
+const claridade = (page: Page, seletor: string) =>
+  page.locator(seletor).evaluate((e) => {
+    const [r, g, b] = getComputedStyle(e).backgroundColor.match(/[\d.]+/g)!.map(Number);
+    return (r! + g! + b!) / 765;
+  });
+
+test("o tema escolhido vale na tela toda, e o menu fica parado ao rolar", async ({ page }) => {
+  const { email, senha } = PERFIS.gestor;
+  test.skip(!email || !senha, "Sem os acessos de demonstração no .env.local");
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await entrar(page, email!, senha!);
+  await page.goto("/perfil");
+  const partes = ["body", ".navegacao", ".cabecalho.destaque", ".cartao >> nth=0"];
+  await page.getByRole("radio", { name: "Claro", exact: true }).check({ force: true });
+  for (const parte of partes) expect(await claridade(page, parte), parte).toBeGreaterThan(0.85);
+  await page.getByRole("radio", { name: "Escuro", exact: true }).check({ force: true });
+  for (const parte of partes) expect(await claridade(page, parte), parte).toBeLessThan(0.15);
+
+  await page.goto("/time");
+  await page.mouse.move(800, 400);
+  await page.mouse.wheel(0, 900);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(300);
+  expect((await page.locator(".navegacao").boundingBox())!.y).toBe(0);
+});
+
 for (const [papel, perfil] of Object.entries(PERFIS)) {
   test.describe(papel, () => {
     test.skip(!perfil.email || !perfil.senha, "Sem os acessos de demonstração no .env.local");

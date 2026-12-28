@@ -220,7 +220,7 @@
   min-height: 2rem;
   border: 0;
   background: none;
-  color: var(--laranja);
+  color: var(--destaque);
   font: inherit;
   font-weight: 700;
   cursor: pointer;

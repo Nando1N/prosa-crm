@@ -153,7 +153,7 @@
   animation: abrir-folha 220ms var(--curva);
 }
 .escolha-caixa::backdrop {
-  background: rgb(10 11 16 / 45%);
+  background: var(--veu);
 }
 .escolha-titulo {
   padding-inline: 0.5rem;

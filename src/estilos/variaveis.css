@@ -5,6 +5,9 @@
  *
  * Cada cor diz os dois temas na mesma linha: light-dark(claro, escuro).
  *
+ * O claro é creme, nunca branco puro; o escuro é carbono, nunca preto puro. Nenhuma parte
+ * da tela fica presa a um tema só (decisão 0016).
+ *
  * --acao é o laranja da marca, para fundo de botão e barra (texto carbono em cima).
  * --destaque é o laranja que passa no contraste como texto e ícone.
  */
@@ -12,51 +15,54 @@
 :root {
   color-scheme: light dark;
   --laranja: #ff6a00;
-  --moldura: #0f0f12;
-  --moldura-2: #232327;
-  --moldura-texto: #ffffff;
-  --moldura-suave: #b4b4bb;
-  --moldura-borda: #2f2f34;
 
-  /* Os pontos do fundo da marca, sempre sobre carbono. */
-  --ponto: #35353b;
-  --ponto-claro: #f7f4ef;
+  /* A moldura: menu, barra de cima, entrada e abertura. Creme no claro, carbono no escuro. */
+  --moldura: light-dark(#fcf8f0, #141417);
+  --moldura-2: light-dark(#efe6d7, #26262b);
+  --moldura-texto: light-dark(#1c1814, #f7f4ef);
+  --moldura-suave: light-dark(#625a4f, #b4b4bb);
+  --moldura-borda: light-dark(#e3d8c5, #303036);
 
-  /* A faixa do topo das telas: no escuro, um tom acima do fundo para aparecer. */
-  --faixa: light-dark(#0f0f12, #18181c);
-  --faixa-borda: light-dark(#0f0f12, #2f2f34);
-  --trama: light-dark(#e6e0d5, #1d1d21);
+  /* Os pontos do fundo da marca: a grade e o balão de resposta. */
+  --ponto: light-dark(#ddd0ba, #35353b);
+  --ponto-claro: light-dark(#5b4d3f, #f7f4ef);
 
-  --fundo: light-dark(#f7f4ef, #0f0f12);
-  --superficie: light-dark(#ffffff, #1a1a1e);
-  --superficie-2: light-dark(#f0ece5, #2a2a2e);
-  --texto: light-dark(#0f0f12, #f7f4ef);
-  --suave: light-dark(#5f5f67, #aeaeb6);
-  --borda: light-dark(#e4dfd6, #323237);
-  --borda-campo: light-dark(#8f8b84, #77777f);
+  /* A faixa do topo das telas: um tom acima do fundo, para aparecer nos dois temas. */
+  --faixa: light-dark(#fcf6ea, #18181c);
+  --faixa-borda: light-dark(#e6d9c3, #2f2f34);
+  --trama: light-dark(#e5dac7, #1d1d21);
+
+  --fundo: light-dark(#f5efe4, #0f0f12);
+  --superficie: light-dark(#fdfaf4, #1a1a1e);
+  --superficie-2: light-dark(#efe7da, #2a2a2e);
+  --texto: light-dark(#1c1814, #f7f4ef);
+  --suave: light-dark(#625a4f, #aeaeb6);
+  --borda: light-dark(#e5dccc, #323237);
+  --borda-campo: light-dark(#8c8273, #77777f);
   --acao: #ff6a00;
   --acao-forte: light-dark(#f06000, #ff8126);
   --acao-texto: #0f0f12;
-  --destaque: light-dark(#a84300, #ff8a3d);
-  --destaque-suave: light-dark(#ffeadb, #35200f);
+  --destaque: light-dark(#a14000, #ff8a3d);
+  --destaque-suave: light-dark(#fde5d2, #35200f);
   --perigo: light-dark(#b3282d, #ff8f88);
-  --perigo-suave: light-dark(#fbe9e8, #3a1a19);
-  --perigo-texto: light-dark(#ffffff, #0f0f12);
+  --perigo-suave: light-dark(#f9e3df, #3a1a19);
+  --perigo-texto: light-dark(#fdfaf4, #0f0f12);
   --ok: light-dark(#12694a, #5fd0a2);
-  --ok-suave: light-dark(#e0f2ea, #153026);
-  --alerta: light-dark(#7d5200, #ecb851);
-  --alerta-suave: light-dark(#fcf0d4, #33280e);
+  --ok-suave: light-dark(#dcefe4, #153026);
+  --alerta: light-dark(#754c00, #ecb851);
+  --alerta-suave: light-dark(#faebc8, #33280e);
   --quente: light-dark(#b3282d, #ff8f88);
-  --quente-suave: light-dark(#fbe9e8, #3a1a19);
+  --quente-suave: light-dark(#f9e3df, #3a1a19);
   --frio: light-dark(#28609f, #8bbcf0);
-  --frio-suave: light-dark(#e6eff9, #17273a);
+  --frio-suave: light-dark(#e0eaf3, #17273a);
   /* Séries dos gráficos: par conferido para daltonismo e contraste nos dois temas. */
   --serie-vendas: #e85f00;
   --serie-leads: light-dark(#28609f, #5b93cf);
   --raio: 12px;
   --raio-pequeno: 8px;
   --sombra: none;
-  --sombra-alta: 0 12px 40px light-dark(rgb(15 15 18 / 22%), rgb(0 0 0 / 60%));
+  --sombra-alta: 0 12px 40px light-dark(rgb(74 56 32 / 20%), rgb(0 0 0 / 60%));
+  --veu: light-dark(rgb(48 38 26 / 38%), rgb(6 6 8 / 60%));
   --foco: 0 0 0 2px var(--superficie), 0 0 0 4px var(--destaque);
   --barra: 4.25rem;
   --rapido: 150ms;

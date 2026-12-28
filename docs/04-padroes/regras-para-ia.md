@@ -54,6 +54,7 @@ Mudou isto, atualize aquilo **no mesmo PR**:
 - **O app funciona sem IA** ([RN-19](../02-regras/leitura-da-ia.md)).
 - **Toda ação do servidor confere quem pede**, e a mesma regra existe no banco.
 - **Todo botão faz alguma coisa.** Nada de tela de mentira, dado fixo no código ou simulação apresentada como real.
+- **Toda tela existe no tema claro e no escuro**, e é vista nos dois antes de ficar pronta. Claro é creme, sem branco puro nem bloco escuro ([identidade visual](identidade-visual.md#tema-claro-e-escuro)).
 - **Toda tela funciona de 320 px a monitor largo**, com teclado e sem rolagem lateral.
 - **Nenhum erro de TypeScript ou teste quebrado fica para depois.**
 - **Não inventar:** o que não se sabe vira pendência na passagem, não suposição.
