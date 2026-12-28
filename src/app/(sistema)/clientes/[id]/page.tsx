@@ -22,6 +22,8 @@ import { ROTULO_CAMPO } from "@/componentes/linha-do-tempo";
 import { conversaDeExemplo } from "@/motor/exemplo";
 import { anotar, mudarEtapa, registrarContato, salvarFicha, transferirCliente } from "../acoes";
 import { confirmarMudanca, lerDeNovo, recusarMudanca, trazerAudio, trazerConversa } from "../leitura-acoes";
+import { mudarAtendimento, responderPeloWhatsapp } from "../whatsapp-acoes";
+import { ConversaWhatsapp } from "@/componentes/conversa-whatsapp";
 
 /** A leitura pela IA, e mais ainda a transcrição de um áudio, pode levar quase um minuto. */
 export const maxDuration = 60;
@@ -46,7 +48,7 @@ export default async function FichaDoCliente({ params }: PageProps<"/clientes/[i
   if (!cliente) notFound();
 
   const hojeSp = hojeEmSaoPaulo();
-  const [conversas, eventos, leituras, uso, consultores] = await Promise.all([
+  const [conversas, eventos, leituras, uso, consultores, doWhatsapp] = await Promise.all([
     banco.from("conversas").select("id, origem, texto, situacao, criada_em, autor:perfis(nome)").eq("cliente_id", id).order("criada_em", { ascending: false }).limit(50),
     banco.from("eventos").select("id, tipo, detalhe, em, autor:perfis(nome)").eq("cliente_id", id).order("em", { ascending: false }).limit(50),
     banco
@@ -59,6 +61,15 @@ export default async function FichaDoCliente({ params }: PageProps<"/clientes/[i
     perfil.papel === "gestor"
       ? banco.from("perfis").select("id, nome").eq("papel", "consultor").eq("ativo", true).order("nome")
       : Promise.resolve({ data: [] as { id: string; nome: string }[] }),
+    cliente.whatsapp_id
+      ? banco
+          .from("mensagens")
+          .select("id, lado, autor_nome, texto, enviada_em, envio, envio_erro, automatica")
+          .eq("cliente_id", id)
+          .or("wamid.not.is.null,envio.not.is.null")
+          .order("enviada_em", { ascending: false })
+          .limit(40)
+      : Promise.resolve({ data: [] }),
   ]);
 
   const hoje = hojeSp;
@@ -76,6 +87,7 @@ export default async function FichaDoCliente({ params }: PageProps<"/clientes/[i
   const pendentes = (leituras.data ?? []).flatMap((l) => l.mudancas.filter((m) => m.situacao === "pendente").map((m) => ({ ...m, leituraId: l.id })));
   const mensagem = mensagemDoDia(doDia, grupo, cliente.consultor?.nome ?? perfil.nome);
   const semConversa = (conversas.data ?? []).length === 0;
+  const janelaAberta = !!cliente.whatsapp_janela_ate && new Date(cliente.whatsapp_janela_ate).getTime() > new Date().getTime();
 
   return (
     <div className="pagina">
@@ -126,7 +138,7 @@ export default async function FichaDoCliente({ params }: PageProps<"/clientes/[i
           )}
 
           <Abas
-            inicial={semConversa ? "conversa" : "resumo"}
+            inicial={semConversa || cliente.whatsapp_id ? "conversa" : "resumo"}
             abas={[
               {
                 id: "resumo",
@@ -180,6 +192,23 @@ export default async function FichaDoCliente({ params }: PageProps<"/clientes/[i
                 rotulo: "Conversa",
                 conteudo: (
                   <>
+                    {cliente.whatsapp_id && (
+                      <section className="cartao" aria-labelledby="titulo-whatsapp">
+                        <h2 id="titulo-whatsapp">WhatsApp do Prosa</h2>
+                        <ConversaWhatsapp
+                          mensagens={[...(doWhatsapp.data ?? [])].reverse()}
+                          atendimento={cliente.atendimento}
+                          motivo={cliente.atendimento_motivo}
+                          janelaAte={cliente.whatsapp_janela_ate}
+                          janelaAberta={janelaAberta}
+                          consultor={cliente.consultor?.nome ?? perfil.nome}
+                          responder={responderPeloWhatsapp.bind(null, id)}
+                          ligarAssistente={mudarAtendimento.bind(null, id, "assistente")}
+                          assumir={mudarAtendimento.bind(null, id, "consultor")}
+                        />
+                      </section>
+                    )}
+
                     <section className="cartao" aria-labelledby="titulo-conversa">
                       <h2 id="titulo-conversa">Trazer conversa do WhatsApp</h2>
                       <NovaConversa

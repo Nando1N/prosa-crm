@@ -95,4 +95,26 @@ flowchart LR
 - **Cota:** a leitura conta na cota do consultor dono do cliente (RN-18). Áudio: transcrever e ler gastam duas; se o áudio não baixa ou não transcreve, a leitura volta e o histórico mostra "áudio que não foi transcrito".
 - **Janela:** cada mensagem do cliente abre 24 horas para responder com texto livre (`whatsapp_janela_ate`).
 - **Código:** `src/motor/whatsapp-oficial.ts` (puro), `src/banco/whatsapp.ts` e `src/app/api/whatsapp/route.ts`.
-- **Situação:** pronto no código; testado em `whatsapp-oficial.test.ts` (12) e `whatsapp.banco.test.ts` (6, contra o Supabase). Mensagem real do WhatsApp chegando: depende da configuração na Meta (T29).
+- **Situação:** pronto no código; testado em `whatsapp-oficial.test.ts` (12) e `whatsapp.banco.test.ts` (6, contra o Supabase). Mensagem real conferida em 27/12, às 23h13, de um número que não estava cadastrado.
+
+## RN-26 · O assistente responde o primeiro atendimento, com travas
+
+- **Regra:** quando o cliente escreve no número oficial e o atendimento dele está com o **assistente**, o Prosa responde sozinho, depois da leitura (a ficha já tem o que a mensagem trouxe). Decisão [0012](../05-decisoes/adr/0012-ia-responde-no-whatsapp.md).
+- **Regra antes da IA:** cumprimento sozinho é respondido pela regra, perguntando só o que falta para cotar (modelo, ano, cidade). Pedir uma pessoa, reclamar ou falar de batida, roubo ou sinistro **passa para o consultor** na hora, sem IA.
+- **A IA só conversa:** pergunta o que falta e confirma o que entendeu. O código barra a resposta que tiver valor em dinheiro, percentual, link ou promessa (desconto, garantia, brinde); no lugar, sai "já passei para o consultor" e o atendimento passa para ele.
+- **Passa a vez:** com modelo, ano e cidade na ficha ("Pronto para cotar"), quando a IA pede, ou quando o consultor responde pela ficha. Cada passagem fica no histórico (evento `atendimento`) com o motivo.
+- **Tetos:** só dentro da janela de 24 horas; até **5 respostas automáticas por cliente em 24 horas**; uma por mensagem. O consultor desliga o assistente por cliente (Assumir a conversa) e liga de novo; a equipe toda para com `ASSISTENTE_WHATSAPP=desligado`.
+- **Transparente:** a primeira resposta diz "Aqui é o assistente do Diego". No Prosa, cada resposta automática aparece como **Assistente**.
+- **Cota e falhas:** a IA gasta uma leitura do consultor (RN-18). Sem IA ou sem cota, o assistente fica calado e o consultor atende (RN-19). Se a Meta recusa (por exemplo, o número de teste só envia para 5 números cadastrados), a resposta fica na ficha marcada como não entregue, com o motivo.
+- **Código:** `src/motor/assistente.ts` (puro), `src/ia/responder.ts`, `src/banco/envio.ts`.
+- **Situação:** pronto no código; testado em `assistente.test.ts` (23), `responder.test.ts` (3) e `envio.banco.test.ts` (9, contra o Supabase, com a Meta trocada).
+
+## RN-27 · O consultor responde pelo Prosa
+
+- **Regra:** na ficha, aba Conversa, o bloco **WhatsApp do Prosa** mostra as mensagens do número oficial (cliente, consultor e assistente) e o campo **Responder pelo Prosa**, que envia pelo número oficial.
+- **Janela:** só até 24 horas depois da última mensagem do cliente (regra da Meta). Depois disso, o campo some e a tela indica o botão do WhatsApp do topo, que abre o celular do consultor.
+- **Quem pode:** quem vê o cliente (RN-01, conferido com o banco de quem pede). A gravação e o envio usam o servidor, porque o token da Meta nunca vai ao navegador.
+- **Entregue e lida:** a Meta avisa pelo webhook; cada mensagem que saiu mostra enviada, entregue, lida ou não entregue.
+- **Sem recarregar:** a ficha busca de novo a cada 6 segundos com a aba visível.
+- **Código:** `src/banco/envio.ts` (`responderComoConsultor`, o único `fetch` de envio), `src/app/(sistema)/clientes/whatsapp-acoes.ts`, `src/componentes/conversa-whatsapp.tsx`.
+- **Situação:** pronto no código; testado em `envio.banco.test.ts`.

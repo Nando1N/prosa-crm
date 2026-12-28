@@ -61,7 +61,7 @@ function explicar(e: unknown, estourou: boolean, limite: number): string {
 type Conferir<T> = (cru: string) => { ok: true; resposta: T } | { ok: false; erro: string };
 
 /** Chama a IA com tempo máximo, troca de modelo e uma nova tentativa se a resposta vier quebrada. */
-async function pedirComReserva<T>(
+export async function pedirComReserva<T>(
   chamar: Chamar,
   modelos: string[],
   pedido: Pedido,

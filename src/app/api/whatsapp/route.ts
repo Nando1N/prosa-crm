@@ -1,7 +1,8 @@
 import { after } from "next/server";
-import { baixarDaMeta, receberDoWhatsapp } from "@/banco/whatsapp";
+import { envioDeVerdade } from "@/banco/envio";
+import { atualizarEnvios, baixarDaMeta, receberDoWhatsapp } from "@/banco/whatsapp";
 import { bancoDoServidor } from "@/banco/servidor";
-import { assinaturaValida, extrairMensagens, responderDesafio } from "@/motor/whatsapp-oficial";
+import { assinaturaValida, extrairAvisosDeEnvio, extrairMensagens, responderDesafio } from "@/motor/whatsapp-oficial";
 
 /**
  * RN-25: o webhook da API oficial do WhatsApp.
@@ -34,10 +35,13 @@ export async function POST(request: Request) {
   after(async () => {
     const banco = bancoDoServidor();
     await banco.from("whatsapp_eventos").insert({ corpo: aviso as never });
+    await atualizarEnvios(banco, extrairAvisosDeEnvio(aviso));
     const mensagens = extrairMensagens(aviso);
     if (mensagens.length === 0) return;
-    const resultados = await receberDoWhatsapp(banco, mensagens, { numeroId, baixar: baixarDaMeta(token) });
-    for (const r of resultados) console.log("WhatsApp:", r.tipo, r.wamid, r.tipo === "recebida" ? (r.leitura?.tipo ?? "sem leitura") : r.motivo);
+    const resultados = await receberDoWhatsapp(banco, mensagens, { numeroId, baixar: baixarDaMeta(token), assistente: envioDeVerdade() });
+    for (const r of resultados) {
+      console.log("WhatsApp:", r.tipo, r.wamid, r.tipo === "recebida" ? `${r.leitura?.tipo ?? "sem leitura"} · assistente ${r.assistente?.tipo ?? "-"}` : r.motivo);
+    }
   });
   return new Response("ok", { status: 200 });
 }

@@ -37,6 +37,8 @@ Situação de todas: **planejado**.
 | RN-25 | A mensagem que chega pelo WhatsApp oficial vira conversa lida | [leitura da IA](leitura-da-ia.md) |
 | RN-23 | O painel do gestor | [permissões](permissoes.md) |
 | RN-24 | O Radar pessoal e os números do Hoje | [Hoje e esfriando](hoje-e-esfriando.md) |
+| RN-26 | O assistente responde o primeiro atendimento no WhatsApp, com travas | [leitura da IA](leitura-da-ia.md) |
+| RN-27 | O consultor responde pelo Prosa, dentro da janela de 24 horas | [leitura da IA](leitura-da-ia.md) |
 
 ## Onde a regra vive no código
 

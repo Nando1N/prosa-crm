@@ -35,6 +35,8 @@ const ORIGEM: Record<string, string> = {
   audio: "Áudio transcrito",
   anotacao: "Anotação",
   contato_whatsapp: "Chamou no WhatsApp",
+  whatsapp: "Mensagem no WhatsApp do Prosa",
+  resposta_whatsapp: "Resposta pelo WhatsApp do Prosa",
 };
 
 const SITUACAO: Record<string, string> = { aplicada: "Aplicada", pendente: "Esperando confirmação", recusada: "Recusada", desfeita: "Desfeita", descartada: "Descartada" };
@@ -62,6 +64,8 @@ function textoDoEvento(e: Evento, nomes: Record<string, string>): string {
     }
     case "temperatura":
       return `Temperatura escolhida à mão: ${d.de} → ${d.para}`;
+    case "atendimento":
+      return `${d.para === "assistente" ? "Assistente ligado" : "Passou para o consultor"}${d.motivo ? `: ${d.motivo}` : ""}`;
     default:
       return "Ficha alterada";
   }

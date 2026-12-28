@@ -119,3 +119,29 @@ export function textoDaMensagem(m: MensagemRecebida): string {
   if (m.tipo === "audio") return "[áudio]";
   return "[mensagem que o Prosa ainda não lê]";
 }
+
+export type AvisoDeEnvio = { wamid: string; situacao: "enviada" | "entregue" | "lida" | "falhou"; erro: string | null };
+
+const SITUACAO_DA_META: Record<string, AvisoDeEnvio["situacao"]> = { sent: "enviada", delivered: "entregue", read: "lida", failed: "falhou" };
+
+/** RN-27: os avisos de entrega (sent, delivered, read, failed) das mensagens que o Prosa mandou. */
+export function extrairAvisosDeEnvio(aviso: unknown): AvisoDeEnvio[] {
+  const raiz = objeto(aviso);
+  if (raiz?.object !== "whatsapp_business_account") return [];
+  const saida: AvisoDeEnvio[] = [];
+  for (const entrada of lista(raiz.entry)) {
+    for (const mudanca of lista(objeto(entrada)?.changes)) {
+      const m = objeto(mudanca);
+      if (m?.field !== "messages") continue;
+      for (const st of lista(objeto(m.value)?.statuses)) {
+        const s = objeto(st);
+        const wamid = texto(s?.id);
+        const situacao = SITUACAO_DA_META[String(s?.status ?? "")];
+        if (!wamid || !situacao) continue;
+        const erro = situacao === "falhou" ? (texto(objeto(lista(s?.errors)[0])?.title) ?? "A Meta não entregou.").slice(0, 300) : null;
+        saida.push({ wamid, situacao, erro });
+      }
+    }
+  }
+  return saida;
+}
