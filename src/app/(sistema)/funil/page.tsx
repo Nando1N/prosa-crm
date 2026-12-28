@@ -1,68 +1,36 @@
-import Link from "next/link";
-import { paraClienteDoDia } from "@/banco/clientes";
-import { exigirPerfil } from "@/banco/sessao";
+import { carregarFunil } from "@/banco/clientes";
 import { bancoDoUsuario } from "@/banco/servidor";
+import { exigirPerfil } from "@/banco/sessao";
+import { Cabecalho } from "@/componentes/base";
+import { QuadroDoFunil } from "@/componentes/quadro-do-funil";
 import { hojeEmSaoPaulo, somarDias } from "@/motor/datas";
 import { estaEsfriando } from "@/motor/esfriando";
-import { ETAPAS, ROTULO_ETAPA } from "@/motor/funil";
-import { Cabecalho, EtiquetaDaTemperatura } from "@/componentes/base";
+import { mudarEtapa } from "../clientes/acoes";
 
 export const metadata = { title: "Funil · Prosa" };
 
 /** RN-05: as seis etapas em colunas. Fechados e perdidos mostram só os últimos 30 dias. */
 export default async function Funil() {
-  const perfil = await exigirPerfil();
-  const banco = await bancoDoUsuario();
-  const hoje = hojeEmSaoPaulo();
-  const corte = `${somarDias(hoje, -30)}T00:00:00-03:00`;
-  const { data, error } = await banco
-    .from("clientes")
-    .select("*, consultor:perfis!clientes_consultor_id_fkey(nome)")
-    .or(`etapa.in.(novo,conversando,cotacao_enviada,negociando),atualizado_em.gte.${corte}`)
-    .order("atualizado_em", { ascending: false })
-    .limit(500);
-  if (error) throw new Error("Não foi possível carregar o funil.");
+  const [perfil, banco] = await Promise.all([exigirPerfil(), bancoDoUsuario()]);
   const gestor = perfil.papel === "gestor";
+  const hoje = hojeEmSaoPaulo();
+  const [clientes, pessoas] = await Promise.all([carregarFunil(banco, somarDias(hoje, -30)), gestor ? banco.from("perfis").select("id, nome") : null]);
+  const nomes = new Map((pessoas?.data ?? []).map((p) => [p.id, p.nome]));
 
   return (
     <div className="pagina larga">
       <Cabecalho titulo="Funil" apoio={`${gestor ? "O time todo." : "Os seus clientes."} Fechados e perdidos: últimos 30 dias.`} />
-      <div className="funil">
-        {ETAPAS.map((etapa) => {
-          const daEtapa = (data ?? []).filter((c) => c.etapa === etapa);
-          return (
-            <section key={etapa} className={`coluna etapa-coluna-${etapa}`} aria-labelledby={`coluna-${etapa}`}>
-              <h2 id={`coluna-${etapa}`}>
-                {ROTULO_ETAPA[etapa]} <span className="contador">{daEtapa.length}</span>
-              </h2>
-              {daEtapa.length === 0 ? (
-                <p className="suave">Ninguém aqui.</p>
-              ) : (
-                <ul>
-                  {daEtapa.map((c) => {
-                    const doDia = paraClienteDoDia(c);
-                    const carro = [c.veiculo_modelo, c.veiculo_ano].filter(Boolean).join(" ");
-                    return (
-                      <li key={c.id}>
-                        <Link href={`/clientes/${c.id}`} className="cartao-funil">
-                          <strong>{c.nome}</strong>
-                          {(carro || (gestor && c.consultor)) && (
-                            <small className="suave">{[carro, gestor ? c.consultor?.nome : null].filter(Boolean).join(" · ")}</small>
-                          )}
-                          <span className="etiquetas">
-                            <EtiquetaDaTemperatura temperatura={c.temperatura} />
-                            {estaEsfriando(doDia, hoje) && <span className="etiqueta esfriando">Esfriando</span>}
-                          </span>
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-            </section>
-          );
-        })}
-      </div>
+      <QuadroDoFunil
+        mudarEtapa={mudarEtapa}
+        clientes={clientes.map((c) => ({
+          id: c.id,
+          nome: c.nome,
+          detalhe: [c.veiculo, nomes.get(c.consultorId)].filter(Boolean).join(" · "),
+          etapa: c.etapa,
+          temperatura: c.temperatura,
+          esfriando: estaEsfriando(c, hoje),
+        }))}
+      />
     </div>
   );
 }

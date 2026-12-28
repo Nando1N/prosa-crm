@@ -93,6 +93,7 @@ export async function mudarEtapa(id: string, _: Retorno, dados: FormData): Promi
   if (!data?.length) return { erro: "Cliente não encontrado." };
   revalidatePath(`/clientes/${id}`);
   revalidatePath("/");
+  revalidatePath("/funil");
   return { ok: "Etapa atualizada." };
 }
 

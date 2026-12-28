@@ -5,9 +5,20 @@ import { ETAPAS, type Etapa, MOTIVOS_PERDA, ROTULO_ETAPA, ROTULO_MOTIVO_PERDA } 
 import { type Acao, Campo, Formulario } from "./formulario";
 
 /** Muda a etapa. Perdido pede o motivo (RN-06); fechado ou perdido mostra o Reabrir (RN-07). */
-export function MudarEtapa({ acao, etapaAtual }: { acao: Acao; etapaAtual: Etapa }) {
+export function MudarEtapa({
+  acao,
+  etapaAtual,
+  sugerida = etapaAtual,
+  aoConcluir,
+}: {
+  acao: Acao;
+  etapaAtual: Etapa;
+  /** A etapa que já vem escolhida, quando o cartão foi solto numa coluna do funil. */
+  sugerida?: Etapa;
+  aoConcluir?: () => void;
+}) {
   const final = etapaAtual === "fechado" || etapaAtual === "perdido";
-  const [etapa, setEtapa] = useState<string>(final ? "conversando" : etapaAtual);
+  const [etapa, setEtapa] = useState<string>(final ? "conversando" : sugerida);
   const [motivo, setMotivo] = useState("");
 
   if (final) {
@@ -22,7 +33,7 @@ export function MudarEtapa({ acao, etapaAtual }: { acao: Acao; etapaAtual: Etapa
   }
 
   return (
-    <Formulario acao={acao} botao="Mudar etapa">
+    <Formulario acao={acao} botao={etapa === "fechado" ? "Confirmar venda" : "Mudar etapa"} aoConcluir={aoConcluir}>
       <Campo rotulo="Etapa">
         <select name="etapa" value={etapa} onChange={(e) => setEtapa(e.target.value)}>
           {ETAPAS.map((e) => (

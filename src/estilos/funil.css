@@ -8,8 +8,12 @@
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
 }
+/* Colunas da mesma altura: dá para soltar o cartão em qualquer ponto da coluna. */
 @media (min-width: 640px) {
-  .funil { grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); }
+  .funil {
+    grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+    align-items: stretch;
+  }
 }
 .coluna {
   background: var(--superficie-2);
@@ -27,24 +31,6 @@
 .coluna > p {
   margin: 0;
 }
-@media (max-width: 639px) {
-  .cartao-funil {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-  }
-  .cartao-funil > strong {
-    grid-column: 1;
-  }
-  .cartao-funil > small {
-    grid-column: 1;
-  }
-  .cartao-funil > .etiquetas {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-    flex-direction: column;
-    align-items: flex-end;
-  }
-}
 .coluna ul {
   list-style: none;
   margin: 0;
@@ -53,21 +39,185 @@
   gap: 0.5rem;
 }
 .cartao-funil {
+  position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 0.3rem;
-  padding: 0.6rem 0.7rem;
+  padding: 0.6rem;
   background: var(--superficie);
   border: 1px solid var(--borda);
   border-radius: var(--raio-pequeno);
-  color: inherit;
-  text-decoration: none;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  transition: border-color var(--rapido) var(--curva);
+}
+.cartao-funil[draggable="true"] {
+  cursor: grab;
 }
 .cartao-funil:hover {
   border-color: var(--destaque);
 }
-.cartao-funil .etiquetas {
+.cartao-funil > a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+/* O cartão inteiro abre a ficha; o botão Mover fica por cima. */
+.cartao-funil > a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.cartao-funil > a:focus-visible {
+  box-shadow: none;
+  outline: none;
+}
+.cartao-funil > a:focus-visible::after {
+  box-shadow: var(--foco);
+}
+.cartao-funil > small,
+.cartao-funil > .etiquetas {
+  grid-column: 1 / -1;
   justify-content: flex-start;
+}
+.mover {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  margin: -0.25rem -0.35rem 0 0;
+  border: 0;
+  border-radius: var(--raio-pequeno);
+  background: transparent;
+  color: var(--suave);
+  cursor: pointer;
+}
+.mover:hover {
+  background: var(--superficie-2);
+  color: var(--texto);
+}
+.mover .icone {
+  width: 1rem;
+  height: 1rem;
+}
+.coluna {
+  transition: box-shadow var(--rapido) var(--curva);
+}
+.coluna[data-alvo] {
+  box-shadow: inset 0 0 0 2px var(--destaque);
+}
+.ver-mais {
+  display: block;
+  padding: 0.7rem 0 0.2rem;
+  text-align: center;
+  color: var(--destaque);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+/* As seis lado a lado, para arrastar sem rolar a página. */
+@media (min-width: 1100px) {
+  .funil {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .coluna {
+    padding: 0.6rem 0.45rem;
+  }
+  .cartao-funil > a {
+    font-size: 0.92rem;
+    line-height: 1.35;
+  }
+}
+
+/* No celular, uma etapa por vez, escolhida na faixa de cima. */
+.etapas-do-celular {
+  display: flex;
+  gap: 0.4rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin-inline: -0.75rem;
+  padding: 0.25rem 0.75rem;
+}
+.etapas-do-celular button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  background: var(--superficie);
+  color: var(--texto);
+  font: inherit;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+.etapas-do-celular button[aria-pressed="true"] {
+  background: var(--acao);
+  border-color: var(--acao);
+  color: var(--acao-texto);
+  font-weight: 600;
+}
+.etapas-do-celular button[aria-pressed="true"] .contador {
+  color: inherit;
+}
+@media (min-width: 640px) {
+  .etapas-do-celular {
+    display: none;
+  }
+}
+@media (max-width: 639px) {
+  .coluna:not(.visivel) {
+    display: none;
+  }
+  .coluna > h2 {
+    display: none;
+  }
+  .coluna {
+    padding: 0;
+    background: none;
+  }
+}
+
+/* O recado que some sozinho, acima da barra de baixo */
+.aviso-curto {
+  position: fixed;
+  z-index: 30;
+  left: 50%;
+  bottom: calc(var(--barra) + 1rem + env(safe-area-inset-bottom));
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  max-width: calc(100vw - 1.5rem);
+  border-radius: var(--raio-pequeno);
+  background: var(--moldura);
+  color: var(--moldura-texto);
+}
+.aviso-curto[data-aberto] {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--moldura-borda);
+  box-shadow: var(--sombra-alta);
+  animation: chegar 200ms var(--curva);
+}
+.aviso-curto button {
+  min-height: 2rem;
+  border: 0;
+  background: none;
+  color: var(--laranja);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+@media (min-width: 960px) {
+  .aviso-curto {
+    bottom: 1.5rem;
+  }
 }
 .confirmacao {
   display: grid;

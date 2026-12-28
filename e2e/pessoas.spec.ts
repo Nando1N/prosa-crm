@@ -3,18 +3,26 @@ import { createClient } from "@supabase/supabase-js";
 
 /** O caminho inteiro de um acesso: criar, entrar, mudar o perfil e a senha, desativar (RN-03, RN-35). */
 
-const { SEED_GESTOR_EMAIL, SEED_GESTOR_SENHA, NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SECRET_KEY } = process.env;
+const { SEED_GESTOR_EMAIL, SEED_GESTOR_SENHA, NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY } = process.env;
 test.skip(!SEED_GESTOR_EMAIL || !SEED_GESTOR_SENHA || !SUPABASE_SECRET_KEY, "Sem os acessos de demonstração no .env.local");
 
 const email = `e2e-${Date.now()}@prosa.test`;
 
-// Apaga só o acesso que este teste criou.
+// Apaga só o acesso que este teste criou. Enquanto esteve ativo, um lead do WhatsApp pode ter caído
+// nele (RN-25): esses clientes passam para o consultor de demonstração antes.
 test.afterAll(async () => {
   const servidor = createClient(NEXT_PUBLIC_SUPABASE_URL!, SUPABASE_SECRET_KEY!, { auth: { persistSession: false } });
   const { data } = await servidor.auth.admin.listUsers({ perPage: 200 });
   const criado = data.users.find((u) => u.email === email);
   if (!criado) return;
-  await servidor.from("perfis").delete().eq("id", criado.id);
+  const herdeiro = data.users.find((u) => u.email === process.env.SEED_CONSULTOR_EMAIL);
+  // Só o gestor transfere (RN-02), e o banco confere: entra como ele.
+  const gestor = createClient(NEXT_PUBLIC_SUPABASE_URL!, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, { auth: { persistSession: false } });
+  await gestor.auth.signInWithPassword({ email: SEED_GESTOR_EMAIL!, password: SEED_GESTOR_SENHA! });
+  if (herdeiro) await gestor.from("clientes").update({ consultor_id: herdeiro.id }).eq("consultor_id", criado.id);
+  await gestor.auth.signOut({ scope: "local" });
+  const perfil = await servidor.from("perfis").delete().eq("id", criado.id);
+  expect(perfil.error, "a conta do teste não pode ficar no time").toBeNull();
   await servidor.auth.admin.deleteUser(criado.id);
 });
 
