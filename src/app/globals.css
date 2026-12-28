@@ -1327,3 +1327,17 @@ fieldset.campo {
 .abas-painel[hidden] {
   display: none;
 }
+
+/* Texto legal (política de privacidade) */
+.texto-legal {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 4rem;
+}
+.texto-legal h2 {
+  margin-top: 1.75rem;
+  font-size: 1.15rem;
+}
+.texto-legal li + li {
+  margin-top: 0.35rem;
+}

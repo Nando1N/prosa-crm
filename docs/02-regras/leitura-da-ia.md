@@ -85,3 +85,14 @@ flowchart LR
 - **Aceite:** depois da leitura, não há arquivo de áudio no banco nem no armazenamento.
 - **Como é:** a IA primeiro transcreve; a transcrição vira uma mensagem (de quem fala: o consultor contando como foi, ou o cliente) e segue a mesma leitura da conversa colada, com a regra do trecho (RN-14). Transcrever e ler contam **duas** leituras do dia. Se a IA falhar, nada é salvo e a cota volta: o áudio não pode ficar Não lido, porque não é guardado.
 - **Situação:** pronto; testado no banco (`leitura.banco.test.ts`) e com o Gemini de verdade, gravando no navegador e mandando arquivo (`e2e/leitura-real.spec.ts`).
+
+## RN-25 · A mensagem que chega pelo WhatsApp oficial vira conversa lida
+
+- **Regra:** a mensagem que um cliente manda para o número oficial do Prosa entra sozinha: vira conversa (origem `whatsapp`), a IA lê com as mesmas regras (RN-14 a RN-20) e a ficha se atualiza.
+- **Quem é o cliente:** primeiro pelo número do WhatsApp (`whatsapp_id`); depois pelo telefone da ficha. No Brasil, contas antigas vêm sem o 9 do celular, e o 9 volta para casar. Número desconhecido vira **lead novo**, com o nome do perfil do WhatsApp, para o **consultor ativo com menos clientes abertos** (no empate, pelo nome). Sem consultor ativo, vai para o gestor.
+- **Sem repetição:** a Meta reenvia o mesmo aviso por até 7 dias; cada `wamid` entra uma vez só, e a repetida não gasta leitura.
+- **Só o número do Prosa:** mensagem para outro número é ignorada. Aviso sem a assinatura certa (`X-Hub-Signature-256`, com o segredo do app) é recusado.
+- **Cota:** a leitura conta na cota do consultor dono do cliente (RN-18). Áudio: transcrever e ler gastam duas; se o áudio não baixa ou não transcreve, a leitura volta e o histórico mostra "áudio que não foi transcrito".
+- **Janela:** cada mensagem do cliente abre 24 horas para responder com texto livre (`whatsapp_janela_ate`).
+- **Código:** `src/motor/whatsapp-oficial.ts` (puro), `src/banco/whatsapp.ts` e `src/app/api/whatsapp/route.ts`.
+- **Situação:** pronto no código; testado em `whatsapp-oficial.test.ts` (12) e `whatsapp.banco.test.ts` (6, contra o Supabase). Mensagem real do WhatsApp chegando: depende da configuração na Meta (T29).

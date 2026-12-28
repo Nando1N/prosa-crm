@@ -11,8 +11,9 @@ atualizado: 2026-12-25
 | Chave | Onde fica | Quem usa |
 |---|---|---|
 | URL e chave pública do Supabase | `.env.local` e Vercel | navegador e servidor |
-| Chave de serviço do Supabase | `.env.local` e Vercel, sem `NEXT_PUBLIC_` | só o script de semear e a criação de consultores |
+| Chave de serviço do Supabase | `.env.local` e Vercel, sem `NEXT_PUBLIC_` | só o script de semear, a criação de consultores e o webhook do WhatsApp (`/api/whatsapp`), que não tem sessão |
 | `GEMINI_API_KEY` | `.env.local` e Vercel, sem `NEXT_PUBLIC_` | só `src/ia`, no servidor |
+| `WHATSAPP_TOKEN`, `WHATSAPP_SEGREDO_APP`, `WHATSAPP_VERIFICACAO` | `.env.local` e Vercel, sem `NEXT_PUBLIC_` | só `/api/whatsapp` e `src/banco/whatsapp.ts`. O webhook recusa aviso sem a assinatura do segredo do app |
 
 - O `.gitignore` barra `.env*`, menos o `.env.example`, que vai sem valores.
 - `src/ia` e `src/banco/servico.ts` importam `server-only`, para o build falhar se forem parar no navegador.

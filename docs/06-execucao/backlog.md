@@ -54,10 +54,10 @@ O plano está em [Prosa 2](../01-produto/prosa-2.md). Ordem por impacto; cada bl
 ### Bloco 3 · WhatsApp oficial (com o dono, assim que ele acordar)
 
 - [ ] **T29** (P0) Configurar o app na Meta, número de teste, usuário do sistema e webhook, seguindo o [passo a passo](../03-tecnico/whatsapp-oficial.md#passo-a-passo-da-configuração-dia-28-com-o-dono). Precisa do dono (conta e códigos). Nenhum cartão.
-- [ ] **T30** (P0) Rota `/api/whatsapp`: desafio, assinatura, sem repetição pelo `wamid`, cliente pelo telefone ou lead novo distribuído, mensagem gravada, leitura pela IA. Migração (`origem` whatsapp, `wamid`, janela de 24 h). Testes com payloads da documentação.
-- [ ] **T31** (P0) Áudio e foto que chegam pelo WhatsApp: baixar a mídia e transcrever ou ler.
+- [x] **T30** (P0) Rota `/api/whatsapp`: desafio, assinatura, sem repetição pelo `wamid`, cliente pelo telefone ou lead novo distribuído, mensagem gravada, leitura pela IA. Migração (`origem` whatsapp, `wamid`, janela de 24 h). Testes com payloads da documentação. *Feito (RN-25); a mensagem real chegando depende da T29.*
+- [ ] **T31** (P0) Áudio e foto que chegam pelo WhatsApp: baixar a mídia e transcrever ou ler. *Áudio feito junto com a T30; foto ainda entra só como "[foto]".*
 - [ ] **T32** (P1) Caixa de conversa na ficha e **Responder pelo Prosa** (texto livre na janela de 24 horas; "digitando" e lido). Fora da janela, avisar e oferecer o `wa.me`.
-- [ ] **T33** (P1) Página `/privacidade` (pedida pela Meta para o modo Live) e aviso de LGPD.
+- [x] **T33** (P1) Página `/privacidade` (pedida pela Meta para o modo Live) e aviso de LGPD.
 
 ### Bloco 4 · Metas, painéis e Radar
 

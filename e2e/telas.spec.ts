@@ -37,6 +37,12 @@ test("a tela de entrar funciona em qualquer largura", async ({ page }) => {
   for (const largura of LARGURAS) await conferir(page, largura);
 });
 
+test("a política de privacidade abre sem login", async ({ page }) => {
+  await page.goto("/privacidade");
+  await expect(page.getByRole("heading", { name: "Política de privacidade" })).toBeVisible();
+  for (const largura of LARGURAS) await conferir(page, largura);
+});
+
 for (const [papel, perfil] of Object.entries(PERFIS)) {
   test.describe(papel, () => {
     test.skip(!perfil.email || !perfil.senha, "Sem os acessos de demonstração no .env.local");
