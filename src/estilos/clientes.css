@@ -4,6 +4,7 @@
   max-width: 48rem;
 }
 .voltar {
+  padding-block: 0.25rem;
   display: inline-block;
   margin-bottom: 0.35rem;
   color: var(--suave);
