@@ -5,22 +5,7 @@ import { redirect } from "next/navigation";
 import { exigirGestor, exigirPerfil } from "@/banco/sessao";
 import { bancoDoUsuario } from "@/banco/servidor";
 import type { Retorno } from "@/componentes/formulario";
-import { esquemaEtapa, esquemaFicha, lerFormulario, primeiroErro } from "@/motor/ficha";
-
-const CAMPOS_FICHA = [
-  "nome",
-  "telefone",
-  "cidade",
-  "uf",
-  "veiculo_marca",
-  "veiculo_modelo",
-  "veiculo_ano",
-  "temperatura",
-  "proximo_passo",
-  "proximo_contato_em",
-  "objecoes",
-  "interesses",
-] as const;
+import { CAMPOS_DA_FICHA, esquemaEtapa, esquemaFicha, lerFormulario, primeiroErro } from "@/motor/ficha";
 
 const TELEFONE_REPETIDO = "Este número já é cliente de outro consultor. Fale com o gestor.";
 
@@ -34,7 +19,7 @@ function erroDoBanco(error: { code?: string; message?: string }): Retorno {
 /** Cadastra um cliente em nome de quem pede. */
 export async function cadastrarCliente(_: Retorno, dados: FormData): Promise<Retorno> {
   const perfil = await exigirPerfil();
-  const lido = esquemaFicha.safeParse(lerFormulario(dados, CAMPOS_FICHA));
+  const lido = esquemaFicha.safeParse(lerFormulario(dados, CAMPOS_DA_FICHA));
   if (!lido.success) return primeiroErro(lido.error);
 
   const banco = await bancoDoUsuario();
@@ -51,7 +36,7 @@ export async function cadastrarCliente(_: Retorno, dados: FormData): Promise<Ret
 /** Salva a ficha editada à mão. Mudar a temperatura à mão vale mais que a IA (RN-12). */
 export async function salvarFicha(id: string, _: Retorno, dados: FormData): Promise<Retorno> {
   await exigirPerfil();
-  const lido = esquemaFicha.safeParse(lerFormulario(dados, CAMPOS_FICHA));
+  const lido = esquemaFicha.safeParse(lerFormulario(dados, CAMPOS_DA_FICHA));
   if (!lido.success) return primeiroErro(lido.error);
 
   const banco = await bancoDoUsuario();

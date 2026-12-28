@@ -7,6 +7,15 @@ import { BotaoEnviar } from "./base";
 export type Retorno = { erro?: string; ok?: string; aviso?: string; campo?: string } | null;
 export type Acao = (anterior: Retorno, dados: FormData) => Promise<Retorno>;
 
+/** Marca o campo errado, liga ao recado e leva o cursor até ele. */
+export function apontarCampo(form: HTMLFormElement | null, campo: string, idDoRecado: string) {
+  const el = form?.elements.namedItem(campo);
+  if (!(el instanceof HTMLElement)) return;
+  el.setAttribute("aria-invalid", "true");
+  el.setAttribute("aria-describedby", idDoRecado);
+  el.focus();
+}
+
 /** Formulário ligado a uma ação do servidor, com o resultado dito na tela. */
 export function Formulario({
   acao,
@@ -16,6 +25,8 @@ export function Formulario({
   aoConcluir,
   avisarAoSair = false,
   limparAoConcluir = false,
+  rodape,
+  aoErrarCampo,
 }: {
   acao: Acao;
   children?: ReactNode;
@@ -26,11 +37,19 @@ export function Formulario({
   avisarAoSair?: boolean;
   /** Esvazia os campos depois de dar certo (anotação, conversa colada). */
   limparAoConcluir?: boolean;
+  /** Troca o botão de enviar por outros. Quem o usa confere os campos: a checagem do navegador é desligada. */
+  rodape?: (enviando: boolean) => ReactNode;
+  /** O servidor recusou um campo. Serve para mostrá-lo antes de o cursor ir até ele. */
+  aoErrarCampo?: (campo: string) => void;
 }) {
   const [retorno, enviar, enviando] = useActionState(acao, null);
   const form = useRef<HTMLFormElement>(null);
   const idDoRecado = useId();
   const sujo = useRef(false);
+  const errou = useRef(aoErrarCampo);
+  useEffect(() => {
+    errou.current = aoErrarCampo;
+  });
 
   useEffect(() => {
     if (!avisarAoSair) return;
@@ -45,12 +64,11 @@ export function Formulario({
 
   useEffect(() => {
     if (!retorno?.campo || !form.current) return;
-    const el = form.current.elements.namedItem(retorno.campo);
-    if (el instanceof HTMLElement) {
-      el.setAttribute("aria-invalid", "true");
-      el.setAttribute("aria-describedby", idDoRecado);
-      el.focus();
-    }
+    const { campo } = retorno;
+    errou.current?.(campo);
+    // Um quadro depois: se o campo estava escondido, a tela já o mostrou.
+    const quadro = requestAnimationFrame(() => apontarCampo(form.current, campo, idDoRecado));
+    return () => cancelAnimationFrame(quadro);
   }, [retorno, idDoRecado]);
 
   const concluir = useRef(aoConcluir);
@@ -69,6 +87,7 @@ export function Formulario({
     <form
       ref={form}
       className={`formulario ${classe}`}
+      noValidate={rodape !== undefined}
       onInput={(e) => {
         sujo.current = true;
         (e.target as HTMLElement).removeAttribute("aria-invalid");
@@ -97,9 +116,11 @@ export function Formulario({
           {retorno.aviso}
         </p>
       )}
-      <div className="acoes">
-        <BotaoEnviar enviando={enviando}>{botao}</BotaoEnviar>
-      </div>
+      {rodape?.(enviando) ?? (
+        <div className="acoes">
+          <BotaoEnviar enviando={enviando}>{botao}</BotaoEnviar>
+        </div>
+      )}
     </form>
   );
 }

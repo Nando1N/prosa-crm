@@ -47,6 +47,28 @@ export const esquemaFicha = z.object({
 });
 
 export type FichaDigitada = z.infer<typeof esquemaFicha>;
+export type CampoDaFicha = keyof FichaDigitada;
+
+export const CAMPOS_DA_FICHA = Object.keys(esquemaFicha.shape) as CampoDaFicha[];
+
+/** O cadastro em passos: o que se preenche em cada um. O último passo, a revisão, não tem campo. */
+export const PASSOS_DO_CADASTRO = [
+  { id: "dados", campos: ["nome", "telefone", "cidade", "uf"] },
+  { id: "veiculo", campos: ["veiculo_marca", "veiculo_modelo", "veiculo_ano"] },
+  { id: "relacionamento", campos: ["temperatura", "proximo_passo", "proximo_contato_em", "objecoes", "interesses"] },
+  { id: "revisao", campos: [] },
+] as const satisfies readonly { id: string; campos: readonly CampoDaFicha[] }[];
+
+/** O passo onde o campo está. Campo que não é da ficha cai no primeiro. */
+export const passoDoCampo = (campo: string) => Math.max(0, PASSOS_DO_CADASTRO.findIndex((p) => (p.campos as readonly string[]).includes(campo)));
+
+/** O primeiro erro nos passos antes de `ate`, com o campo. Null quando está tudo certo. */
+export function erroAntesDoPasso(valores: Record<string, string>, ate: number) {
+  const campos = PASSOS_DO_CADASTRO.slice(0, ate).flatMap((p) => p.campos as readonly CampoDaFicha[]);
+  const lido = esquemaFicha.safeParse(valores);
+  const problema = lido.success ? undefined : lido.error.issues.find((i) => campos.includes(i.path[0] as CampoDaFicha));
+  return problema ? { erro: problema.message, campo: String(problema.path[0]) } : null;
+}
 
 export const esquemaEtapa = z
   .object({
