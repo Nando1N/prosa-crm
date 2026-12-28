@@ -41,7 +41,13 @@ export async function POST(request: Request) {
     if (mensagens.length === 0) return;
     const resultados = await receberDoWhatsapp(banco, mensagens, { numeroId, baixar: baixarDaMeta(token), assistente: envioDeVerdade(), fipe: buscarNaFipe });
     for (const r of resultados) {
-      console.log("WhatsApp:", r.tipo, r.wamid, r.tipo === "recebida" ? `${r.leitura?.tipo ?? "sem leitura"} · assistente ${r.assistente?.tipo ?? "-"}` : r.motivo);
+      if (r.tipo !== "recebida") {
+        console.log("WhatsApp:", r.tipo, r.wamid, r.motivo);
+        continue;
+      }
+      const leitura = r.leitura ? (r.leitura.tipo === "nao_lida" ? `não lida (${r.leitura.motivo})` : r.leitura.tipo) : "sem leitura";
+      const assistente = r.assistente ? (r.assistente.tipo === "calado" ? `calado (${r.assistente.motivo})` : `respondeu${r.assistente.enviada ? "" : " sem entregar"}`) : "-";
+      console.log("WhatsApp:", r.wamid, "·", leitura, "· assistente", assistente);
     }
   });
   return new Response("ok", { status: 200 });
