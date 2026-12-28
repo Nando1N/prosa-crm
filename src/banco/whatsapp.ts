@@ -8,6 +8,8 @@ import { type AvisoDeEnvio, escolherConsultor, fimDaJanela, type MensagemRecebid
 import { type Cota, type Leitor, leitorDeVerdade, lerConversa, type ResultadoDaLeitura, TAMANHO_MAXIMO_AUDIO } from "./leitura";
 import type { Database } from "./tipos";
 import { soCumprimento } from "@/motor/assistente";
+import { triarComIa } from "@/ia/triar";
+import { type Assunto, decidirTriagem, MENSAGENS_DA_TRIAGEM, primeiroNomeDoContato, textoDaTriagem, TRIAGENS_COM_IA_POR_NUMERO, triarPorRegra } from "@/motor/triagem";
 import { atualizarFipeDoCliente, type Buscar } from "./fipe";
 import { assistenteResponde, type Digitando, type Enviar, type ResultadoDoAssistente } from "./envio";
 
@@ -43,21 +45,26 @@ export function cotaDoConsultor(banco: BancoDoServidor, perfilId: string): Cota 
 
 type Cliente = { id: string; nome: string; consultor_id: string; whatsapp_id: string | null };
 
-async function acharOuCriarCliente(banco: BancoDoServidor, m: MensagemRecebida): Promise<{ cliente: Cliente; novo: boolean } | null> {
+async function acharCliente(banco: BancoDoServidor, m: MensagemRecebida): Promise<Cliente | null> {
   const campos = "id, nome, consultor_id, whatsapp_id";
   const telefone = telefoneDoWhatsapp(m.waId);
 
   const { data: peloId } = await banco.from("clientes").select(campos).eq("whatsapp_id", m.waId).maybeSingle();
-  if (peloId) return { cliente: peloId, novo: false };
+  if (peloId) return peloId;
 
   if (telefone) {
     const { data: peloTelefone } = await banco.from("clientes").select(campos).eq("telefone", telefone).maybeSingle();
     if (peloTelefone) {
       await banco.from("clientes").update({ whatsapp_id: m.waId }).eq("id", peloTelefone.id);
-      return { cliente: { ...peloTelefone, whatsapp_id: m.waId }, novo: false };
+      return { ...peloTelefone, whatsapp_id: m.waId };
     }
   }
+  return null;
+}
 
+async function criarCliente(banco: BancoDoServidor, m: MensagemRecebida): Promise<Cliente | null> {
+  const campos = "id, nome, consultor_id, whatsapp_id";
+  const telefone = telefoneDoWhatsapp(m.waId);
   // Lead novo: o consultor ativo com menos clientes abertos.
   const [{ data: consultores }, { data: abertos }] = await Promise.all([
     banco.from("perfis").select("id, nome").eq("papel", "consultor").eq("ativo", true),
@@ -83,7 +90,94 @@ async function acharOuCriarCliente(banco: BancoDoServidor, m: MensagemRecebida):
     console.error("WhatsApp: não foi possível criar o cliente:", error?.message);
     return null;
   }
-  return { cliente: criado, novo: true };
+  return criado;
+}
+
+/** O que a triagem guardou do número: as mensagens dele e as respostas do assistente. */
+type MensagemDaTriagem = { lado: "cliente" | "assistente"; texto: string; enviada_em: string; wamid: string | null };
+
+type ResultadoDaTriagem = { seguir: true; anteriores: MensagemDaTriagem[] } | { seguir: false; motivo: string };
+
+/**
+ * RN-37: número que nunca falou com o Prosa. A regra decide de graça; se não
+ * souber, a IA classifica (até 3 vezes por número). Só proteção veicular vira lead.
+ */
+async function triar(
+  banco: BancoDoServidor,
+  m: MensagemRecebida,
+  texto: string,
+  leitor: Leitor,
+  assistente: { enviar: Enviar; digitando: Digitando } | undefined,
+): Promise<ResultadoDaTriagem> {
+  const { data: contato } = await banco.from("contatos_whatsapp").select("*").eq("wa_id", m.waId).maybeSingle();
+  const historico = (Array.isArray(contato?.mensagens) ? contato.mensagens : []) as MensagemDaTriagem[];
+  if (historico.some((h) => h.wamid === m.wamid)) return { seguir: false, motivo: "repetida" };
+
+  const doCliente = [...historico.filter((h) => h.lado === "cliente").map((h) => h.texto), texto].slice(-4);
+  let assunto: Assunto | null = triarPorRegra(texto);
+  let usouIa = false;
+  const iaDisponivel = leitor.ligada && (contato?.triagens_com_ia ?? 0) < TRIAGENS_COM_IA_POR_NUMERO;
+  if (!assunto && iaDisponivel) {
+    const r = await triarComIa(leitor.chamar, leitor.modelos, doCliente);
+    usouIa = true;
+    if (r.ok) assunto = r.resposta;
+  }
+  if (!assunto) {
+    // Sem IA para decidir: primeiro se apresenta e pergunta; se a pessoa insistir, vira lead (cliente não se perde).
+    if (contato?.situacao === "fora_do_assunto") assunto = "fora_do_assunto";
+    else assunto = (contato?.respostas ?? 0) === 0 ? "cumprimento" : "protecao";
+  }
+
+  const situacao = contato ? { situacao: contato.situacao as "triagem" | "fora_do_assunto" | "spam" | "golpe" | "saiu", respostas: contato.respostas, triagensComIa: contato.triagens_com_ia } : null;
+  const decisao = decidirTriagem(assunto, situacao);
+  if (decisao.tipo === "virar_lead") return { seguir: true, anteriores: historico };
+
+  const agora = new Date();
+  const novas: MensagemDaTriagem[] = [{ lado: "cliente", texto: texto.slice(0, 1000), enviada_em: m.enviadaEm, wamid: m.wamid }];
+  if (decisao.tipo === "responder" && assistente) {
+    await assistente.digitando(m.wamid);
+    const resposta = textoDaTriagem(decisao.texto, primeiroNomeDoContato(m.nomeDoPerfil), agora);
+    const enviado = await assistente.enviar(m.waId, resposta);
+    if (enviado.ok) novas.push({ lado: "assistente", texto: resposta, enviada_em: agora.toISOString(), wamid: enviado.wamid });
+  }
+  const respondeu = novas.length > 1;
+  await banco.from("contatos_whatsapp").upsert({
+    wa_id: m.waId,
+    nome: m.nomeDoPerfil?.slice(0, 120) ?? null,
+    situacao: decisao.marcar,
+    motivo: (decisao.tipo === "calar" ? decisao.motivo : `Assunto: ${assunto}.`).slice(0, 200),
+    mensagens: [...historico, ...novas].slice(-MENSAGENS_DA_TRIAGEM) as never,
+    recebidas: (contato?.recebidas ?? 0) + 1,
+    respostas: (contato?.respostas ?? 0) + (respondeu ? 1 : 0),
+    triagens_com_ia: (contato?.triagens_com_ia ?? 0) + (usouIa ? 1 : 0),
+    primeira_em: contato?.primeira_em ?? agora.toISOString(),
+    ultima_em: agora.toISOString(),
+  });
+  return { seguir: false, motivo: `triagem: ${assunto}${respondeu ? ", respondeu" : ", calado"}` };
+}
+
+/** Quando o número vira lead, o que ele disse na triagem entra na conversa, antes da mensagem nova. */
+async function trazerDaTriagem(banco: BancoDoServidor, cliente: Cliente, conversaId: string, anteriores: MensagemDaTriagem[]) {
+  if (anteriores.length === 0) return;
+  const linhas = imprimir(
+    cliente.id,
+    anteriores.map((a) => ({ enviadaEm: a.enviada_em, autor: a.lado === "cliente" ? cliente.nome.slice(0, 120) : "Assistente", texto: a.texto, tipo: "texto" as const })),
+  );
+  await banco.from("mensagens").insert(
+    anteriores.map((a, i) => ({
+      conversa_id: conversaId,
+      cliente_id: cliente.id,
+      enviada_em: a.enviada_em,
+      autor_nome: linhas[i]!.autor,
+      lado: a.lado === "cliente" ? "cliente" : "consultor",
+      texto: a.texto,
+      tipo: "texto",
+      impressao: linhas[i]!.impressao,
+      wamid: a.wamid,
+      automatica: a.lado === "assistente",
+      envio: a.lado === "assistente" ? "enviada" : null,
+    })),
+  );
 }
 
 /** Áudio do cliente: baixa, transcreve e devolve o texto, gastando uma leitura do consultor. */
@@ -132,12 +226,27 @@ export async function receberDoWhatsapp(
       continue;
     }
 
-    const achado = await acharOuCriarCliente(banco, m);
-    if (!achado) {
-      resultados.push({ tipo: "ignorada", wamid: m.wamid, motivo: "sem cliente" });
-      continue;
+    let cliente = await acharCliente(banco, m);
+    let novo = false;
+    let anteriores: MensagemDaTriagem[] = [];
+    if (!cliente) {
+      // RN-37: número novo passa pela triagem antes de virar lead. Áudio e mídia viram lead direto.
+      if (m.tipo === "texto" && m.texto) {
+        const triagem = await triar(banco, m, m.texto, leitor, opcoes.assistente);
+        if (!triagem.seguir) {
+          resultados.push({ tipo: "ignorada", wamid: m.wamid, motivo: triagem.motivo });
+          continue;
+        }
+        anteriores = triagem.anteriores;
+      }
+      cliente = await criarCliente(banco, m);
+      if (!cliente) {
+        resultados.push({ tipo: "ignorada", wamid: m.wamid, motivo: "sem cliente" });
+        continue;
+      }
+      novo = true;
+      await banco.from("contatos_whatsapp").delete().eq("wa_id", m.waId);
     }
-    const { cliente, novo } = achado;
     const cota = cotaDoConsultor(banco, cliente.consultor_id);
 
     const transcrito = m.tipo === "audio" ? await transcrever(m, opcoes.baixar, leitor, cota) : null;
@@ -157,6 +266,7 @@ export async function receberDoWhatsapp(
       continue;
     }
 
+    await trazerDaTriagem(banco, cliente, conversa.id, anteriores);
     const { error: erroMensagem } = await banco.from("mensagens").insert({
       conversa_id: conversa.id,
       cliente_id: cliente.id,
@@ -178,7 +288,8 @@ export async function receberDoWhatsapp(
     await banco.from("clientes").update({ whatsapp_janela_ate: fimDaJanela(m.enviadaEm) }).eq("id", cliente.id);
 
     // Cumprimento sozinho não tem o que ler: não gasta a IA (RN-26).
-    const cumprimento = ehTexto && soCumprimento(texto);
+    // "SAIR" também não tem o que ler: o assistente para e avisa o consultor.
+    const cumprimento = ehTexto && (soCumprimento(texto) || triarPorRegra(texto) === "sair");
     if (cumprimento) await banco.from("conversas").update({ situacao: "sem_novidade" }).eq("id", conversa.id);
     const leitura = ehTexto && !cumprimento ? await lerConversa(banco, conversa.id, { ...leitor, cota }) : null;
     // RN-28: com modelo e ano, a FIPE entra antes da resposta, para o assistente poder dizer o valor.

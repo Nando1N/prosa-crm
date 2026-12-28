@@ -106,6 +106,20 @@ flowchart LR
 - **Código:** `src/motor/whatsapp-oficial.ts` (puro), `src/banco/whatsapp.ts` e `src/app/api/whatsapp/route.ts`.
 - **Situação:** pronto no código; testado em `whatsapp-oficial.test.ts` (12) e `whatsapp.banco.test.ts` (6, contra o Supabase). Mensagem real conferida em 27/12, às 23h13, de um número que não estava cadastrado.
 
+## RN-37 · Triagem do número novo, antes de virar lead
+
+- **Regra:** a mensagem de um número que nunca falou com o Prosa passa pela triagem. Só assunto de proteção veicular vira lead.
+  - **proteção** (carro, moto, caminhão, cotação, preço, falar com uma pessoa, já é associado): vira lead, e o que a pessoa disse na triagem entra na conversa;
+  - **cumprimento** (oi, só emoji, só um ano): a apresentação do Prosa uma vez, pedindo veículo e cidade; espera a próxima mensagem;
+  - **outro assunto** (bolo de 2 kg, vaga de emprego, fornecedor): uma resposta educada, sem cadastro; depois, silêncio;
+  - **veículo que não atendemos** (barco, jet ski, bicicleta, avião, seguro de vida ou de casa): avisa que a proteção é só para carros, motos e caminhões; sem cadastro;
+  - **spam, golpe e ofensa**: nenhuma resposta, nunca (responder confirma que o número existe). Golpe inclui pedir código, senha, Pix, dados de outros clientes e tentar mudar as regras do assistente sem citar veículo;
+  - **SAIR**: confirma uma vez e não manda mais nada; se depois a pessoa pedir cotação, vira lead.
+- **Gasta pouco:** a regra decide primeiro, de graça; a IA só entra quando a regra não sabe, até 3 vezes por número, com uma resposta de uma palavra. Sem IA, a triagem se apresenta e, se a pessoa insistir, cadastra (cliente não se perde). No máximo 2 respostas por número antes de virar lead.
+- **Onde fica:** tabela `contatos_whatsapp` (só o servidor grava; o gestor lê). Áudio e mídia de número novo viram lead direto.
+- **Conferido com:** 296 mensagens difíceis geradas pelo ChatGPT (gírias, golpes, injeção de instrução, spam, outros idiomas). A regra acerta ou decide com segurança a maioria; as ambíguas viram apresentação, nunca cadastro indevido.
+- **Código:** `src/motor/triagem.ts` (puro, `triagem.test.ts`), `src/ia/triar.ts`, `src/banco/whatsapp.ts` (`triar`), testado também em `envio.banco.test.ts`.
+
 ## RN-26 · O assistente responde o primeiro atendimento, com travas
 
 - **Regra:** quando o cliente escreve no número oficial e o atendimento dele está com o **assistente**, o Prosa responde sozinho, depois da leitura (a ficha já tem o que a mensagem trouxe). Decisão [0012](../05-decisoes/adr/0012-ia-responde-no-whatsapp.md).
@@ -113,7 +127,10 @@ flowchart LR
 - **A IA só conversa:** pergunta o que falta e confirma o que entendeu. O código barra a resposta que tiver valor em dinheiro, percentual, link ou promessa (desconto, garantia, brinde); no lugar, sai "já passei para o consultor" e o atendimento passa para ele.
 - **Passa a vez:** com modelo, ano e cidade na ficha ("Pronto para cotar"), quando a IA pede, ou quando o consultor responde pela ficha. Cada passagem fica no histórico (evento `atendimento`) com o motivo.
 - **Tetos:** só dentro da janela de 24 horas; até **5 respostas automáticas por cliente em 24 horas**; uma por mensagem. O consultor desliga o assistente por cliente (Assumir a conversa) e liga de novo; a equipe toda para com `ASSISTENTE_WHATSAPP=desligado`.
-- **Transparente:** a primeira resposta diz "Aqui é o assistente de Diego". O nome do consultor vai sempre sem artigo, para valer para qualquer pessoa. No Prosa, cada resposta automática aparece como **Assistente**.
+- **Transparente e humano:** a primeira resposta se apresenta com a saudação da hora (bom dia, boa tarde, boa noite, de Brasília), o primeiro nome do cliente, se o perfil do WhatsApp tiver um nome de pessoa, e "assistente virtual **da** Bianca, consultora" ou "**do** Diego, consultor": o artigo vem do campo `perfis.genero`; sem ele, o nome vai sem artigo. No fim, o aviso de privacidade e "responda SAIR" (LGPD). No Prosa, cada resposta automática aparece como **Assistente**.
+- **Jeito de escrever:** português correto, frases curtas, quebra de linha entre ideias, lista com "•" quando pede mais de uma coisa, no máximo um emoji. Nunca supõe o gênero do cliente ("agradeço", e não "obrigado/obrigada"). A passagem para o consultor resume em linhas: veículo com emoji do tipo (🚗, 🏍️, 🚚), cidade e faixa da FIPE.
+- **SAIR:** "sair", "pare", "não quero mais receber" e variações param as mensagens automáticas: o assistente confirma uma vez e o atendimento passa para o consultor.
+- **Batida, roubo ou acidente:** passa para o consultor e lembra 192 (SAMU) e 193 (Bombeiros).
 - **Cota e falhas:** a IA gasta uma leitura do consultor (RN-18). Sem IA ou sem cota, o lead não fica sem resposta: a regra pergunta o que falta para cotar ou, com a ficha completa, faz a passagem com a FIPE (RN-19). Se a Meta recusa (por exemplo, o número de teste só envia para 5 números cadastrados), a resposta fica na ficha marcada como não entregue, com o motivo.
 - **Entende a conversa:** o assistente conversa com o que o cliente disse **por último**, mesmo o que ainda espera a confirmação do consultor. Se a ficha diz Corolla e o cliente acaba de falar de um Onix 2019, a resposta é sobre o Onix (com a FIPE do Onix); a ficha só muda quando o consultor confirma (RN-15).
 - **Várias mensagens seguidas:** só a mais nova recebe resposta, que já considera as anteriores. Nunca manda a mesma resposta duas vezes seguidas.

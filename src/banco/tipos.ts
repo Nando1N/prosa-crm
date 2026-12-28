@@ -29,6 +29,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"contatos_whatsapp": {
+                  Row: {
+                    "mensagens": NonNullable<Json>,"motivo": string | null,"nome": string | null,"primeira_em": string,"recebidas": number,"respostas": number,"situacao": string,"triagens_com_ia": number,"ultima_em": string,"wa_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "mensagens"?: NonNullable<Json>,"motivo"?: string | null,"nome"?: string | null,"primeira_em"?: string,"recebidas"?: number,"respostas"?: number,"situacao"?: string,"triagens_com_ia"?: number,"ultima_em"?: string,"wa_id": string
+                  }
+                  Update: {
+                    "mensagens"?: NonNullable<Json>,"motivo"?: string | null,"nome"?: string | null,"primeira_em"?: string,"recebidas"?: number,"respostas"?: number,"situacao"?: string,"triagens_com_ia"?: number,"ultima_em"?: string,"wa_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"conversas": {
                   Row: {
                     "autor_id": string,"cliente_id": string,"criada_em": string,"id": string,"origem": string,"situacao": string,"texto": string
@@ -201,14 +215,14 @@ isOneToOne: false
                   ]
                 },"perfis": {
                   Row: {
-                    "ativo": boolean,"criado_em": string,"id": string,"nome": string,"papel": string,"whatsapp": string | null
+                    "ativo": boolean,"criado_em": string,"genero": string | null,"id": string,"nome": string,"papel": string,"whatsapp": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "ativo"?: boolean,"criado_em"?: string,"id": string,"nome": string,"papel": string,"whatsapp"?: string | null
+                    "ativo"?: boolean,"criado_em"?: string,"genero"?: string | null,"id": string,"nome": string,"papel": string,"whatsapp"?: string | null
                   }
                   Update: {
-                    "ativo"?: boolean,"criado_em"?: string,"id"?: string,"nome"?: string,"papel"?: string,"whatsapp"?: string | null
+                    "ativo"?: boolean,"criado_em"?: string,"genero"?: string | null,"id"?: string,"nome"?: string,"papel"?: string,"whatsapp"?: string | null
                   }
                   Relationships: [
                     

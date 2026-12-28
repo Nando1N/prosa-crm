@@ -74,7 +74,7 @@ describe("RN-28: valor FIPE", () => {
   it("Corolla 2022 sem a marca: acha a Toyota, as versões de gasolina e flex sem o Cross, e dá a faixa", async () => {
     await limparCache();
     const r = await consultarFipe(servidor, { marca: null, modelo: "Corolla", ano: 2022 }, fipeGravada());
-    expect(r).toEqual({ tipo: "achou", faixa: { minimo: 112300, maximo: 141500, versoes: 3, referencia: "dezembro de 2026", descricao: null } });
+    expect(r).toEqual({ tipo: "achou", faixa: { minimo: 112300, maximo: 141500, versoes: 3, referencia: "dezembro de 2026", descricao: null }, veiculo: "carro" });
   });
 
   it("a segunda consulta vem do cache, sem chamar a FIPE", async () => {

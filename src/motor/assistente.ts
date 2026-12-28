@@ -7,7 +7,7 @@
 /** Até 5 respostas automáticas por cliente em 24 horas. */
 export const TETO_AUTOMATICAS_24H = 5;
 /** Mensagem curta no WhatsApp. */
-export const TAMANHO_MAXIMO_RESPOSTA = 600;
+export const TAMANHO_MAXIMO_RESPOSTA = 700;
 
 export type FichaDoAssistente = {
   nome: string;
@@ -35,6 +35,30 @@ export function primeiroNome(nome: string): string {
   return nome.trim().split(/\s+/)[0] ?? nome;
 }
 
+/** Como o consultor quer ser tratado: "a Bianca", "o Diego". Sem o dado, sem artigo. */
+export type Genero = "feminino" | "masculino" | null;
+export type Consultor = { nome: string; genero: Genero };
+
+/** "a Bianca", "o Diego" ou só "Bianca". */
+export function oConsultor(c: Consultor): string {
+  const nome = primeiroNome(c.nome);
+  return c.genero === "feminino" ? `a ${nome}` : c.genero === "masculino" ? `o ${nome}` : nome;
+}
+/** "da Bianca", "do Diego"; sem o dado, "de Bianca". */
+export function doConsultor(c: Consultor): string {
+  const nome = primeiroNome(c.nome);
+  return c.genero === "feminino" ? `da ${nome}` : c.genero === "masculino" ? `do ${nome}` : `de ${nome}`;
+}
+const maiuscula = (s: string) => s.charAt(0).toLocaleUpperCase("pt-BR") + s.slice(1);
+
+/** Bom dia, boa tarde ou boa noite, pela hora de Brasília. */
+export function saudacaoDaHora(agora: Date): string {
+  const hora = Number(new Intl.DateTimeFormat("pt-BR", { hour: "numeric", hourCycle: "h23", timeZone: "America/Sao_Paulo" }).format(agora));
+  if (hora >= 5 && hora < 12) return "Bom dia";
+  if (hora >= 12 && hora < 18) return "Boa tarde";
+  return "Boa noite";
+}
+
 /** O que falta para o consultor conseguir cotar. */
 export function oQueFalta(f: FichaDoAssistente): ("modelo" | "ano" | "cidade")[] {
   const falta: ("modelo" | "ano" | "cidade")[] = [];
@@ -45,37 +69,55 @@ export function oQueFalta(f: FichaDoAssistente): ("modelo" | "ano" | "cidade")[]
 }
 
 const PERGUNTA_DO_QUE_FALTA: Record<"modelo" | "ano" | "cidade", string> = {
-  modelo: "qual é o carro (marca e modelo)",
-  ano: "o ano",
-  cidade: "em que cidade você mora",
+  modelo: "o veículo (marca e modelo)",
+  ano: "o ano do veículo",
+  cidade: "a cidade onde você mora",
 };
 
-/** Pergunta só o que falta, numa frase. */
+/** Pergunta só o que falta: uma coisa numa frase; várias, em lista. */
 export function perguntarOQueFalta(falta: ("modelo" | "ano" | "cidade")[]): string | null {
   if (falta.length === 0) return null;
-  const partes = falta.map((f) => PERGUNTA_DO_QUE_FALTA[f]);
-  const lista = partes.length === 1 ? partes[0] : `${partes.slice(0, -1).join(", ")} e ${partes.at(-1)}`;
-  return `Pra adiantar a sua cotação, me conta ${lista}?`;
+  if (falta.length === 1) return `Pra eu adiantar a sua cotação, me conta ${PERGUNTA_DO_QUE_FALTA[falta[0]!]}?`;
+  return `Pra eu adiantar a sua cotação, me conta:\n${falta.map((f) => `• ${PERGUNTA_DO_QUE_FALTA[f]}`).join("\n")}`;
 }
 
-const PEDE_PESSOA = /\b(atendente|humano|pessoa de verdade|falar com (alguem|uma pessoa|o consultor|voce mesmo)|robo)\b/;
-const RECLAMACAO = /\b(reclama|absurdo|procon|golpe|enganad|palhacada|cancelar)\w*/;
-const SINISTRO = /\b(bati|batida|acidente|sinistro|roubad|furtad|guincho|colisao)\w*/;
-const SO_CUMPRIMENTO = /^((oi+|ola|opa|e ai|eai|bom dia|boa tarde|boa noite|tudo bem|td bem|tudo bom)[\s!.,?]*)+$/;
+/** Aviso de privacidade da primeira mensagem (LGPD) e o jeito de parar. */
+export const RODAPE_DA_PRIMEIRA = "🔒 Seus dados são usados só para a sua cotação. Se não quiser mais mensagens automáticas, é só responder SAIR.";
+export const TEXTO_SAIU = "Tudo bem, não vou mais te mandar mensagens automáticas. 👍\nSe precisar de algo, é só escrever por aqui.";
+
+const PEDE_PESSOA = /\b(atendente|humano|pessoa de verdade|falar com (alguem|uma pessoa|o consultor|a consultora|voce mesmo|gente)|robo|bot)\b/;
+const RECLAMACAO = /\b(reclama|absurdo|procon|golpe|enganad|palhacada|cancelar|processar|advogado)\w*/;
+const SINISTRO = /\b(bati|batida|bateram|acidente|sinistro|roubad|roubaram|furtad|furtaram|guincho|colisao|capotei|atropel|alagad|incendi|pegou fogo)\w*/;
+/** Pedido para parar as mensagens automáticas (LGPD), nas formas que as pessoas escrevem. */
+const SAIR_SOZINHO = /^(sair|sai|parar|pare|stop|chega|descadastrar|unsubscribe|cancelar mensagens)[\s!.]*$/;
+const SAIR_FRASE =
+  /\b(nao quero (mais )?(receber|mensage?ns?|contato|nada)|para(r)? de me (mandar|chamar|enviar|mandar mensage?m)|parem de (me )?(mandar|chamar|enviar)|nao (me )?(chama|chame|mande|mandem|envie|enviem|manda)\w*( \w+){0,3} (mais|nunca)|nunca mais (me )?(chama|mande|manda)|me tira (da lista|daqui|desse? (numero|lista))|cancel\w* (minha inscricao|meu contato|as mensagens)|bloque\w* meu numero|stop messag\w*|please stop|no quiero recibir)/;
+export function pedeParaSair(texto: string): boolean {
+  const t = sem(texto).replace(/\s+/g, " ");
+  return SAIR_SOZINHO.test(t) || SAIR_FRASE.test(t);
+}
+const SO_CUMPRIMENTO = /^((oi+|ola|opa|e ai|eai|bom dia|boa tarde|boa noite|tudo bem|td bem|tudo bom|tudo certo|salve)[\s!.,?]*)+$/;
 
 /**
  * Regra antes da IA: o que dá para responder de graça e o que precisa de uma
  * pessoa. Devolve null quando a regra não entende, e a IA entra.
  */
-export function regraAntesDaIa(texto: string, f: FichaDoAssistente, consultor: string): DecisaoDaRegra {
-  const t = sem(texto);
-  const quem = primeiroNome(consultor);
-  if (PEDE_PESSOA.test(t)) return { tipo: "passar", motivo: "Pediu para falar com uma pessoa.", texto: `Claro! Já avisei ${quem}, que continua com você por aqui.` };
-  if (RECLAMACAO.test(t)) return { tipo: "passar", motivo: "Mensagem com reclamação.", texto: `Entendi. Já chamei ${quem} para cuidar disso com você pessoalmente.` };
-  if (SINISTRO.test(t)) return { tipo: "passar", motivo: "Falou de batida, roubo ou sinistro.", texto: `Sinto muito! Já avisei ${quem}, que vai te orientar sobre isso agora.` };
+export function regraAntesDaIa(texto: string, f: FichaDoAssistente, consultor: Consultor, agora: Date = new Date()): DecisaoDaRegra {
+  const t = sem(texto).replace(/\s+/g, " ");
+  const quem = oConsultor(consultor);
+  if (pedeParaSair(texto)) return { tipo: "passar", motivo: "Pediu para não receber mensagens automáticas.", texto: TEXTO_SAIU };
+  if (PEDE_PESSOA.test(t)) return { tipo: "passar", motivo: "Pediu para falar com uma pessoa.", texto: `Claro! Já avisei ${quem}, que continua o atendimento com você por aqui. 🙂` };
+  if (SINISTRO.test(t)) {
+    return {
+      tipo: "passar",
+      motivo: "Falou de batida, roubo ou sinistro.",
+      texto: `Sinto muito! 🙏 Já avisei ${quem}, que vai te orientar agora.\n\nSe alguém se machucou, ligue 192 (SAMU) ou 193 (Bombeiros).`,
+    };
+  }
+  if (RECLAMACAO.test(t)) return { tipo: "passar", motivo: "Mensagem com reclamação.", texto: `Sinto muito por isso. 🙏\nJá chamei ${quem} para resolver com você pessoalmente.` };
   if (SO_CUMPRIMENTO.test(t)) {
     const pergunta = perguntarOQueFalta(oQueFalta(f)) ?? "Em que posso te ajudar?";
-    return { tipo: "responder", texto: `Oi! Tudo bem? ${pergunta}` };
+    return { tipo: "responder", texto: `${saudacaoDaHora(agora)}! 😊\n\n${pergunta}` };
   }
   return null;
 }
@@ -112,12 +154,19 @@ export function podeResponderSozinho(s: SituacaoDoAtendimento): { ok: true } | {
   return { ok: true };
 }
 
-/** RN-26: a primeira resposta automática diz quem fala. */
-export function comApresentacao(texto: string, consultor: string, primeira: boolean): string {
+/** A apresentação da primeira mensagem: saudação da hora, nome do cliente e de quem é o assistente. */
+export function apresentacao(consultor: Consultor, nomeDoCliente: string | null, agora: Date): string {
+  const papel = consultor.genero === "feminino" ? ", consultora de proteção veicular" : consultor.genero === "masculino" ? ", consultor de proteção veicular" : ", da proteção veicular";
+  return `${saudacaoDaHora(agora)}${nomeDoCliente ? `, ${nomeDoCliente}` : ""}! 😊\nAqui é o assistente virtual ${doConsultor(consultor)}${papel}.`;
+}
+
+const CUMPRIMENTO_NO_COMECO = /^(oi+|olá|ola|opa|bom dia|boa tarde|boa noite)\b[^.!?\n]*[.!?]*\s*(tudo bem\??\s*)?(😊|🙂|👋)?\s*/i;
+
+/** RN-26: a primeira resposta automática diz quem fala e como parar; as outras vão direto. */
+export function comApresentacao(texto: string, consultor: Consultor, primeira: boolean, nomeDoCliente: string | null = null, agora: Date = new Date()): string {
   if (!primeira) return texto;
-  const quem = primeiroNome(consultor);
-  const semOi = texto.replace(/^(oi|olá|ola)[!,.]?\s*(tudo bem\??)?\s*/i, "");
-  return `Oi! Aqui é o assistente de ${quem}, da proteção veicular. ${semOi}`.trim();
+  const corpo = texto.replace(CUMPRIMENTO_NO_COMECO, "").trim();
+  return [apresentacao(consultor, nomeDoCliente, agora), corpo, RODAPE_DA_PRIMEIRA].filter(Boolean).join("\n\n");
 }
 
 /** Com modelo, ano e cidade, o consultor já consegue cotar: o assistente passa a vez. */
@@ -125,20 +174,47 @@ export function prontoParaCotar(f: FichaDoAssistente): boolean {
   return oQueFalta(f).length === 0;
 }
 
+export type TipoDeVeiculo = "carro" | "moto" | "caminhao";
+
+const MOTO = /\b(moto|motocicleta|scooter|yamaha|kawasaki|dafra|shineray|harley|triumph|ducati|ktm|royal enfield|haojue|cg ?\d{3}|biz|pop ?1\d0|fazer|xre|fluo|nmax|xmax|neo|lander|crosser|factor|titan|fan ?1\d0|bros|cb ?\d{3}|pcx|elite|lead|burgman|ninja|z ?\d{3,4}|mt[- ]?0\d|r[13]|xj6|hornet|tenere|crf|xtz)\b/;
+const CAMINHAO = /\b(caminhao|truck|scania|volvo fh|iveco|daily|accelo|atego|axor|actros|constellation|delivery|cargo|vm ?\d{3}|fh ?\d{3}|bitruck|carreta|cavalo mecanico)\b/;
+
+/** Pelo nome, o tipo do veículo: decide a primeira tabela da FIPE e o emoji. */
+export function tipoDoVeiculo(marca: string | null, modelo: string | null): TipoDeVeiculo {
+  const t = sem(`${marca ?? ""} ${modelo ?? ""}`);
+  if (CAMINHAO.test(t)) return "caminhao";
+  if (MOTO.test(t)) return "moto";
+  return "carro";
+}
+const EMOJI_DO_VEICULO: Record<TipoDeVeiculo, string> = { carro: "🚗", moto: "🏍️", caminhao: "🚚" };
+
 /**
- * RN-28: quando passa para o consultor cotar, o assistente diz o valor FIPE.
- * O número vem da FIPE (código), nunca da IA.
+ * RN-28: quando passa para o consultor cotar, o assistente resume o que anotou,
+ * em linhas, com o valor FIPE. O número vem da FIPE (código), nunca da IA.
  */
 export function textoDePassagemComFipe(
-  carro: string,
-  fipe: { minimo: number; maximo: number; referencia: string } | null,
-  consultor: string,
+  ficha: FichaDoAssistente,
+  fipe: { minimo: number; maximo: number; referencia: string; tipo?: TipoDeVeiculo } | null,
+  consultor: Consultor,
+  nomeDoCliente: string | null = null,
 ): string {
-  const quem = primeiroNome(consultor);
-  if (!fipe) return `Anotei tudo! ${quem} já te manda a cotação certinha.`;
+  const tipo = fipe?.tipo ?? tipoDoVeiculo(ficha.veiculoMarca, ficha.veiculoModelo);
+  const veiculo = [ficha.veiculoMarca && !sem(ficha.veiculoModelo ?? "").startsWith(sem(ficha.veiculoMarca)) ? ficha.veiculoMarca : null, ficha.veiculoModelo, ficha.veiculoAno]
+    .filter(Boolean)
+    .join(" ");
   const real = (n: number) => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 }).format(n);
-  const valor = fipe.minimo === fipe.maximo ? `vale ${real(fipe.minimo)}` : `vale de ${real(fipe.minimo)} a ${real(fipe.maximo)}, conforme a versão`;
-  return `Anotei tudo! Pela tabela FIPE de ${fipe.referencia}, o seu ${carro} ${valor}. ${quem} já te manda a cotação certinha.`;
+  const linhas = [`${EMOJI_DO_VEICULO[tipo]} ${veiculo}`];
+  if (ficha.cidade) linhas.push(`📍 ${ficha.cidade}${ficha.uf ? `/${ficha.uf}` : ""}`);
+  if (fipe) {
+    const valor = fipe.minimo === fipe.maximo ? real(fipe.minimo) : `de ${real(fipe.minimo)} a ${real(fipe.maximo)}, conforme a versão`;
+    linhas.push(`📊 Tabela FIPE (${fipe.referencia.trim()}): ${valor}`);
+  }
+  return `Perfeito${nomeDoCliente ? `, ${nomeDoCliente}` : ""}! Já anotei tudo ✅\n\n${linhas.join("\n")}\n\n${maiuscula(oConsultor(consultor))} vai montar a sua cotação e te responde por aqui em breve.`;
+}
+
+/** Quando a resposta da IA é barrada, quem assume é o consultor. */
+export function textoDeBarrada(consultor: Consultor): string {
+  return `Vou passar para ${oConsultor(consultor)}, que te responde com todos os detalhes. 🙂`;
 }
 
 /** Cumprimento sozinho ("oi", "bom dia!"): não tem o que ler, então não gasta a IA. */

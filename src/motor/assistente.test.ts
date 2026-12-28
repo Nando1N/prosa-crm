@@ -3,27 +3,47 @@ import { comApresentacao, CORTE_DA_MENSAGEM, fichaComPendentes, HISTORICO_MAXIMO
 
 const vazia = { nome: "Rafael", veiculoMarca: null, veiculoModelo: null, veiculoAno: null, cidade: null, uf: null };
 const completa = { ...vazia, veiculoMarca: "Toyota", veiculoModelo: "Corolla", veiculoAno: 2022, cidade: "Ribeirão Preto", uf: "SP" };
+const diego = { nome: "Diego Martins", genero: "masculino" as const };
+const bianca = { nome: "Bianca Lopes", genero: "feminino" as const };
+const semGenero = { nome: "Sam Rocha", genero: null };
+// 15h em Brasília (18h UTC): boa tarde.
+const tarde = new Date("2026-12-28T18:00:00Z");
 
 describe("RN-26 · regra antes da IA", () => {
-  it("cumprimento sozinho é respondido pela regra, perguntando o que falta", () => {
-    const r = regraAntesDaIa("Oi, boa tarde!", vazia, "Diego Martins");
-    expect(r).toEqual({ tipo: "responder", texto: "Oi! Tudo bem? Pra adiantar a sua cotação, me conta qual é o carro (marca e modelo), o ano e em que cidade você mora?" });
+  it("cumprimento sozinho é respondido pela regra, com a saudação da hora e o que falta em lista", () => {
+    const r = regraAntesDaIa("Oi, boa tarde!", vazia, diego, tarde);
+    expect(r).toEqual({
+      tipo: "responder",
+      texto: "Boa tarde! 😊\n\nPra eu adiantar a sua cotação, me conta:\n• o veículo (marca e modelo)\n• o ano do veículo\n• a cidade onde você mora",
+    });
   });
 
-  it("pedir uma pessoa passa para o consultor", () => {
-    const r = regraAntesDaIa("quero falar com um atendente", vazia, "Diego Martins");
+  it("pedir uma pessoa passa para o consultor, com o artigo certo", () => {
+    const r = regraAntesDaIa("quero falar com um atendente", vazia, bianca);
     expect(r?.tipo).toBe("passar");
     expect(r && "motivo" in r && r.motivo).toContain("pessoa");
-    expect(r?.texto).toContain("Diego");
+    expect(r?.texto).toContain("Já avisei a Bianca");
+    expect(regraAntesDaIa("é robô?", vazia, diego)?.texto).toContain("o Diego");
+    expect(regraAntesDaIa("quero falar com uma pessoa", vazia, semGenero)?.texto).toContain("avisei Sam,");
   });
 
-  it("reclamação e sinistro passam para o consultor", () => {
-    expect(regraAntesDaIa("isso é um absurdo", vazia, "Diego")?.tipo).toBe("passar");
-    expect(regraAntesDaIa("bati o carro ontem, e agora?", vazia, "Diego")?.tipo).toBe("passar");
+  it("reclamação e sinistro passam para o consultor; sinistro lembra 192 e 193", () => {
+    expect(regraAntesDaIa("isso é um absurdo", vazia, diego)?.tipo).toBe("passar");
+    const batida = regraAntesDaIa("bati o carro ontem, e agora?", vazia, diego);
+    expect(batida?.tipo).toBe("passar");
+    expect(batida?.texto).toContain("192");
+    expect(batida?.texto).toContain("193");
+  });
+
+  it("SAIR para as mensagens automáticas e avisa o consultor", () => {
+    const r = regraAntesDaIa("SAIR", vazia, diego);
+    expect(r?.tipo).toBe("passar");
+    expect(r?.texto).toContain("não vou mais te mandar mensagens automáticas");
+    expect(regraAntesDaIa("não quero mais receber", vazia, diego)?.tipo).toBe("passar");
   });
 
   it("pergunta de verdade fica para a IA", () => {
-    expect(regraAntesDaIa("Quanto fica pra um Corolla 2022?", vazia, "Diego")).toBeNull();
+    expect(regraAntesDaIa("Quanto fica pra um Corolla 2022?", vazia, diego)).toBeNull();
   });
 });
 
@@ -31,7 +51,8 @@ describe("RN-26 · o que falta para cotar", () => {
   it("lista só o que falta", () => {
     expect(oQueFalta(vazia)).toEqual(["modelo", "ano", "cidade"]);
     expect(oQueFalta({ ...completa, cidade: null })).toEqual(["cidade"]);
-    expect(perguntarOQueFalta(["cidade"])).toBe("Pra adiantar a sua cotação, me conta em que cidade você mora?");
+    expect(perguntarOQueFalta(["cidade"])).toBe("Pra eu adiantar a sua cotação, me conta a cidade onde você mora?");
+    expect(perguntarOQueFalta(["ano", "cidade"])).toBe("Pra eu adiantar a sua cotação, me conta:\n• o ano do veículo\n• a cidade onde você mora");
     expect(perguntarOQueFalta([])).toBeNull();
   });
 
@@ -64,7 +85,7 @@ describe("RN-26 · filtro do que a IA escreve", () => {
 
   it("barra resposta vazia ou longa demais", () => {
     expect(saidaSegura("   ").ok).toBe(false);
-    expect(saidaSegura("a".repeat(601)).ok).toBe(false);
+    expect(saidaSegura("a".repeat(701)).ok).toBe(false);
   });
 });
 
@@ -90,19 +111,39 @@ describe("RN-26 · tetos", () => {
 });
 
 describe("RN-26 · apresentação", () => {
-  it("a primeira resposta diz que é o assistente do consultor", () => {
-    expect(comApresentacao("Oi! Tudo bem? Qual é o carro?", "Diego Martins", true)).toBe("Oi! Aqui é o assistente de Diego, da proteção veicular. Qual é o carro?");
-    expect(comApresentacao("Qual é o carro?", "Diego Martins", false)).toBe("Qual é o carro?");
+  it("a primeira resposta se apresenta como assistente virtual do consultor, com a hora, o nome e o aviso de privacidade", () => {
+    const texto = comApresentacao("Oi! Tudo bem? Qual é o ano da moto?", bianca, true, "Nando", tarde);
+    expect(texto).toBe(
+      "Boa tarde, Nando! 😊\nAqui é o assistente virtual da Bianca, consultora de proteção veicular.\n\nQual é o ano da moto?\n\n🔒 Seus dados são usados só para a sua cotação. Se não quiser mais mensagens automáticas, é só responder SAIR.",
+    );
+    expect(comApresentacao("Qual é o carro?", diego, true, null, new Date("2026-12-28T11:00:00Z"))).toContain("Bom dia! 😊\nAqui é o assistente virtual do Diego, consultor de proteção veicular.");
+    expect(comApresentacao("Qual é o carro?", semGenero, true, null, new Date("2026-12-29T01:00:00Z"))).toContain("Boa noite! 😊\nAqui é o assistente virtual de Sam, da proteção veicular.");
+    expect(comApresentacao("Qual é o carro?", diego, false)).toBe("Qual é o carro?");
   });
 });
 
 describe("RN-28 · passagem com o valor FIPE", () => {
-  it("diz a faixa da FIPE com a referência; sem FIPE, só passa", async () => {
+  it("resume em linhas, com emoji do tipo de veículo, a cidade e a faixa da FIPE", async () => {
     const { textoDePassagemComFipe } = await import("./assistente");
-    expect(textoDePassagemComFipe("Corolla 2022", { minimo: 129077, maximo: 129077, referencia: "dezembro de 2026" }, "Diego Martins").replace(/\s/g, " ")).toBe(
-      "Anotei tudo! Pela tabela FIPE de dezembro de 2026, o seu Corolla 2022 vale R$ 129.077. Diego já te manda a cotação certinha.",
+    const moto = { ...vazia, veiculoMarca: "Yamaha", veiculoModelo: "Fluo 125 ABS", veiculoAno: 2024, cidade: "Osasco", uf: "SP" };
+    expect(textoDePassagemComFipe(moto, { minimo: 15400, maximo: 15400, referencia: "dezembro de 2026 " }, bianca, "Nando").replace(/\u00a0/g, " ")).toBe(
+      "Perfeito, Nando! Já anotei tudo ✅\n\n🏍️ Yamaha Fluo 125 ABS 2024\n📍 Osasco/SP\n📊 Tabela FIPE (dezembro de 2026): R$ 15.400\n\nA Bianca vai montar a sua cotação e te responde por aqui em breve.",
     );
-    expect(textoDePassagemComFipe("Onix 2019", null, "Diego")).toBe("Anotei tudo! Diego já te manda a cotação certinha.");
+    const carro = textoDePassagemComFipe({ ...completa, veiculoModelo: "Toyota Corolla" }, { minimo: 120000, maximo: 130000, referencia: "dezembro de 2026" }, diego);
+    expect(carro).toContain("🚗 Toyota Corolla 2022");
+    expect(carro.replace(/\u00a0/g, " ")).toContain("de R$ 120.000 a R$ 130.000, conforme a versão");
+    expect(carro).toContain("O Diego vai montar");
+    const semFipe = textoDePassagemComFipe({ ...completa, veiculoMarca: "Scania", veiculoModelo: "R 450" }, null, diego);
+    expect(semFipe).not.toContain("FIPE");
+  });
+
+  it("reconhece moto e caminhão pelo nome", async () => {
+    const { tipoDoVeiculo } = await import("./assistente");
+    expect(tipoDoVeiculo("Honda", "CG 160 Fan")).toBe("moto");
+    expect(tipoDoVeiculo(null, "Biz 125")).toBe("moto");
+    expect(tipoDoVeiculo("Volkswagen", "Constellation 24.280")).toBe("caminhao");
+    expect(tipoDoVeiculo("Honda", "Civic")).toBe("carro");
+    expect(tipoDoVeiculo("Fiat", "Strada")).toBe("carro");
   });
 });
 
