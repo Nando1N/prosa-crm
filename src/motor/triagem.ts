@@ -173,3 +173,16 @@ export function textoDaTriagem(
   }
   return `${comeco}Por enquanto, a proteção é só para carros, motos e caminhões, então esse eu não consigo atender. 🙂\n\nSe quiser proteger um desses, é só me contar o modelo, o ano e a sua cidade.`;
 }
+
+/**
+ * LGPD: quem escreve "apagar meus dados" no WhatsApp tem o cadastro e as conversas
+ * apagados na hora, sem depender de ninguém, e recebe a confirmação.
+ */
+export function pedeParaApagar(texto: string): boolean {
+  const t = texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  return /\b(apag|exclu|delet|remov|esquec)\w*\b.{0,30}\b(meus dados|meu cadastro|meu numero|meu telefone|minhas informacoes|meus registros|minhas conversas)\b/.test(t) || /^\s*lgpd\s*$/.test(t);
+}
+
+export function textoDeApagado(nome: string | null): string {
+  return `Pronto${nome ? `, ${nome}` : ""}: apagamos o seu cadastro e as conversas com o Prosa. 🙂\nSe um dia quiser uma cotação, é só escrever por aqui.`;
+}
