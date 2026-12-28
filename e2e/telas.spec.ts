@@ -57,6 +57,20 @@ for (const [papel, perfil] of Object.entries(PERFIS)) {
       await page.locator(".lista-clientes a").first().click();
       await page.waitForURL(/\/clientes\/[0-9a-f-]{36}$/);
       for (const largura of LARGURAS) await conferir(page, largura);
+      // As abas: setas trocam, o endereço guarda a aba, e cada aba passa no axe.
+      const abas = page.getByRole("tablist", { name: "Partes da ficha" });
+      await abas.getByRole("tab").first().click();
+      await page.keyboard.press("ArrowRight");
+      await expect(abas.getByRole("tab", { name: "Conversa" })).toHaveAttribute("aria-selected", "true");
+      await expect(abas.getByRole("tab", { name: "Conversa" })).toBeFocused();
+      await expect(page).toHaveURL(/#conversa$/);
+      await expect(page.getByRole("heading", { name: "Trazer conversa do WhatsApp" })).toBeVisible();
+      await conferir(page, 390);
+      await page.keyboard.press("End");
+      await expect(page.getByRole("heading", { name: "Histórico", exact: true })).toBeVisible();
+      await conferir(page, 390);
+      await page.reload();
+      await expect(abas.getByRole("tab", { name: /Histórico/ })).toHaveAttribute("aria-selected", "true");
     });
   });
 }
