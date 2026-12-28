@@ -52,10 +52,9 @@ async function DesempenhoDaPessoa({ pessoa, escolhido, hoje }: { pessoa: { id: s
 export default async function PessoaDoTime({ params, searchParams }: PageProps<"/pessoas/[id]">) {
   const gestor = await exigirGestor();
   const [{ id }, parametros, banco] = await Promise.all([params, searchParams, bancoDoUsuario()]);
-  const pessoas = await carregarPessoas(banco);
+  const [pessoas, email] = await Promise.all([carregarPessoas(banco), emailDe(id)]);
   const pessoa = pessoas.find((p) => p.id === id);
   if (!pessoa) notFound();
-  const email = await emailDe(id);
   const demonstracao = eContaDeDemonstracao(email);
   const souEu = id === gestor.id;
   const hoje = hojeEmSaoPaulo();
