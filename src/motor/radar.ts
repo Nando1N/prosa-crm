@@ -21,9 +21,18 @@ function plural(n: number, um: string, varios: string): string {
   return n === 1 ? `1 ${um}` : `${n} ${varios}`;
 }
 
+const TRATAMENTOS = new Set(["dona", "seu", "sr", "sr.", "sra", "sra.", "dr", "dr.", "dra", "dra."]);
+
+/** O nome pelo qual se chama a pessoa: "Juliana", ou "Dona Cida" quando há tratamento. */
+export function nomeDeChamar(nome: string): string {
+  const partes = nome.trim().split(/\s+/);
+  const [primeiro = "", segundo] = partes;
+  return TRATAMENTOS.has(primeiro.toLowerCase()) && segundo ? `${primeiro} ${segundo}` : primeiro;
+}
+
 /** "Juliana", "Juliana e Marcos", "Juliana, Marcos e mais 2". */
 export function listarNomes(nomes: string[]): string {
-  const primeiros = nomes.map((n) => n.trim().split(/\s+/)[0] ?? n);
+  const primeiros = nomes.map(nomeDeChamar);
   if (primeiros.length <= 1) return primeiros.join("");
   if (primeiros.length === 2) return `${primeiros[0]} e ${primeiros[1]}`;
   return `${primeiros[0]}, ${primeiros[1]} e mais ${primeiros.length - 2}`;

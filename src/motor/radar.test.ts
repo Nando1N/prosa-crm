@@ -56,6 +56,7 @@ describe("RN-24: o Radar pessoal", () => {
     expect(listarNomes(["Ana Souza"])).toBe("Ana");
     expect(listarNomes(["Ana Souza", "Bia"])).toBe("Ana e Bia");
     expect(listarNomes(["Ana", "Bia", "Caio", "Davi"])).toBe("Ana, Bia e mais 2");
+    expect(listarNomes(["Dona Cida Ferreira", "Seu Jorge"])).toBe("Dona Cida e Seu Jorge");
   });
 });
 
