@@ -66,3 +66,9 @@ Quem vê e quem muda o quê. Tudo aqui é garantido **no banco** (RLS), além do
 - **Comportamento:** as faixas novas entram antes de as antigas saírem, para a cotação nunca ficar sem tabela. A RLS confere de novo.
 - **Ligações:** a tela só afirma o que o sistema sabe: se o WhatsApp e a IA estão configurados, quando chegou o último aviso da Meta e quantas leituras cada um usou hoje.
 - **Testes:** `src/motor/tabela-de-precos.test.ts` e `e2e/pessoas.spec.ts`.
+
+## RN-38 · Conversas com o Prosa
+
+- Cada pessoa lê e grava só as próprias conversas com o Prosa (`conversas_do_prosa`); o gestor lê as de todos, em `/pergunte/auditoria`. Ninguém edita nem apaga.
+- O que o Prosa responde passa pela RLS de quem pergunta: o consultor só recebe números e listas dos próprios clientes, e o ranking do time é só do gestor.
+- Cadastrar cliente, pelo chat ou pelo print, é do consultor.

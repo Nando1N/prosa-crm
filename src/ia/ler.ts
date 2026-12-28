@@ -21,7 +21,7 @@ export const TEMPO_MAXIMO_MS = 20_000;
 
 export type Chamar = (modelo: string, pedido: Pedido, sinal: AbortSignal) => Promise<string>;
 
-export type Pedido = { instrucoes: string; texto: string; esquema: object; audio?: { base64: string; tipo: string } };
+export type Pedido = { instrucoes: string; texto: string; esquema: object; audio?: { base64: string; tipo: string }; imagens?: { base64: string; tipo: string }[] };
 
 /** Erro com o código HTTP que o provedor devolveu. */
 export class ErroDoProvedor extends Error {

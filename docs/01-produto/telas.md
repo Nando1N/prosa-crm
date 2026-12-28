@@ -27,7 +27,9 @@ Todas funcionam de 320 px a monitor largo, com teclado, em tema claro e escuro. 
 | Pessoa | `/pessoas/[id]` | gestor | O painel daquela pessoa (mesmos filtros), dados, passar a carteira, gerar senha nova, desativar e reativar (RN-35) | H22, H23 | conferido no app; e2e |
 | Meu perfil | `/perfil` | todos | Nome, WhatsApp, tema (do aparelho, claro, escuro), senha e Sair (RN-35). Abre pelas iniciais | — | conferido no app; e2e |
 | Ajustes | `/ajustes` | gestor | Tabela de preços da cotação e situação do WhatsApp e da IA (RN-36) | — | conferido no app; e2e |
-| Pergunte ao Prosa | `/pergunte` | todos | Chat interno: perguntas de número (o gestor sobre o time, o consultor sobre a carteira), como está um cliente, contar o que aconteceu (vira leitura) e cadastrar cliente novo. Sugestões na primeira tela; respostas com links para as fichas (RN-38) | — | conferido no app (gestor e consultor, com o Gemini real) |
+| Pergunte ao Prosa | `/pergunte` | todos | Chat interno: perguntas de número (o gestor sobre o time, o consultor sobre a carteira), como está um cliente, contar o que aconteceu (vira leitura) e cadastrar cliente novo, listas com filtro ("o cliente mais caro", "quentes de Santos") e print da conversa (consultor, RN-40). Abre com o histórico; ideias de pergunta; respostas com links para as fichas (RN-38) | — | conferido no app (gestor e consultor, com o Gemini real) |
+| Auditoria do Prosa | `/pergunte/auditoria` | gestor | As últimas 100 conversas do time com o Prosa: quem, quando, pergunta, resposta, se usou a IA e se mudou dados (RN-38) | — | conferido no app |
+| Botão "Vamos bater uma prosa?" | toda tela do sistema | todos | Fixo no canto de baixo, acima da barra do celular (só o ícone abaixo de 480 px); abre o chat do Prosa num painel, com o histórico (RN-38) | — | conferido no app em 360 e 1280 px |
 | Só para o gestor | `/sem-acesso` | consultor | Explica por que a tela não abriu | — | conferido no app; e2e |
 
 **Aviso de cota (RN-31):** em toda tela logada, quando a cota gratuita da IA acaba, um recado âmbar no topo diz que não é falha do Prosa, o que segue funcionando e quando volta. Conferido no app em 320, 390 e 1280 px.

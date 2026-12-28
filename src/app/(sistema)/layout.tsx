@@ -7,6 +7,10 @@ import { exigirPerfil } from "@/banco/sessao";
 import { iaConfigurada } from "@/ia/gemini";
 import { Ajuda } from "@/componentes/ajuda";
 import { AvisoDaCota } from "@/componentes/aviso-da-cota";
+import { BotaoDoProsa } from "@/componentes/botao-do-prosa";
+import { ajuda } from "@/motor/pergunta";
+import { mandarPrintAoProsa, meuHistorico, perguntarAoProsa } from "./pergunte/acoes";
+import { SUGESTOES_DO_PROSA } from "./pergunte/sugestoes";
 import { Avisos, BotaoDeAvisos } from "@/componentes/avisos";
 import { BotaoDeBusca, BuscaRapida } from "@/componentes/busca-rapida";
 import { Conta } from "@/componentes/conta";
@@ -64,6 +68,13 @@ export default async function Sistema({ children }: LayoutProps<"/">) {
         <AvisoDaCota aviso={aviso} />
         {children}
       </main>
+      <BotaoDoProsa
+        acao={perguntarAoProsa}
+        acaoPrint={gestor ? undefined : mandarPrintAoProsa}
+        historico={meuHistorico}
+        boasVindas={ajuda(perfil.papel).texto}
+        sugestoes={[...SUGESTOES_DO_PROSA[perfil.papel]]}
+      />
     </div>
   );
 }

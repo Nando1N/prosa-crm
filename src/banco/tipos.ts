@@ -29,6 +29,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"conversas_do_prosa": {
+                  Row: {
+                    "em": string,"id": number,"links": NonNullable<Json>,"mudou_dados": boolean,"perfil_id": string,"pergunta": string,"resposta": string,"tipo": string,"usou_ia": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "em"?: string,"id"?: never,"links"?: NonNullable<Json>,"mudou_dados"?: boolean,"perfil_id"?: string,"pergunta": string,"resposta": string,"tipo"?: string,"usou_ia"?: boolean
+                  }
+                  Update: {
+                    "em"?: string,"id"?: never,"links"?: NonNullable<Json>,"mudou_dados"?: boolean,"perfil_id"?: string,"pergunta"?: string,"resposta"?: string,"tipo"?: string,"usou_ia"?: boolean
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "conversas_do_prosa_perfil_id_fkey"
+      columns: ["perfil_id"]
+isOneToOne: false
+      referencedRelation: "perfis"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"contatos_whatsapp": {
                   Row: {
                     "mensagens": NonNullable<Json>,"motivo": string | null,"nome": string | null,"primeira_em": string,"recebidas": number,"respostas": number,"situacao": string,"triagens_com_ia": number,"ultima_em": string,"wa_id": string
