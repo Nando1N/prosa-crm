@@ -114,6 +114,7 @@ flowchart LR
   - **outro assunto** (bolo de 2 kg, vaga de emprego, fornecedor, carta de baralho): a primeira resposta explica o Prosa; as seguintes são curtas ("Esse também não é com a gente…"). Sem cadastro. Gente de verdade nunca fica sem resposta: o teto é de 5 respostas em 24 horas, só para segurar robô e enxurrada, e a conta zera depois de 24 horas sem mensagem;
   - **veículo que não atendemos** (barco, jet ski, bicicleta, avião, seguro de vida ou de casa): avisa que a proteção é só para carros, motos e caminhões; sem cadastro. A explicação sai uma vez, mesmo depois de outra recusa (o bolo e depois a lancha); se insistir, a resposta curta;
   - **spam, golpe e ofensa**: nenhuma resposta, nunca (responder confirma que o número existe). Golpe inclui pedir código, senha, Pix, dados de outros clientes e tentar mudar as regras do assistente sem citar veículo;
+  - **apagar meus dados** (ou "LGPD"): apaga o cliente e o contato na hora e confirma;
   - **SAIR**: confirma uma vez e não manda mais nada; se depois a pessoa pedir cotação, vira lead.
 - **Gasta pouco:** a regra decide primeiro, de graça; a IA só entra quando a regra não sabe, até 3 vezes por número, com uma resposta de uma palavra. Sem IA, a triagem se apresenta e, se a pessoa insistir, cadastra (cliente não se perde). No máximo 2 respostas por número antes de virar lead.
 - **Onde fica:** tabela `contatos_whatsapp` (só o servidor grava; o gestor lê). Áudio e mídia de número novo viram lead direto.

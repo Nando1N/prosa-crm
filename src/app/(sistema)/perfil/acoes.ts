@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { bancoAvulso, bancoDoServidor, bancoDoUsuario } from "@/banco/servidor";
+import { anotarErro, chavesDaTentativa, tentativaBloqueada } from "@/banco/tentativas";
 import { exigirPerfil } from "@/banco/sessao";
 import type { Retorno } from "@/componentes/formulario";
 import { eContaDeDemonstracao, esquemaDadosDaPessoa, esquemaTrocaDeSenha, lerFormulario } from "@/motor/pessoa";
@@ -25,10 +26,13 @@ export async function trocarSenha(_: Retorno, dados: FormData): Promise<Retorno>
   const lido = lerFormulario(esquemaTrocaDeSenha, dados);
   if (!lido.dados) return lido;
 
+  const chaves = await chavesDaTentativa(perfil.email);
+  if (await tentativaBloqueada(chaves)) return { erro: "Muitas tentativas seguidas. Espere 15 minutos e tente de novo." };
   const avulso = bancoAvulso();
   const conferida = await avulso.auth.signInWithPassword({ email: perfil.email, password: lido.dados.atual });
   if (conferida.error) {
     if (conferida.error.status === 429) return { erro: "Muitas tentativas seguidas. Espere alguns minutos." };
+    await anotarErro(chaves);
     return { erro: "A senha atual não confere.", campo: "atual" };
   }
   await avulso.auth.signOut({ scope: "local" });

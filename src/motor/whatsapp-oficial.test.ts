@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { assinaturaValida, escolherConsultor, extrairMensagens, fimDaJanela, responderDesafio, telefoneDoWhatsapp, textoDaMensagem } from "./whatsapp-oficial";
+import { assinaturaValida, escolherConsultor, extrairMensagens, fimDaJanela, responderDesafio, resumoDoAviso, telefoneDoWhatsapp, textoDaMensagem } from "./whatsapp-oficial";
 
 /** Aviso no formato do exemplo da documentação da Meta (webhook "messages"), com dados fictícios. */
 function aviso(mensagens: unknown[], contatos: unknown[] = [{ profile: { name: "Juliana Prado" }, wa_id: "5516991234567" }]) {
@@ -162,5 +162,15 @@ describe("RN-27 · avisos de entrega", () => {
       { wamid: "wamid.2", situacao: "falhou", erro: "Recipient phone number not in allowed list" },
     ]);
     expect(extrairAvisosDeEnvio({ object: "page" })).toEqual([]);
+  });
+});
+
+describe("resumo do aviso guardado (LGPD)", () => {
+  it("guarda ids, tipos e horários, nunca telefone, nome ou texto", () => {
+    const aviso = { entry: [{ changes: [{ value: { contacts: [{ wa_id: "5511999990000", profile: { name: "Ana" } }], messages: [{ id: "wamid.X", from: "5511999990000", type: "text", timestamp: "1766950000", text: { body: "meu carro é um Onix" } }], statuses: [{ id: "wamid.Y", status: "read", timestamp: "1766950001", recipient_id: "5511999990000" }] } }] }] };
+    const r = resumoDoAviso(aviso);
+    expect(r).toEqual({ mensagens: [{ id: "wamid.X", tipo: "text", em: "1766950000" }], envios: [{ id: "wamid.Y", situacao: "read", em: "1766950001" }] });
+    expect(JSON.stringify(r)).not.toMatch(/5511999990000|Ana|Onix/);
+    expect(resumoDoAviso(null)).toEqual({ mensagens: [], envios: [] });
   });
 });

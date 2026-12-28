@@ -723,6 +723,25 @@ export type Database = {
         }
         Relationships: []
       }
+      tentativas_de_entrada: {
+        Row: {
+          chave: string
+          em: string
+          id: number
+        }
+        ComputedFields: never
+        Insert: {
+          chave: string
+          em?: string
+          id?: never
+        }
+        Update: {
+          chave?: string
+          em?: string
+          id?: never
+        }
+        Relationships: []
+      }
       uso_ia: {
         Row: {
           dia: string

@@ -1,9 +1,9 @@
 import { after } from "next/server";
 import { envioDeVerdade } from "@/banco/envio";
 import { buscarNaFipe } from "@/banco/fipe";
-import { atualizarEnvios, baixarDaMeta, receberDoWhatsapp } from "@/banco/whatsapp";
+import { atualizarEnvios, baixarDaMeta, limparGuardados, receberDoWhatsapp } from "@/banco/whatsapp";
 import { bancoDoServidor } from "@/banco/servidor";
-import { assinaturaValida, extrairAvisosDeEnvio, extrairMensagens, responderDesafio } from "@/motor/whatsapp-oficial";
+import { assinaturaValida, extrairAvisosDeEnvio, extrairMensagens, responderDesafio, resumoDoAviso } from "@/motor/whatsapp-oficial";
 
 /**
  * RN-25: o webhook da API oficial do WhatsApp.
@@ -35,7 +35,9 @@ export async function POST(request: Request) {
   const token = process.env.WHATSAPP_TOKEN ?? "";
   after(async () => {
     const banco = bancoDoServidor();
-    await banco.from("whatsapp_eventos").insert({ corpo: aviso as never });
+    // Só o que serve para depurar, sem telefone, nome nem texto; e nada fica mais de 7 dias.
+    await banco.from("whatsapp_eventos").insert({ corpo: resumoDoAviso(aviso) as never });
+    await limparGuardados(banco);
     await atualizarEnvios(banco, extrairAvisosDeEnvio(aviso));
     const mensagens = extrairMensagens(aviso);
     if (mensagens.length === 0) return;

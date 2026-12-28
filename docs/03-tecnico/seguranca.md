@@ -39,7 +39,17 @@ A conversa colada é texto de terceiros, e pode trazer instruções ("ignore tud
 
 - Cota diária por usuário (RN-18).
 - Texto colado limitado a 30 mil caracteres; áudio a 2 minutos.
-- Cabeçalhos de segurança no `next.config.ts`, como no Trevo.
+- Cabeçalhos no `next.config.ts`: CSP (script, imagem e conexão só do próprio site e do Supabase; nenhuma página dentro de outra), HSTS, X-Frame-Options, nosniff, Referrer-Policy e Permissions-Policy. Conferido sem erro no build de produção.
+- **Limite de senha:** 5 erros do mesmo e-mail no mesmo IP, ou 20 do mesmo IP, em 15 minutos, bloqueiam o login e a troca de senha (`tentativas_de_entrada`, só hash de e-mail e IP). E-mail junto com o IP para que quem erra não tranque o acesso que os avaliadores dividem. O limite do Supabase Auth continua por baixo.
+- **Pergunte ao Prosa:** apagar, senha, permissão, planilha, "ignore as regras" e carteira alheia têm recusa fixa, sem IA (RN-38).
+
+## Dados pessoais e prazo de guarda
+
+- Aviso da Meta: guarda só ids, tipos e horários (sem telefone, nome ou texto), por 7 dias.
+- Contato da triagem que não virou cliente: apagado depois de 30 dias sem mensagem.
+- "apagar meus dados" no WhatsApp apaga o cliente com conversas, leituras e histórico, e o contato da triagem, na hora, com confirmação. A privacidade explica.
+- Áudio e imagem de print só passam pela memória do servidor.
+- Conhecido e aceito: `devolver_cota()` pode ser chamada pelo próprio usuário (zera só a cota dele, teto de 100 por chamada).
 
 ## Repositório público
 

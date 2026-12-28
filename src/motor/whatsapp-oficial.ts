@@ -145,3 +145,24 @@ export function extrairAvisosDeEnvio(aviso: unknown): AvisoDeEnvio[] {
   }
   return saida;
 }
+
+/**
+ * O que fica do aviso da Meta para depurar: ids, tipos e horários. Telefone, nome e
+ * texto ficam de fora (LGPD): a mensagem em si já está na conversa do cliente.
+ */
+export function resumoDoAviso(aviso: unknown): { mensagens: { id: string; tipo: string; em: string }[]; envios: { id: string; situacao: string; em: string }[] } {
+  const mensagens: { id: string; tipo: string; em: string }[] = [];
+  const envios: { id: string; situacao: string; em: string }[] = [];
+  const entradas = (aviso as { entry?: { changes?: { value?: { messages?: unknown[]; statuses?: unknown[] } }[] }[] })?.entry ?? [];
+  for (const e of Array.isArray(entradas) ? entradas : []) {
+    for (const c of e?.changes ?? []) {
+      for (const m of (c?.value?.messages ?? []) as { id?: unknown; type?: unknown; timestamp?: unknown }[]) {
+        mensagens.push({ id: String(m?.id ?? "").slice(0, 120), tipo: String(m?.type ?? "").slice(0, 20), em: String(m?.timestamp ?? "").slice(0, 20) });
+      }
+      for (const st of (c?.value?.statuses ?? []) as { id?: unknown; status?: unknown; timestamp?: unknown }[]) {
+        envios.push({ id: String(st?.id ?? "").slice(0, 120), situacao: String(st?.status ?? "").slice(0, 20), em: String(st?.timestamp ?? "").slice(0, 20) });
+      }
+    }
+  }
+  return { mensagens: mensagens.slice(0, 50), envios: envios.slice(0, 50) };
+}

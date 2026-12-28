@@ -11,7 +11,7 @@ export default function Privacidade() {
         <Logo altura={40} />
       </p>
       <h1>Política de privacidade</h1>
-      <p className="suave">Atualizada em 28 de dezembro de 2026.</p>
+      <p className="suave">Atualizada em 28 de dezembro de 2026, às 19h.</p>
 
       <h2>O que é o Prosa</h2>
       <p>
@@ -46,10 +46,17 @@ export default function Privacidade() {
       <h2>Quem vê os dados</h2>
       <p>Cada consultor vê só os próprios clientes. O gestor vê os clientes de todo o time. O acesso é controlado no banco de dados.</p>
 
+      <h2>Por quanto tempo</h2>
+      <ul>
+        <li>Quem escreve para o número do Prosa e não vira cliente (outro assunto, spam, quem pediu para sair) tem o contato apagado depois de 30 dias sem mensagem.</li>
+        <li>O registro técnico dos avisos do WhatsApp guarda só códigos e horários, sem telefone, nome ou texto, e é apagado em 7 dias.</li>
+        <li>Os clientes ficam enquanto a negociação existir, ou até a pessoa pedir para apagar.</li>
+      </ul>
+
       <h2>Como pedir para apagar</h2>
       <p>
-        Quem mandou mensagem para o número do Prosa pode pedir a exclusão dos seus dados pelo repositório do projeto em{" "}
-        <a href="https://github.com/Nando1N/prosa-crm/issues">github.com/Nando1N/prosa-crm</a>. O cliente e todas as suas conversas são apagados.
+        Escreva <strong>apagar meus dados</strong> para o número do Prosa no WhatsApp. O cadastro, as conversas, as leituras e o histórico são apagados na hora,
+        e você recebe a confirmação ali mesmo. Para só parar as mensagens automáticas, escreva <strong>SAIR</strong>.
       </p>
 
       <p>
