@@ -233,8 +233,8 @@ export async function assistenteResponde(
       banco.from("mensagens").select("enviada_em").eq("cliente_id", c.id).eq("automatica", true).like("texto", `%${TEXTO_DO_RECADO}%`).order("enviada_em", { ascending: false }).limit(1).maybeSingle(),
     ]);
     const janelaAberta = !!c.whatsapp_janela_ate && new Date(c.whatsapp_janela_ate).getTime() > agora.getTime();
-    const pediuParaSair = /para de|não receber|nao receber/i.test(c.atendimento_motivo ?? "") || ultimaAutomatica?.texto === TEXTO_SAIU;
-    const mandar = recadoDoAtendimento({ janelaAberta, pediuParaSair, ultimaNossaEm: ultimaNossa?.enviada_em ?? null, ultimoRecadoEm: ultimoRecado?.enviada_em ?? null, agora });
+    // Quem pediu SAIR e escreve de novo está chamando: recebe o recado como qualquer cliente que volta.
+    const mandar = recadoDoAtendimento({ janelaAberta, pediuParaSair: false, ultimaNossaEm: ultimaNossa?.enviada_em ?? null, ultimoRecadoEm: ultimoRecado?.enviada_em ?? null, agora });
     if (mandar && (!maisNova?.wamid || maisNova.wamid === entrada.wamid)) {
       const texto = textoDoRecado(primeiroNomeDoContato(c.nome), agora);
       await opcoes.digitando(entrada.wamid);

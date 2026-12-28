@@ -72,7 +72,10 @@ async function criarCliente(banco: BancoDoServidor, m: MensagemRecebida): Promis
   ]);
   const contagem = new Map<string, number>();
   for (const c of abertos ?? []) contagem.set(c.consultor_id, (contagem.get(c.consultor_id) ?? 0) + 1);
-  let dono = escolherConsultor((consultores ?? []).map((c) => ({ ...c, abertos: contagem.get(c.id) ?? 0 })))?.id;
+  // Quem entrou no sistema há pouco recebe primeiro; se a consulta falhar, vale a regra entre todos.
+  const { data: contas } = await banco.auth.admin.listUsers({ perPage: 200 });
+  const entrou = new Map((contas?.users ?? []).map((u) => [u.id, u.last_sign_in_at ?? null]));
+  let dono = escolherConsultor((consultores ?? []).map((c) => ({ ...c, abertos: contagem.get(c.id) ?? 0, entrouEm: entrou.get(c.id) ?? null })))?.id;
   if (!dono) {
     // Sem consultor ativo, o gestor recebe: o lead não se perde.
     const { data: gestor } = await banco.from("perfis").select("id").eq("papel", "gestor").eq("ativo", true).order("criado_em").limit(1).maybeSingle();

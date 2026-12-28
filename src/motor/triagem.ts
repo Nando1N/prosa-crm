@@ -111,14 +111,15 @@ export type DecisaoDaTriagem =
  * confirma que o número existe). Cada número recebe no máximo duas respostas antes
  * de virar lead, para o Prosa não cair em conversa sem fim com robô ou curioso.
  */
-export function decidirTriagem(assunto: Assunto, contato: SituacaoDoContato | null): DecisaoDaTriagem {
+export function decidirTriagem(assunto: Assunto, anterior: SituacaoDoContato | null): DecisaoDaTriagem {
+  // Quem pediu SAIR e escreve de novo está chamando: a conversa recomeça do zero, com a apresentação.
+  const contato: SituacaoDoContato | null = anterior?.situacao === "saiu" && assunto !== "sair" ? { ...anterior, situacao: "triagem", respostas: 0, motivo: null } : anterior;
   const respostas = contato?.respostas ?? 0;
   const podeResponder = respostas < RESPOSTAS_DA_TRIAGEM;
   if (contato?.situacao === "spam" || contato?.situacao === "golpe") return { tipo: "calar", motivo: `Número marcado como ${contato.situacao}.`, marcar: contato.situacao };
   if (assunto === "sair") {
     return contato?.situacao === "saiu" ? { tipo: "calar", motivo: "Já pediu para sair.", marcar: "saiu" } : { tipo: "responder", texto: "saiu", marcar: "saiu" };
   }
-  if (contato?.situacao === "saiu" && assunto !== "protecao") return { tipo: "calar", motivo: "Pediu para não receber mensagens.", marcar: "saiu" };
   if (assunto === "spam" || assunto === "golpe") return { tipo: "calar", motivo: assunto === "spam" ? "Spam." : "Tentativa de golpe.", marcar: assunto };
   if (assunto === "ofensa") return { tipo: "calar", motivo: "Ofensa, sem assunto.", marcar: "fora_do_assunto" };
   if (assunto === "protecao") return { tipo: "virar_lead" };

@@ -13,7 +13,7 @@ import { type BaixarMidia, receberDoWhatsapp } from "./whatsapp";
 /**
  * RN-25 contra o Supabase do .env.local (npm run test:banco), com o banco do
  * servidor, como o webhook usa. Só a IA e o download da Meta são trocados.
- * O consultor temporário não tem clientes, então recebe os leads novos.
+ * O consultor temporário entra no sistema e não tem clientes, então recebe os leads novos.
  */
 type Banco = SupabaseClient<Database>;
 const servidor: Banco = createClient<Database>(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, {
@@ -69,12 +69,18 @@ async function usadasHoje() {
 }
 
 beforeAll(async () => {
-  const { data, error } = await servidor.auth.admin.createUser({ email: `teste-whatsapp-${sufixo}@prosa.invalid`, password: randomBytes(18).toString("base64url"), email_confirm: true });
+  const email = `teste-whatsapp-${sufixo}@prosa.invalid`;
+  const senha = randomBytes(18).toString("base64url");
+  const { data, error } = await servidor.auth.admin.createUser({ email, password: senha, email_confirm: true });
   if (error || !data.user) throw error ?? new Error("sem usuário");
   perfilId = data.user.id;
   // "A" no começo do nome desempata a favor dele se outro consultor também estiver sem clientes.
   const perfil = await servidor.from("perfis").insert({ id: perfilId, nome: `A Teste WhatsApp ${sufixo}`, papel: "consultor" });
   if (perfil.error) throw perfil.error;
+  // O lead novo vai para quem entrou no sistema há pouco (#120): o consultor da prova entra uma vez.
+  const visitante = createClient<Database>(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, { auth: { persistSession: false, autoRefreshToken: false } });
+  const login = await visitante.auth.signInWithPassword({ email, password: senha });
+  if (login.error) throw login.error;
 });
 
 afterAll(async () => {

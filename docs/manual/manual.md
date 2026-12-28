@@ -13,7 +13,7 @@ Mande uma mensagem para **+55 11 96335-9114**:
 1. **"oi"**: o assistente se apresenta, explica como funciona, diz o horário de atendimento (segunda a sexta, das 9h às 18h) e pergunta o veículo e a cidade.
 2. **"tenho um HB20"**: ele pede o que falta, em lista: o ano e a cidade.
 3. **"2021, moro em Santos"**: ele confirma o veículo, a cidade e a faixa da tabela FIPE, e avisa que um especialista vai entrar em contato. Fora do horário, ele diz quando vem o retorno.
-4. **"SAIR"**: as mensagens automáticas param na hora.
+4. **"SAIR"**: as mensagens param na hora. Se você escrever de novo, a conversa volta.
 
 Em segundos o lead aparece no CRM, com marca, modelo, ano, cidade, faixa FIPE, temperatura e resumo.
 

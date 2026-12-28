@@ -22,7 +22,7 @@ O cliente manda mensagem; o Prosa cria o lead, entende o que ele quer, calcula a
 | Consultor cola, importa `.txt`/`.zip`, grava áudio ou cadastra à mão | **existe** |
 | Print da conversa | planejado (T26) |
 
-**O que acontece em segundos:** o webhook confere a assinatura da Meta, ignora reenvio, procura o cliente pelo número (devolvendo o 9 de contas antigas) e, se não existir, cria o lead com o nome do perfil do WhatsApp e entrega ao **consultor ativo com menos clientes abertos** (RN-25).
+**O que acontece em segundos:** o webhook confere a assinatura da Meta, ignora reenvio, procura o cliente pelo número (devolvendo o 9 de contas antigas) e, se não existir, cria o lead com o nome do perfil do WhatsApp e entrega a **quem está usando o sistema**: o consultor ativo que entrou nos últimos 7 dias e tem menos clientes abertos (RN-25).
 
 ## 2. Entendimento (a IA lê)
 
