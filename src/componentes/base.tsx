@@ -48,10 +48,11 @@ export function Cabecalho({
 }
 
 /** Um bloco da página, com o título já ligado à região para o leitor de tela. */
-export function Cartao({ titulo, contador, classe = "", children }: { titulo: ReactNode; contador?: number; classe?: string; children: ReactNode }) {
+/** `ancora` é o nome que um link da própria página usa para chegar aqui (`#precos`). */
+export function Cartao({ titulo, contador, classe = "", ancora, children }: { titulo: ReactNode; contador?: number; classe?: string; ancora?: string; children: ReactNode }) {
   const id = useId();
   return (
-    <section className={`cartao ${classe}`.trim()} aria-labelledby={id}>
+    <section id={ancora} className={`cartao ${classe}`.trim()} aria-labelledby={id}>
       <h2 id={id}>
         {titulo}
         {contador !== undefined && (
