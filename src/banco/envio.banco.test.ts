@@ -181,8 +181,12 @@ describe("RN-26: o assistente responde", () => {
 
   it("fica calado quando o consultor atende, fora da janela, no teto ou desligado na equipe", async () => {
     const opcoes = { leitor: leitor([]), cota, enviar: meta(), digitando: semDigitar, ligadoNaEquipe: true };
+    // Com o consultor atendendo, o cliente que volta recebe um recado (uma vez a cada 6 horas), não a IA.
     const comConsultor = await novoCliente({ atendimento: "consultor" });
-    expect((await assistenteResponde(servidor, { clienteId: comConsultor.id, wamid: "w", texto: "oi" }, opcoes)).tipo).toBe("calado");
+    const recado = await assistenteResponde(servidor, { clienteId: comConsultor.id, wamid: "w", texto: "oi" }, opcoes);
+    expect(recado).toMatchObject({ tipo: "respondeu", motivo: expect.stringContaining("especialista") });
+    expect((await assistenteResponde(servidor, { clienteId: comConsultor.id, wamid: "w", texto: "oi de novo" }, opcoes)).tipo).toBe("calado");
+    opcoes.enviar.enviadas.length = 0;
     const foraDaJanela = await novoCliente({ whatsapp_janela_ate: new Date(Date.now() - 60e3).toISOString() });
     expect((await assistenteResponde(servidor, { clienteId: foraDaJanela.id, wamid: "w", texto: "oi" }, opcoes)).tipo).toBe("calado");
     const desligado = await novoCliente();
@@ -441,7 +445,7 @@ describe("RN-26: o assistente entende a conversa", () => {
     expect((await servidor.from("contatos_whatsapp").select("wa_id").eq("wa_id", numero)).data).toEqual([]);
   });
 
-  it("RN-37: bolo de 2 kg recebe uma resposta educada, não vira lead e, se insistir, fica sem resposta", async () => {
+  it("RN-37: bolo de 2 kg recebe uma resposta educada, não vira lead e, se insistir, recebe uma resposta curta", async () => {
     const enviar = meta();
     const numero = waId();
     const l = leitor(['{"assunto":"fora_do_assunto"}', '{"assunto":"fora_do_assunto"}']);
@@ -451,8 +455,9 @@ describe("RN-26: o assistente entende a conversa", () => {
     expect(r1).toMatchObject({ tipo: "ignorada", motivo: "triagem: fora_do_assunto, respondeu" });
     expect(enviar.enviadas[0]!.texto).toContain("Esse pedido eu não consigo atender");
     const [r2] = await receberDoWhatsapp(servidor, [msg(2, "e de morango, tem?")], opcoes);
-    expect(r2).toMatchObject({ tipo: "ignorada", motivo: "triagem: fora_do_assunto, calado" });
-    expect(enviar.enviadas).toHaveLength(1);
+    expect(r2).toMatchObject({ tipo: "ignorada", motivo: "triagem: fora_do_assunto, respondeu" });
+    expect(enviar.enviadas).toHaveLength(2);
+    expect(enviar.enviadas[1]!.texto).toContain("Esse também não é com a gente");
     expect((await servidor.from("clientes").select("id").eq("whatsapp_id", numero)).data).toEqual([]);
   });
 

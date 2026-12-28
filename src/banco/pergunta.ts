@@ -1,7 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { entenderComIa } from "@/ia/perguntar";
-import { type Busca, buscaDaPergunta, type ClienteDaBusca, foraDoCrm, responderBusca, semSentido, TEXTO_FORA_DO_CRM } from "@/motor/busca-na-carteira";
+import { type Busca, buscaDaPergunta, type ClienteDaBusca, foraDoCrm, recusaDoProsa, responderBusca, semSentido, TEXTO_FORA_DO_CRM } from "@/motor/busca-na-carteira";
 import type { Temperatura } from "@/motor/funil";
 import { lerPrintComIa } from "@/ia/print";
 import { type Dia, somarDias } from "@/motor/datas";
@@ -22,6 +22,7 @@ import {
   resumoDoCliente,
   TAMANHO_MAXIMO_PERGUNTA,
 } from "@/motor/pergunta";
+import { faltaNaFicha, fraseDoQueFalta } from "@/motor/falta-na-ficha";
 import { periodoAnterior, periodoDe } from "@/motor/periodos";
 import { conversaDoPrint, nomeDoContato } from "@/motor/print";
 import { emPaginas } from "./em-paginas";
@@ -77,18 +78,21 @@ export async function responderNoChat(banco: Banco, perfil: Perfil, entrada: str
   if (!texto) return { ...ajuda(perfil.papel), usouIa: false, mudouDados: false };
   if (texto.length > TAMANHO_MAXIMO_PERGUNTA) return { texto: "Use no máximo 2.000 caracteres.", links: [], usouIa: false, mudouDados: false };
 
+  // Antes de tudo, sem IA: o que o Prosa nunca faz, e o que não é do CRM.
+  const recusa = recusaDoProsa(texto, perfil.papel);
+  if (recusa) return { texto: recusa, links: [], usouIa: false, mudouDados: false };
+  if (foraDoCrm(texto) || semSentido(texto)) return { texto: TEXTO_FORA_DO_CRM, links: [], usouIa: false, mudouDados: false };
+
   let intencao: Intencao | null = entenderPorRegra(texto);
   let usouIa = false;
   let clientes: ClienteDoChat[] | null = null;
   const nomes = async () => (clientes ??= await carregarNomes(banco));
 
   // Lista de clientes com filtro ("o cliente mais caro", "quentes de Santos"): sem IA.
-  const buscaSemDados = buscaDaPergunta(texto, { cidades: [], veiculos: [] });
-  if (buscaSemDados && (!intencao || intencao.consulta === "carteira" || intencao.consulta === "esfriando" || intencao.consulta === "leads")) {
-    return { ...(await responderComBusca(banco, perfil, texto, hoje)), usouIa: false, mudouDados: false };
-  }
-  if (!intencao) {
-    const r = await responderComBusca(banco, perfil, texto, hoje, true);
+  // Vence a regra quando tem filtro forte (cidade, veículo, FIPE, objeção, ordem...);
+  // perguntas de número do período (ranking, meta, perdas) ficam com a regra.
+  if (!intencao || intencao.consulta !== "cadastrar") {
+    const r = await responderComBusca(banco, perfil, texto, hoje, intencao?.consulta ?? null);
     if (r) return { ...r, usouIa: false, mudouDados: false };
   }
 
@@ -100,9 +104,6 @@ export async function responderNoChat(banco: Banco, perfil: Perfil, entrada: str
     }
     if (achado?.tipo === "um") return responderSobreCliente(banco, perfil, texto, achado.cliente, eRelato(texto) ? "contar" : "cliente", false, leitor);
   }
-
-  // Fora do CRM ou sem sentido: recusa educada, sem gastar a IA.
-  if (!intencao && (foraDoCrm(texto) || semSentido(texto))) return { texto: TEXTO_FORA_DO_CRM, links: [], usouIa: false, mudouDados: false };
 
   // Ainda sem saber: a IA escolhe a pergunta de uma lista fechada.
   if (!intencao && leitor.ligada) {
@@ -136,7 +137,7 @@ async function carregarBusca(banco: Banco): Promise<ClienteDaBusca[]> {
   const linhas = await emPaginas((de, fim) =>
     banco
       .from("clientes")
-      .select("id, nome, etapa, temperatura, cidade, uf, veiculo_marca, veiculo_modelo, veiculo_ano, fipe_maximo, objecoes, criado_em, ultima_conversa_em, perfis(nome)")
+      .select("id, nome, etapa, temperatura, cidade, uf, veiculo_marca, veiculo_modelo, veiculo_ano, fipe_maximo, objecoes, telefone, criado_em, ultima_conversa_em, perfis(nome)")
       .order("id")
       .range(de, fim),
   );
@@ -152,23 +153,31 @@ async function carregarBusca(banco: Banco): Promise<ClienteDaBusca[]> {
     veiculoAno: c.veiculo_ano,
     fipeMaximo: c.fipe_maximo,
     objecoes: c.objecoes,
+    telefone: c.telefone,
     criadoEm: c.criado_em,
     ultimaConversaEm: c.ultima_conversa_em,
     consultor: (c.perfis as { nome: string } | null)?.nome ?? null,
   }));
 }
 
-/** A busca com as cidades e os veículos que existem na carteira de quem pergunta. */
-async function responderComBusca(banco: Banco, perfil: Perfil, texto: string, hoje: Dia): Promise<Resposta>;
-async function responderComBusca(banco: Banco, perfil: Perfil, texto: string, hoje: Dia, soSeAchar: true): Promise<Resposta | null>;
-async function responderComBusca(banco: Banco, perfil: Perfil, texto: string, hoje: Dia, soSeAchar = false): Promise<Resposta | null> {
+/** Perguntas de número do período: só perdem para a busca se ela tiver filtro forte. */
+const FICAM_COM_A_REGRA = new Set<Consulta>(["ranking", "meta", "previsao", "conversao", "tempo_resposta", "perdidos", "perdidos_quentes", "perdidos_frios", "vendas", "objecoes"]);
+
+/** A busca com as cidades, os veículos e os consultores que existem na carteira de quem pergunta. Nulo se não for busca. */
+async function responderComBusca(banco: Banco, perfil: Perfil, texto: string, hoje: Dia, consultaDaRegra: Consulta | null): Promise<Resposta | null> {
+  const previa = buscaDaPergunta(texto, { cidades: [], veiculos: [] });
+  // Sem regra, a busca pode depender de uma cidade ou veículo da carteira: carrega para saber.
+  if (!previa && consultaDaRegra) return null;
   const clientes = await carregarBusca(banco);
   const conhecidos = {
     cidades: [...new Set(clientes.map((c) => c.cidade).filter((c): c is string => !!c))],
     veiculos: [...new Set(clientes.flatMap((c) => [c.veiculoModelo, c.veiculoMarca]).filter((v): v is string => !!v))],
+    consultores: perfil.papel === "gestor" ? [...new Set(clientes.map((c) => c.consultor).filter((c): c is string => !!c))] : [],
   };
   const busca: Busca | null = buscaDaPergunta(texto, conhecidos);
-  if (!busca) return soSeAchar ? null : { ...ajuda(perfil.papel) };
+  if (!busca) return null;
+  const forte = busca.ordem || busca.cidade || busca.veiculo || busca.ano || busca.objecao || busca.fipeMinimo || busca.fipeMaximo || busca.semTelefone || busca.chegouDesde || busca.consultor;
+  if (consultaDaRegra && FICAM_COM_A_REGRA.has(consultaDaRegra) && !forte) return null;
   return responderBusca(busca, clientes, perfil.papel, hoje);
 }
 
@@ -220,7 +229,10 @@ async function responderSobreCliente(
   usouIa: boolean,
   leitor: Leitor,
 ): Promise<RespostaDoChat> {
-  if (consulta === "cliente") return { ...resumoDoCliente(cliente), usouIa, mudouDados: false };
+  if (consulta === "cliente") {
+    const r = resumoDoCliente(cliente);
+    return { texto: r.texto + (await oQueFalta(banco, cliente.id)), links: r.links, usouIa, mudouDados: false };
+  }
   // RN-29: o relato vira leitura na ficha; o sensível espera a confirmação (RN-15).
   const r = await guardarRelato(banco, { perfilId: perfil.id, clienteId: cliente.id, texto, nomeDoConsultor: perfil.nome }, leitor);
   const ficha = { rotulo: `Ficha de ${cliente.nome}`, href: `/clientes/${cliente.id}` };
@@ -231,7 +243,7 @@ async function responderSobreCliente(
   const partes = [`Anotei na ficha de ${cliente.nome}.`];
   partes.push(aplicadas ? `${aplicadas} ${aplicadas === 1 ? "mudança entrou" : "mudanças entraram"}.` : "Nada mudou na ficha.");
   if (pendentes) partes.push(`${pendentes} ${pendentes === 1 ? "espera" : "esperam"} a sua confirmação.`);
-  return { texto: partes.join(" "), links: [{ rotulo: "Ver o que mudou", href: `/clientes/${cliente.id}/leituras/${leituraId}` }, ficha], usouIa: true, mudouDados: true };
+  return { texto: partes.join(" ") + (await oQueFalta(banco, cliente.id)), links: [{ rotulo: "Ver o que mudou", href: `/clientes/${cliente.id}/leituras/${leituraId}` }, ficha], usouIa: true, mudouDados: true };
 }
 
 async function cadastrar(banco: Banco, perfil: Perfil, texto: string, nome: string | null, usouIa: boolean, leitor: Leitor): Promise<RespostaDoChat> {
@@ -244,11 +256,11 @@ async function cadastrar(banco: Banco, perfil: Perfil, texto: string, nome: stri
   const ficha = { rotulo: `Ficha de ${data.nome}`, href: `/clientes/${data.id}` };
   // Com mais que o nome (veículo, cidade...), a leitura preenche o resto da ficha.
   const resto = texto.replace(/^.*?\b(cadastr\w*|cliente novo|novo cliente|lead novo|novo lead)\b/i, "").replace(nome, "").replace(/[\s,.:;-]+/g, " ").trim();
-  if (resto.split(" ").length < 2) return { texto: `Cadastrei ${data.nome}. Conte o veículo e a cidade que eu preencho a ficha.`, links: [ficha], usouIa, mudouDados: true };
+  if (resto.split(" ").length < 2) return { texto: `Cadastrei ${data.nome}.${await oQueFalta(banco, data.id)}`, links: [ficha], usouIa, mudouDados: true };
   const r = await guardarRelato(banco, { perfilId: perfil.id, clienteId: data.id, texto, nomeDoConsultor: perfil.nome }, leitor);
   if (r.tipo === "salva" && r.leitura.tipo === "lida") {
     return {
-      texto: `Cadastrei ${data.nome} e preenchi a ficha com o que você contou (${r.leitura.aplicadas} ${r.leitura.aplicadas === 1 ? "campo" : "campos"}).`,
+      texto: `Cadastrei ${data.nome} e preenchi a ficha com o que você contou (${r.leitura.aplicadas} ${r.leitura.aplicadas === 1 ? "campo" : "campos"}).${await oQueFalta(banco, data.id)}`,
       links: [{ rotulo: "Ver o que entrou", href: `/clientes/${data.id}/leituras/${r.leitura.leituraId}` }, ficha],
       usouIa: true,
       mudouDados: true,
@@ -256,6 +268,29 @@ async function cadastrar(banco: Banco, perfil: Perfil, texto: string, nome: stri
   }
   const motivo = r.tipo === "salva" && r.leitura.tipo === "nao_lida" ? ` ${r.leitura.motivo}` : "";
   return { texto: `Cadastrei ${data.nome}. O que você contou ficou no histórico para ler depois.${motivo}`, links: [ficha], usouIa, mudouDados: true };
+}
+
+/** Depois de ler ou cadastrar: o que ainda falta saber, lido de novo do banco. */
+async function oQueFalta(banco: Banco, clienteId: string): Promise<string> {
+  const { data: c } = await banco
+    .from("clientes")
+    .select("etapa, telefone, cidade, veiculo_marca, veiculo_modelo, veiculo_ano, fipe_maximo, proximo_passo, proximo_contato_em")
+    .eq("id", clienteId)
+    .maybeSingle();
+  if (!c) return "";
+  return `\n${fraseDoQueFalta(
+    faltaNaFicha({
+      etapa: c.etapa as Etapa,
+      telefone: c.telefone,
+      cidade: c.cidade,
+      veiculoMarca: c.veiculo_marca,
+      veiculoModelo: c.veiculo_modelo,
+      veiculoAno: c.veiculo_ano,
+      fipeMaximo: c.fipe_maximo,
+      proximoPasso: c.proximo_passo,
+      proximoContatoEm: c.proximo_contato_em,
+    }),
+  )}`;
 }
 
 async function consumirCota(banco: Banco, leitor: Leitor): Promise<number | null> {
@@ -335,7 +370,7 @@ export async function lerPrintNoChat(
   const { aplicadas, pendentes, leituraId } = r.leitura;
   const partes = [comeco, aplicadas ? `${plural(aplicadas, "mudança entrou", "mudanças entraram")} na ficha.` : "Nada mudou na ficha."];
   if (pendentes) partes.push(`${plural(pendentes, "espera", "esperam")} a sua confirmação.`);
-  return { texto: partes.join(" "), links: [{ rotulo: "Ver o que mudou", href: `/clientes/${cliente.id}/leituras/${leituraId}` }, ficha], usouIa: true, mudouDados: true };
+  return { texto: partes.join(" ") + (await oQueFalta(banco, cliente.id)), links: [{ rotulo: "Ver o que mudou", href: `/clientes/${cliente.id}/leituras/${leituraId}` }, ficha], usouIa: true, mudouDados: true };
 }
 
 const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;

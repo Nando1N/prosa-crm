@@ -13,8 +13,13 @@ export const ASSUNTOS: readonly Assunto[] = ["protecao", "cumprimento", "fora_do
 
 /** Quantas vezes a IA pode ser chamada para triar o mesmo número. Depois disso, conta como outro assunto. */
 export const TRIAGENS_COM_IA_POR_NUMERO = 3;
-/** Quantas respostas a triagem manda ao mesmo número antes de virar lead: a apresentação e mais uma. */
-export const RESPOSTAS_DA_TRIAGEM = 2;
+/**
+ * Quantas respostas a triagem manda ao mesmo número em 24 horas antes de virar lead.
+ * Gente de verdade sempre recebe resposta educada; o teto só segura robô e enxurrada.
+ * Depois de 24 horas sem mensagem, a conta zera (o banco faz isso ao ler o contato).
+ */
+export const RESPOSTAS_DA_TRIAGEM = 5;
+export const HORAS_PARA_ZERAR_A_TRIAGEM = 24;
 /** Mensagens guardadas da triagem, que entram na conversa quando o número vira lead. */
 export const MENSAGENS_DA_TRIAGEM = 6;
 
@@ -98,7 +103,7 @@ export type SituacaoDoContato = {
 
 export type DecisaoDaTriagem =
   | { tipo: "virar_lead" }
-  | { tipo: "responder"; texto: "apresentacao" | "fora_do_assunto" | "nao_atendido" | "saiu"; marcar: SituacaoDoContato["situacao"] }
+  | { tipo: "responder"; texto: "apresentacao" | "fora_do_assunto" | "fora_de_novo" | "nao_atendido" | "saiu"; marcar: SituacaoDoContato["situacao"] }
   | { tipo: "calar"; motivo: string; marcar: SituacaoDoContato["situacao"] };
 
 /**
@@ -126,13 +131,12 @@ export function decidirTriagem(assunto: Assunto, contato: SituacaoDoContato | nu
     // Só conta como avisado o que foi mandado de verdade: "Assunto: nao_atendido." (respondeu)
     // ou o silêncio que veio depois dele. Um silêncio antigo, sem resposta, não trava o aviso.
     const jaAvisou = /Assunto: nao_atendido|\(nao_atendido\)/.test(contato?.motivo ?? "");
-    if (jaAvisou) return { tipo: "calar", motivo: "Veículo que não atendemos (nao_atendido), já avisado.", marcar: "fora_do_assunto" };
     if (!podeResponder) return { tipo: "calar", motivo: "Veículo que não atendemos, sem respostas sobrando.", marcar: "fora_do_assunto" };
-    return { tipo: "responder", texto: "nao_atendido", marcar: "fora_do_assunto" };
+    return { tipo: "responder", texto: jaAvisou ? "fora_de_novo" : "nao_atendido", marcar: "fora_do_assunto" };
   }
-  // Outro assunto: avisa uma vez, com educação; depois, silêncio.
-  if (contato?.situacao === "fora_do_assunto" || !podeResponder) return { tipo: "calar", motivo: "Outro assunto, já avisado.", marcar: "fora_do_assunto" };
-  return { tipo: "responder", texto: "fora_do_assunto", marcar: "fora_do_assunto" };
+  // Outro assunto: a primeira resposta explica; as seguintes são curtas. Nunca fica sem resposta, até o teto do dia.
+  if (!podeResponder) return { tipo: "calar", motivo: "Outro assunto, teto de respostas do dia.", marcar: "fora_do_assunto" };
+  return { tipo: "responder", texto: contato?.situacao === "fora_do_assunto" ? "fora_de_novo" : "fora_do_assunto", marcar: "fora_do_assunto" };
 }
 
 /** O nome do perfil do WhatsApp só vira saudação se parecer nome de gente: letras, até 3 palavras. */
@@ -150,12 +154,15 @@ export function primeiroNomeDoContato(nomeDoPerfil: string | null | undefined): 
  * apresentação sai uma vez só: na segunda resposta, vai direto ao ponto.
  */
 export function textoDaTriagem(
-  tipo: "apresentacao" | "fora_do_assunto" | "nao_atendido" | "saiu",
+  tipo: "apresentacao" | "fora_do_assunto" | "fora_de_novo" | "nao_atendido" | "saiu",
   nome: string | null,
   agora: Date,
   jaSeApresentou = false,
 ): string {
   if (tipo === "saiu") return TEXTO_SAIU;
+  if (tipo === "fora_de_novo") {
+    return "Esse também não é com a gente. 🙂 Aqui é só proteção para carros, motos e caminhões.\n\nSe tiver um desses, me conta o modelo, o ano e a sua cidade que eu já adianto a cotação.";
+  }
   if (tipo === "apresentacao") {
     return `${apresentacao(nome, agora)}\n\nPosso adiantar a sua cotação? Me conta:\n• o veículo (marca, modelo e ano)\n• a cidade onde você mora\n\n${RODAPE_DA_PRIMEIRA}`;
   }

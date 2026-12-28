@@ -349,3 +349,33 @@ const ALEM_DO_PRECO =
 export function perguntaAlemDoPreco(texto: string): boolean {
   return ALEM_DO_PRECO.test(sem(texto));
 }
+
+/**
+ * O cliente volta a escrever depois da passagem, com o especialista cuidando dele.
+ * O assistente não some: confirma que recebeu e que o especialista responde ali
+ * mesmo. Só uma vez a cada 6 horas, e nunca se a equipe falou com ele há pouco.
+ */
+export const INTERVALO_DO_RECADO_H = 6;
+export const TEXTO_DO_RECADO = "Recebi a sua mensagem e já avisei o especialista que está cuidando de você";
+
+export function recadoDoAtendimento(s: {
+  janelaAberta: boolean;
+  pediuParaSair: boolean;
+  /** Última mensagem nossa (do consultor ou automática), em ISO. */
+  ultimaNossaEm: string | null;
+  /** Último recado deste tipo, em ISO. */
+  ultimoRecadoEm: string | null;
+  agora: Date;
+}): boolean {
+  if (!s.janelaAberta || s.pediuParaSair) return false;
+  const horas = (iso: string | null) => (iso ? (s.agora.getTime() - new Date(iso).getTime()) / 3600_000 : Infinity);
+  if (horas(s.ultimoRecadoEm) < INTERVALO_DO_RECADO_H) return false;
+  // A equipe respondeu há menos de 30 minutos: a conversa está viva com gente.
+  return horas(s.ultimaNossaEm) >= 0.5;
+}
+
+export function textoDoRecado(nomeDoCliente: string | null, agora: Date): string {
+  const oi = `${saudacaoDaHora(agora)}${nomeDoCliente ? `, ${nomeDoCliente}` : ""}! 😊`;
+  const quando = dentroDoHorario(agora) ? "Ele responde por aqui mesmo, o mais rápido possível." : `Nossa equipe volta ${quandoVoltamos(agora)} e ele responde por aqui mesmo.`;
+  return `${oi}\n${TEXTO_DO_RECADO}. ${quando}`;
+}

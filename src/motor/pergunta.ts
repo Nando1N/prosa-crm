@@ -57,7 +57,7 @@ export function periodoDaPergunta(texto: string): PeriodoDaPergunta {
 }
 
 const REGRAS: [Consulta, RegExp][] = [
-  ["cadastrar", /\b(cadastr\w*|cliente novo|novo cliente|lead novo|novo lead|adiciona(r)? (o |a )?cliente)\b/],
+  ["cadastrar", /\b(cadastr(a|ar|e|em|ei)|cliente novo|novo cliente|lead novo|novo lead|adiciona(r)? (o |a )?(cliente|lead))\b/],
   // Ranking só com verbo de venda ou "vendedor/consultor": "quem é o cliente mais caro" não é ranking.
   ["ranking", /\bquem\b(?:(?!\bclientes?\b).)*\b(vend\w*|fech\w*)\b|\b(qual|que) (vendedor|consultor)\b.*\b(vend\w*|fech\w*|melhor|mais)\b|ranking|melhor(es)? (vendedor|consultor)\w*|(vendedor|consultor) (que mais|campeao|do mes)|quem (esta|ta) (na frente|melhor)/],
   ["perdidos_quentes", /perd\w*.*quente|quente\w*.*perd/],
@@ -66,7 +66,7 @@ const REGRAS: [Consulta, RegExp][] = [
   ["conversao", /conversao|taxa de (fechamento|venda)/],
   ["meta", /\bmetas?\b/],
   ["previsao", /previsao|vamos fechar|vou fechar|projecao|estimativa/],
-  ["tempo_resposta", /tempo de resposta|demora(mos)? (para|pra) responder|primeira resposta/],
+  ["tempo_resposta", /tempo (de|medio de) resposta|demora\w* (mais )?(para|pra) responder|primeira resposta|primeiro contato|tempo medio entre/],
   ["objecoes", /objec|o que (os clientes|eles) (reclamam|acham)/],
   ["atrasados", /atrasad|retornos? (vencid|pendent)/],
   ["esfriando", /esfri|parad[oa]s?|sem conversa/],

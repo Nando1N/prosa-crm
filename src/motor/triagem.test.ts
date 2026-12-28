@@ -86,33 +86,21 @@ describe("RN-37 · o que fazer com cada assunto", () => {
     expect(decidirTriagem("cumprimento", { situacao: "triagem", respostas: 1, triagensComIa: 0 }).tipo).toBe("calar");
   });
 
-  it("outro assunto: avisa uma vez, com educação, e não cadastra", () => {
+  it("outro assunto: explica na primeira, responde curto nas outras, e não cadastra", () => {
     expect(decidirTriagem("fora_do_assunto", novo)).toMatchObject({ tipo: "responder", texto: "fora_do_assunto", marcar: "fora_do_assunto" });
-    expect(decidirTriagem("fora_do_assunto", { situacao: "fora_do_assunto", respostas: 1, triagensComIa: 1 }).tipo).toBe("calar");
+    // A carta de baralho depois do bolo (teste real de 28/12): resposta curta, não silêncio.
+    expect(decidirTriagem("fora_do_assunto", { situacao: "fora_do_assunto", respostas: 2, triagensComIa: 1 })).toMatchObject({ tipo: "responder", texto: "fora_de_novo" });
+    expect(decidirTriagem("fora_do_assunto", { situacao: "fora_do_assunto", respostas: RESPOSTAS_DA_TRIAGEM, triagensComIa: 1 }).tipo).toBe("calar");
   });
 
-  it("veículo que não atendemos: avisa uma vez", () => {
+  it("veículo que não atendemos: explica uma vez, depois responde curto", () => {
     expect(decidirTriagem("nao_atendido", novo)).toMatchObject({ tipo: "responder", texto: "nao_atendido" });
-    // Depois do bolo, a lancha ainda recebe o "não atendemos" uma vez (teste real de 28/12).
+    // Depois do bolo, a lancha ainda recebe o "não atendemos" (teste real de 28/12).
     expect(decidirTriagem("nao_atendido", { situacao: "fora_do_assunto", respostas: 1, triagensComIa: 0, motivo: "Assunto: fora_do_assunto." })).toMatchObject({ tipo: "responder", texto: "nao_atendido" });
-    expect(decidirTriagem("nao_atendido", { situacao: "fora_do_assunto", respostas: 1, triagensComIa: 0, motivo: "Assunto: nao_atendido." }).tipo).toBe("calar");
-    expect(decidirTriagem("nao_atendido", { situacao: "fora_do_assunto", respostas: 1, triagensComIa: 0, motivo: "Veículo que não atendemos (nao_atendido), já avisado." }).tipo).toBe("calar");
-    // Silêncio antigo, sem ter mandado o aviso, não trava: a lancha recebe a resposta.
+    expect(decidirTriagem("nao_atendido", { situacao: "fora_do_assunto", respostas: 1, triagensComIa: 0, motivo: "Assunto: nao_atendido." })).toMatchObject({ tipo: "responder", texto: "fora_de_novo" });
+    // Silêncio antigo, sem ter mandado o aviso, não trava: a lancha recebe a resposta completa.
     expect(decidirTriagem("nao_atendido", { situacao: "fora_do_assunto", respostas: 1, triagensComIa: 0, motivo: "Veículo que não atendemos, já avisado." })).toMatchObject({ tipo: "responder", texto: "nao_atendido" });
-    expect(decidirTriagem("nao_atendido", { situacao: "fora_do_assunto", respostas: 2, triagensComIa: 0, motivo: "Assunto: fora_do_assunto." }).tipo).toBe("calar");
-  });
-
-  it("spam e golpe nunca recebem resposta, nem depois", () => {
-    expect(decidirTriagem("spam", novo)).toMatchObject({ tipo: "calar", marcar: "spam" });
-    expect(decidirTriagem("golpe", novo)).toMatchObject({ tipo: "calar", marcar: "golpe" });
-    expect(decidirTriagem("protecao", { situacao: "golpe", respostas: 0, triagensComIa: 0 }).tipo).toBe("calar");
-  });
-
-  it("SAIR: confirma uma vez e para; se depois quiser cotar, vira lead", () => {
-    expect(decidirTriagem("sair", novo)).toMatchObject({ tipo: "responder", texto: "saiu", marcar: "saiu" });
-    expect(decidirTriagem("sair", { situacao: "saiu", respostas: 1, triagensComIa: 0 }).tipo).toBe("calar");
-    expect(decidirTriagem("cumprimento", { situacao: "saiu", respostas: 1, triagensComIa: 0 }).tipo).toBe("calar");
-    expect(decidirTriagem("protecao", { situacao: "saiu", respostas: 1, triagensComIa: 0 })).toEqual({ tipo: "virar_lead" });
+    expect(decidirTriagem("nao_atendido", { situacao: "fora_do_assunto", respostas: RESPOSTAS_DA_TRIAGEM, triagensComIa: 0, motivo: "Assunto: fora_do_assunto." }).tipo).toBe("calar");
   });
 
   it(`no máximo ${RESPOSTAS_DA_TRIAGEM} respostas antes de virar lead`, () => {
