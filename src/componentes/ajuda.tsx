@@ -34,6 +34,7 @@ export function Ajuda({ telas }: { telas: { href: string; rotulo: string }[] }) 
     { nome: "Buscar", teclas: ["Ctrl", "K"] },
     { nome: "Cliente novo", teclas: ["Alt", "N"] },
     ...telas.map((t, i) => ({ nome: t.rotulo, teclas: ["Alt", String(i + 1)] })),
+    { nome: "Recolher ou abrir o menu", teclas: ["Ctrl", "B"] },
     { nome: "Esta ajuda", teclas: ["Ctrl", "/"] },
   ];
   return (

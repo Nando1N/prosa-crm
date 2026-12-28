@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import { noSelo } from "@/motor/avisos";
 import { abrirAjuda } from "./ajuda";
 import { BotaoDeBusca } from "./busca-rapida";
+import { BordaDoMenu, BotoesDoMenu } from "./controles-do-menu";
 import { abrirFolha, Folha } from "./folha";
 import { Logo } from "./marca";
 
@@ -20,9 +21,9 @@ function Item({ item, caminho }: { item: ItemDoMenu; caminho: string }) {
   const atual = item.href === "/" ? caminho === "/" : caminho.startsWith(item.href);
   return (
     <li data-na-conta={item.naConta || undefined}>
-      <Link href={item.href} aria-current={atual ? "page" : undefined}>
+      <Link href={item.href} data-dica={item.rotulo} aria-current={atual ? "page" : undefined}>
         <Icone className="icone" aria-hidden />
-        {item.rotulo}
+        <span className="rotulo">{item.rotulo}</span>
         {!!item.contador?.total && (
           <span className="selo">
             <span aria-hidden>{noSelo(item.contador.total)}</span>
@@ -79,7 +80,7 @@ export function Navegacao({ itens, comMais, sino, conta }: { itens: ItemDoMenu[]
         <Link href="/" className="marca navegacao-marca" aria-label="prosa., ir para o início">
           <Logo altura={38} />
         </Link>
-        {sino}
+        <BotoesDoMenu />
       </div>
       <BotaoDeBusca comAtalho />
       <ul>
@@ -96,12 +97,14 @@ export function Navegacao({ itens, comMais, sino, conta }: { itens: ItemDoMenu[]
         ))}
       </ul>
       <div className="navegacao-rodape">
-        <button type="button" className="abrir-ajuda" onClick={abrirAjuda} aria-haspopup="dialog">
+        {sino}
+        <button type="button" className="abrir-ajuda" data-dica="Ajuda" onClick={abrirAjuda} aria-haspopup="dialog">
           <CircleHelp className="icone" aria-hidden />
-          Ajuda
+          <span className="rotulo">Ajuda</span>
         </button>
         {conta}
       </div>
+      <BordaDoMenu />
     </nav>
   );
 }

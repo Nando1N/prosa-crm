@@ -54,7 +54,7 @@ export default async function LeituraDaConversa({ params }: PageProps<"/clientes
   const voltar = `/clientes/${id}`;
 
   return (
-    <div className="pagina estreita">
+    <div className="pagina">
       <Cabecalho
         titulo="O que a conversa disse"
         apoio={leitura.modelo === "exemplo" && "Leitura de exemplo, criada com os dados de demonstração."}
@@ -68,19 +68,8 @@ export default async function LeituraDaConversa({ params }: PageProps<"/clientes
           <p className="suave">A conversa ficou salva no histórico como Não lida, com o botão Ler de novo.</p>
         </section>
       ) : (
-        <>
-          <section className="cartao destaque" aria-labelledby="titulo-resumo">
-            <h2 id="titulo-resumo">Resumo</h2>
-            <p>{leitura.resumo || "Sem resumo."}</p>
-            {leitura.mensagem_sugerida && (
-              <div className="mensagem-pronta">
-                <strong>Mensagem pronta</strong>
-                <p>{leitura.mensagem_sugerida}</p>
-                <small className="suave">Ela aparece na ficha, no botão Chamar no WhatsApp.</small>
-              </div>
-            )}
-          </section>
-
+        <div className="com-lado">
+          <div className="pilha">
           {pendentes.length > 0 && (
             <section className="cartao alerta" aria-labelledby="titulo-pendentes">
               <h2 id="titulo-pendentes">Esperando sua confirmação</h2>
@@ -118,16 +107,6 @@ export default async function LeituraDaConversa({ params }: PageProps<"/clientes
             )}
           </Cartao>
 
-          {leitura.duvidas.length > 0 && (
-            <Cartao titulo="Vale perguntar ao cliente">
-              <ul className="lista-simples">
-                {leitura.duvidas.map((d) => (
-                  <li key={d}>{d}</li>
-                ))}
-              </ul>
-            </Cartao>
-          )}
-
           {(decididas.length > 0 || descartadas.length > 0) && (
             <details className="cartao">
               <summary>
@@ -145,7 +124,32 @@ export default async function LeituraDaConversa({ params }: PageProps<"/clientes
               </ul>
             </details>
           )}
-        </>
+          </div>
+          <div className="pilha">
+          <section className="cartao destaque" aria-labelledby="titulo-resumo">
+            <h2 id="titulo-resumo">Resumo</h2>
+            <p>{leitura.resumo || "Sem resumo."}</p>
+            {leitura.mensagem_sugerida && (
+              <div className="mensagem-pronta">
+                <strong>Mensagem pronta</strong>
+                <p>{leitura.mensagem_sugerida}</p>
+                <small className="suave">Ela aparece na ficha, no botão Chamar no WhatsApp.</small>
+              </div>
+            )}
+          </section>
+
+          {leitura.duvidas.length > 0 && (
+            <Cartao titulo="Vale perguntar ao cliente">
+              <ul className="lista-simples">
+                {leitura.duvidas.map((d) => (
+                  <li key={d}>{d}</li>
+                ))}
+              </ul>
+            </Cartao>
+          )}
+
+          </div>
+        </div>
       )}
 
       <p>

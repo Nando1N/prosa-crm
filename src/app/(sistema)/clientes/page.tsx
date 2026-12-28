@@ -29,7 +29,7 @@ export default async function Clientes({ searchParams }: PageProps<"/clientes">)
   const semNenhum = indicadores.total === 0;
 
   return (
-    <div className="pagina larga">
+    <div className="pagina">
       <Cabecalho
         titulo="Clientes"
         apoio={gestor ? "Todos os clientes do time." : "Os seus clientes."}

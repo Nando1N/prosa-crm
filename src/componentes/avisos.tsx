@@ -10,13 +10,14 @@ const ID = "avisos";
 const ICONES: Record<keyof ContagemDosAvisos, LucideIcon> = { atrasados: AlarmClock, hoje: CalendarCheck, esfriando: Hourglass, sem_data: CalendarOff };
 
 /** O sino, com quantos clientes têm contato para hoje ou atrasado. Abrir busca os números de novo. */
-export function BotaoDeAvisos({ contagem }: { contagem: ContagemDosAvisos | null }) {
+export function BotaoDeAvisos({ contagem, noMenu = false }: { contagem: ContagemDosAvisos | null; noMenu?: boolean }) {
   const rota = useRouter();
   const total = contagem ? paraFalarHoje(contagem) : 0;
   return (
     <button
       type="button"
-      className="sino"
+      className={noMenu ? "abrir-ajuda" : "sino"}
+      data-dica={noMenu ? "Avisos" : undefined}
       aria-haspopup="dialog"
       aria-label={total ? `Avisos: ${total} ${total === 1 ? "cliente" : "clientes"} para falar hoje` : "Avisos"}
       onClick={() => {
@@ -25,6 +26,7 @@ export function BotaoDeAvisos({ contagem }: { contagem: ContagemDosAvisos | null
       }}
     >
       <Bell className="icone" aria-hidden />
+      {noMenu && <span className="rotulo">Avisos</span>}
       {total > 0 && (
         <span className="selo" aria-hidden>
           {noSelo(total)}

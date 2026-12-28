@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { exigirPerfil } from "@/banco/sessao";
 import { bancoDoUsuario } from "@/banco/servidor";
-import { Cabecalho } from "@/componentes/base";
+import { Cabecalho, Cartao } from "@/componentes/base";
 import { TrazerConversa } from "@/componentes/nova-conversa";
 import { hojeEmSaoPaulo } from "@/motor/datas";
 import { conversaDeExemplo } from "@/motor/exemplo";
@@ -33,8 +33,9 @@ export default async function Conversa() {
     : `Você ainda tem ${restantes} de ${limite} leituras da IA hoje. Só as mensagens novas contam.`;
 
   return (
-    <div className="pagina estreita">
+    <div className="pagina">
       <Cabecalho titulo="Trazer conversa" apoio="Voltou do WhatsApp? Cole ou importe a conversa. O Prosa acha o cliente e a IA atualiza a ficha." />
+      <div className="com-lado">
       <section className="cartao">
         <TrazerConversa
           acao={trazerConversaDoMenu}
@@ -44,6 +45,17 @@ export default async function Conversa() {
           clientes={clientes.data ?? []}
         />
       </section>
+        <Cartao titulo="Como tirar do WhatsApp">
+          <ol className="passo-a-passo">
+            <li>Abra a conversa e toque em ⋮, ou no nome no iPhone.</li>
+            <li>
+              Escolha <strong>Exportar conversa</strong>, com ou sem mídia.
+            </li>
+            <li>Salve o arquivo e escolha aqui. Copiar e colar as mensagens também vale.</li>
+          </ol>
+          <p className="suave">Fotos e áudios do arquivo não saem do seu aparelho.</p>
+        </Cartao>
+      </div>
     </div>
   );
 }

@@ -27,6 +27,8 @@ async function conferir(page: Page, largura: number) {
   const larguraDaPagina = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(larguraDaPagina, `rolagem lateral em ${largura}px`).toBeLessThanOrEqual(largura);
 
+  // O contraste vale para a tela parada: espera as entradas animadas acabarem.
+  await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => null))));
   const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
   const graves = violations.filter((v) => v.impact === "serious" || v.impact === "critical");
   expect(graves.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).slice(0, 3).join(", ")}`)).toEqual([]);

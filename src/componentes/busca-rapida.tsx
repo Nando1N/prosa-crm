@@ -22,11 +22,13 @@ function abrirBusca() {
 
 export function BotaoDeBusca({ comAtalho = false }: { comAtalho?: boolean }) {
   return (
-    <button type="button" className={comAtalho ? "abrir-busca" : "botao claro pequeno"} onClick={abrirBusca} aria-haspopup="dialog" aria-label="Buscar no Prosa">
+    <button type="button" className={comAtalho ? "abrir-busca" : "botao claro pequeno"}
+      data-dica={comAtalho ? "Buscar" : undefined}
+      onClick={abrirBusca} aria-haspopup="dialog" aria-label="Buscar no Prosa">
       <Search className="icone" aria-hidden />
       {comAtalho && (
         <>
-          <span>Buscar</span>
+          <span className="rotulo">Buscar</span>
           <kbd aria-hidden>Ctrl K</kbd>
         </>
       )}

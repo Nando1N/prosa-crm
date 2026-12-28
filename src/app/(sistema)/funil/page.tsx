@@ -18,7 +18,7 @@ export default async function Funil() {
   const nomes = new Map((pessoas?.data ?? []).map((p) => [p.id, p.nome]));
 
   return (
-    <div className="pagina larga">
+    <div className="pagina">
       <Cabecalho titulo="Funil" apoio={`${gestor ? "O time todo." : "Os seus clientes."} Fechados e perdidos: últimos 30 dias.`} />
       <QuadroDoFunil
         mudarEtapa={mudarEtapa}

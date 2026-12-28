@@ -25,8 +25,9 @@ export default async function Ajustes() {
   await exigirGestor();
   const [tabela, { whatsapp, ia }] = await Promise.all([carregarTabelaDePrecos(await bancoDoUsuario()), carregarLigacoes()]);
   return (
-    <div className="pagina estreita">
+    <div className="pagina">
       <Cabecalho titulo="Ajustes" apoio="Preços da cotação e ligações do Prosa." />
+      <div className="com-lado">
       <Cartao titulo="Tabela de preços">
         <p className="suave">A cotação da ficha usa a faixa em que o valor FIPE do carro cai.</p>
         <TabelaDePrecos tabela={tabela} acao={salvarTabela} />
@@ -43,6 +44,7 @@ export default async function Ajustes() {
           </Ligacao>
         </ul>
       </Cartao>
+      </div>
     </div>
   );
 }
