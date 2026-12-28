@@ -100,3 +100,16 @@ describe("busca na carteira (RN-38)", () => {
     expect(entenderPorRegra("quais foram os ultimos clientes cadastrados")?.consulta).not.toBe("cadastrar");
   });
 });
+
+describe("telefone e data não são conta de matemática (#117)", () => {
+  it("deixa passar o cadastro com telefone, a data e o 4x4", () => {
+    expect(foraDoCrm("cadastra cliente novo: Fernanda Castro, telefone 81 90000-0109, tem um Fiat Argo 2021 e mora em Recife")).toBe(false);
+    expect(foraDoCrm("marca o retorno da Camila para 28/12")).toBe(false);
+    expect(foraDoCrm("quem tem caminhonete 4x4?")).toBe(false);
+  });
+  it("continua recusando conta de verdade", () => {
+    expect(foraDoCrm("quanto é 2+2")).toBe(true);
+    expect(foraDoCrm("12 x 8")).toBe(true);
+    expect(foraDoCrm("100 - 37")).toBe(true);
+  });
+});
