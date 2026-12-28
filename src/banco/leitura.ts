@@ -67,7 +67,7 @@ export async function guardarConversa(banco: Banco, entrada: {
   perfilId: string;
   clienteId: string;
   texto: string;
-  origem: "colada" | "arquivo" | "audio";
+  origem: "colada" | "arquivo" | "audio" | "print";
   /** Nome do autor que é o consultor, para marcar o lado de cada mensagem. */
   consultor: string | null;
 }, leitor: Leitor = leitorDeVerdade()): Promise<ResultadoDaConversa> {

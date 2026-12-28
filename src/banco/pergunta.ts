@@ -1,6 +1,9 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { entenderComIa } from "@/ia/perguntar";
+import { type Busca, buscaDaPergunta, type ClienteDaBusca, foraDoCrm, responderBusca, semSentido, TEXTO_FORA_DO_CRM } from "@/motor/busca-na-carteira";
+import type { Temperatura } from "@/motor/funil";
+import { lerPrintComIa } from "@/ia/print";
 import { type Dia, somarDias } from "@/motor/datas";
 import type { Etapa } from "@/motor/funil";
 import {
@@ -9,6 +12,7 @@ import {
   acharConsultorNoTexto,
   ajuda,
   type Consulta,
+  semAcento,
   eRelato,
   entenderPorRegra,
   type Intencao,
@@ -19,8 +23,9 @@ import {
   TAMANHO_MAXIMO_PERGUNTA,
 } from "@/motor/pergunta";
 import { periodoAnterior, periodoDe } from "@/motor/periodos";
+import { conversaDoPrint, nomeDoContato } from "@/motor/print";
 import { emPaginas } from "./em-paginas";
-import { guardarRelato, type Leitor, leitorDeVerdade } from "./leitura";
+import { guardarConversa, guardarRelato, type Leitor, leitorDeVerdade } from "./leitura";
 import { carregarConsultores, carregarPaineis } from "./paineis";
 import type { Perfil } from "./sessao";
 import type { Database } from "./tipos";
@@ -77,6 +82,16 @@ export async function responderNoChat(banco: Banco, perfil: Perfil, entrada: str
   let clientes: ClienteDoChat[] | null = null;
   const nomes = async () => (clientes ??= await carregarNomes(banco));
 
+  // Lista de clientes com filtro ("o cliente mais caro", "quentes de Santos"): sem IA.
+  const buscaSemDados = buscaDaPergunta(texto, { cidades: [], veiculos: [] });
+  if (buscaSemDados && (!intencao || intencao.consulta === "carteira" || intencao.consulta === "esfriando" || intencao.consulta === "leads")) {
+    return { ...(await responderComBusca(banco, perfil, texto, hoje)), usouIa: false, mudouDados: false };
+  }
+  if (!intencao) {
+    const r = await responderComBusca(banco, perfil, texto, hoje, true);
+    if (r) return { ...r, usouIa: false, mudouDados: false };
+  }
+
   // Sem regra: talvez fale de um cliente ("liguei pro Roberto...").
   if (!intencao) {
     const achado = acharClienteNoTexto(texto, await nomes());
@@ -85,6 +100,9 @@ export async function responderNoChat(banco: Banco, perfil: Perfil, entrada: str
     }
     if (achado?.tipo === "um") return responderSobreCliente(banco, perfil, texto, achado.cliente, eRelato(texto) ? "contar" : "cliente", false, leitor);
   }
+
+  // Fora do CRM ou sem sentido: recusa educada, sem gastar a IA.
+  if (!intencao && (foraDoCrm(texto) || semSentido(texto))) return { texto: TEXTO_FORA_DO_CRM, links: [], usouIa: false, mudouDados: false };
 
   // Ainda sem saber: a IA escolhe a pergunta de uma lista fechada.
   if (!intencao && leitor.ligada) {
@@ -112,6 +130,46 @@ export async function responderNoChat(banco: Banco, perfil: Perfil, entrada: str
 
   if (!CONSULTAS_DE_NUMERO.has(intencao.consulta)) return { ...ajuda(perfil.papel), usouIa, mudouDados: false };
   return { ...(await responderNumero(banco, perfil, texto, intencao, hoje)), usouIa, mudouDados: false };
+}
+
+async function carregarBusca(banco: Banco): Promise<ClienteDaBusca[]> {
+  const linhas = await emPaginas((de, fim) =>
+    banco
+      .from("clientes")
+      .select("id, nome, etapa, temperatura, cidade, uf, veiculo_marca, veiculo_modelo, veiculo_ano, fipe_maximo, objecoes, criado_em, ultima_conversa_em, perfis(nome)")
+      .order("id")
+      .range(de, fim),
+  );
+  return linhas.map((c) => ({
+    id: c.id,
+    nome: c.nome,
+    etapa: c.etapa as Etapa,
+    temperatura: c.temperatura as Temperatura,
+    cidade: c.cidade,
+    uf: c.uf,
+    veiculoMarca: c.veiculo_marca,
+    veiculoModelo: c.veiculo_modelo,
+    veiculoAno: c.veiculo_ano,
+    fipeMaximo: c.fipe_maximo,
+    objecoes: c.objecoes,
+    criadoEm: c.criado_em,
+    ultimaConversaEm: c.ultima_conversa_em,
+    consultor: (c.perfis as { nome: string } | null)?.nome ?? null,
+  }));
+}
+
+/** A busca com as cidades e os veículos que existem na carteira de quem pergunta. */
+async function responderComBusca(banco: Banco, perfil: Perfil, texto: string, hoje: Dia): Promise<Resposta>;
+async function responderComBusca(banco: Banco, perfil: Perfil, texto: string, hoje: Dia, soSeAchar: true): Promise<Resposta | null>;
+async function responderComBusca(banco: Banco, perfil: Perfil, texto: string, hoje: Dia, soSeAchar = false): Promise<Resposta | null> {
+  const clientes = await carregarBusca(banco);
+  const conhecidos = {
+    cidades: [...new Set(clientes.map((c) => c.cidade).filter((c): c is string => !!c))],
+    veiculos: [...new Set(clientes.flatMap((c) => [c.veiculoModelo, c.veiculoMarca]).filter((v): v is string => !!v))],
+  };
+  const busca: Busca | null = buscaDaPergunta(texto, conhecidos);
+  if (!busca) return soSeAchar ? null : { ...ajuda(perfil.papel) };
+  return responderBusca(busca, clientes, perfil.papel, hoje);
 }
 
 async function responderNumero(banco: Banco, perfil: Perfil, texto: string, intencao: Intencao, hoje: Dia): Promise<Resposta> {
@@ -177,6 +235,7 @@ async function responderSobreCliente(
 }
 
 async function cadastrar(banco: Banco, perfil: Perfil, texto: string, nome: string | null, usouIa: boolean, leitor: Leitor): Promise<RespostaDoChat> {
+  if (perfil.papel !== "consultor") return { texto: "Quem cadastra cliente é o consultor. Pelo painel, você pode passar um cliente de um consultor para outro.", links: [], usouIa, mudouDados: false };
   if (!nome || nome.length < 2) {
     return { texto: "Qual o nome do cliente? Escreva assim: Cadastrar Ana Souza, Onix 2020, mora em Santos.", links: [], usouIa, mudouDados: false };
   }
@@ -208,4 +267,124 @@ async function consumirCota(banco: Banco, leitor: Leitor): Promise<number | null
 async function devolverCota(banco: Banco, leitor: Leitor): Promise<void> {
   if (leitor.cota) return leitor.cota.devolver();
   await banco.rpc("devolver_cota");
+}
+
+/**
+ * RN-40: um ou mais prints da conversa do WhatsApp. A IA transcreve os balões
+ * (1 leitura), o Prosa acha o cliente pelo nome do topo ou pelo que a pessoa
+ * escreveu junto, ou cadastra, e a conversa segue para a leitura (mais 1).
+ * As imagens só passam pela memória do servidor.
+ */
+export async function lerPrintNoChat(
+  banco: Banco,
+  perfil: Perfil,
+  imagens: { base64: string; tipo: string }[],
+  comentario: string,
+  hoje: Dia,
+  leitor: Leitor = leitorDeVerdade(),
+): Promise<RespostaDoChat> {
+  const sem = (texto: string, mudouDados = false, usouIa = false): RespostaDoChat => ({ texto, links: [], usouIa, mudouDados });
+  if (!leitor.ligada) return sem("A leitura de print precisa da IA, que está desligada neste ambiente. Cole a conversa em Trazer conversa.");
+  const restantes = await consumirCota(banco, leitor);
+  if (restantes === null) return sem("Não foi possível conferir o limite de leituras.");
+  if (restantes < 0) return sem(`Você já usou as ${leitor.limite} leituras de hoje. Cole a conversa em Trazer conversa, que fica salva para ler amanhã.`);
+
+  const lido = await lerPrintComIa(leitor.chamar, leitor.modelos, imagens);
+  if (!lido.ok) {
+    await devolverCota(banco, leitor);
+    return sem("Não consegui ler o print agora. Tente de novo, ou cole a conversa em Trazer conversa.");
+  }
+  const { contato, data, mensagens } = lido.resposta;
+  if (!mensagens.length) return sem("Não achei uma conversa do WhatsApp nessa imagem. Mande o print da conversa com o cliente.", false, true);
+
+  // De quem é: o que a pessoa escreveu junto vale mais que o topo do print.
+  const clientes = await carregarNomes(banco);
+  const pedeNovo = /\b(cliente novo|novo cliente|lead novo|novo lead|cadastr\w*)\b/i.test(comentario);
+  const procurar = (t: string | null) => (t ? acharClienteNoTexto(t, clientes) : null);
+  // O topo do print só vale com o nome inteiro: "Gustavo Teixeira" não é o "Gustavo Pereira".
+  const peloContato = () => {
+    const a = procurar(contato);
+    if (a?.tipo !== "um" || !contato) return a?.tipo === "varios" ? a : null;
+    const doTopo = semAcento(contato).trim().split(/\s+/);
+    return doTopo.length === 1 || semAcento(a.cliente.nome).trim().split(/\s+/).join(" ") === doTopo.join(" ") ? a : null;
+  };
+  const achado = pedeNovo ? null : (procurar(comentario) ?? peloContato());
+  if (achado?.tipo === "varios") {
+    return { texto: "Achei mais de um cliente com esse nome. Mande o print de novo escrevendo o nome inteiro junto.", links: achado.clientes.map((c) => ({ rotulo: c.nome, href: `/clientes/${c.id}` })), usouIa: true, mudouDados: false };
+  }
+
+  let cliente = achado?.tipo === "um" ? { id: achado.cliente.id, nome: achado.cliente.nome } : null;
+  let criado = false;
+  if (!cliente) {
+    if (perfil.papel !== "consultor") return sem("Li o print, mas não achei esse cliente. Quem cadastra cliente é o consultor; escreva junto o nome de um cliente que já existe.", false, true);
+    const nome = nomeParaCadastrar(comentario) ?? nomeDoContato(contato);
+    if (!nome) return sem("Li o print, mas não sei de qual cliente é. Mande de novo escrevendo o nome junto (ex.: \"é do Roberto Alves\").", false, true);
+    const { data: novo, error } = await banco.from("clientes").insert({ nome, consultor_id: perfil.id, etapa: "novo" }).select("id, nome").single();
+    if (error || !novo) return sem("Li o print, mas não consegui cadastrar o cliente agora. Tente de novo.", false, true);
+    cliente = novo;
+    criado = true;
+  }
+
+  const texto = conversaDoPrint(mensagens, { cliente: cliente.nome, consultor: perfil.nome, data, hoje });
+  const r = await guardarConversa(banco, { perfilId: perfil.id, clienteId: cliente.id, texto, origem: "print", consultor: perfil.nome }, leitor);
+  const ficha = { rotulo: `Ficha de ${cliente.nome}`, href: `/clientes/${cliente.id}` };
+  const comeco = `${criado ? `Cadastrei ${cliente.nome} e li` : `Li`} ${plural(mensagens.length, "mensagem", "mensagens")} do print${criado ? "" : ` na conversa de ${cliente.nome}`}.`;
+  if (r.tipo === "erro") return { texto: `${comeco} ${r.erro}`, links: [ficha], usouIa: true, mudouDados: criado };
+  if (r.tipo === "nada_novo") return { texto: `${comeco} Essas mensagens já estavam no histórico.`, links: [ficha], usouIa: true, mudouDados: criado };
+  if (r.leitura.tipo === "nao_lida") return { texto: `${comeco} Ficou no histórico como Não lida. ${r.leitura.motivo}`, links: [ficha], usouIa: true, mudouDados: true };
+  const { aplicadas, pendentes, leituraId } = r.leitura;
+  const partes = [comeco, aplicadas ? `${plural(aplicadas, "mudança entrou", "mudanças entraram")} na ficha.` : "Nada mudou na ficha."];
+  if (pendentes) partes.push(`${plural(pendentes, "espera", "esperam")} a sua confirmação.`);
+  return { texto: partes.join(" "), links: [{ rotulo: "Ver o que mudou", href: `/clientes/${cliente.id}/leituras/${leituraId}` }, ficha], usouIa: true, mudouDados: true };
+}
+
+const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
+
+export type FalaGuardada = { id: number; pergunta: string; resposta: string; links: Resposta["links"]; usouIa: boolean; em: string; tipo: string; quem?: string };
+
+/** Histórico e auditoria (RN-38): cada pergunta e resposta ficam guardadas. Falha aqui não derruba a resposta. */
+export async function guardarNoHistorico(
+  banco: Banco,
+  fala: { pergunta: string; resposta: RespostaDoChat; tipo: "texto" | "print" },
+): Promise<void> {
+  const { error } = await banco.from("conversas_do_prosa").insert({
+    pergunta: fala.pergunta.slice(0, 2100) || "(print)",
+    resposta: fala.resposta.texto.slice(0, 4000),
+    links: fala.resposta.links.slice(0, 10),
+    tipo: fala.tipo,
+    usou_ia: fala.resposta.usouIa,
+    mudou_dados: fala.resposta.mudouDados,
+  });
+  if (error) console.error("Histórico do Prosa:", error.message);
+}
+
+/** As últimas conversas de quem está logado, da mais antiga para a mais nova. */
+export async function carregarHistorico(banco: Banco, perfilId: string, limite = 20): Promise<FalaGuardada[]> {
+  const { data } = await banco
+    .from("conversas_do_prosa")
+    .select("id, pergunta, resposta, links, usou_ia, em, tipo")
+    .eq("perfil_id", perfilId)
+    .order("em", { ascending: false })
+    .limit(limite);
+  return (data ?? []).reverse().map((c) => ({ id: c.id, pergunta: c.pergunta, resposta: c.resposta, links: c.links as Resposta["links"], usouIa: c.usou_ia, em: c.em, tipo: c.tipo }));
+}
+
+/** Auditoria do gestor: as últimas perguntas de todo o time (a RLS só deixa o gestor ver as dos outros). */
+export async function carregarAuditoria(banco: Banco, limite = 100): Promise<(FalaGuardada & { mudouDados: boolean })[]> {
+  const { data } = await banco
+    .from("conversas_do_prosa")
+    .select("id, pergunta, resposta, links, usou_ia, mudou_dados, em, tipo, perfis(nome)")
+    .order("em", { ascending: false })
+    .limit(limite);
+  return (data ?? []).map((c) => ({
+    id: c.id,
+    pergunta: c.pergunta,
+    resposta: c.resposta,
+    links: c.links as Resposta["links"],
+    usouIa: c.usou_ia,
+    mudouDados: c.mudou_dados,
+    em: c.em,
+    tipo: c.tipo,
+    quem: (c.perfis as { nome: string } | null)?.nome ?? "",
+  }));
 }

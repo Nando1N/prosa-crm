@@ -23,6 +23,7 @@ export const chamarGemini: Chamar = async (modelo, pedido, sinal) => {
 
   const partes: { text?: string; inlineData?: { data: string; mimeType: string } }[] = [{ text: pedido.texto }];
   if (pedido.audio) partes.push({ inlineData: { data: pedido.audio.base64, mimeType: pedido.audio.tipo } });
+  for (const imagem of pedido.imagens ?? []) partes.push({ inlineData: { data: imagem.base64, mimeType: imagem.tipo } });
 
   try {
     const resposta = await cliente.models.generateContent({

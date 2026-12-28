@@ -31,6 +31,7 @@ export const ROTULO_CAMPO: Record<string, string> = {
 
 const ORIGEM: Record<string, string> = {
   colada: "Conversa colada",
+  print: "Print da conversa",
   arquivo: "Conversa importada",
   audio: "Áudio transcrito",
   anotacao: "Anotação",
@@ -112,7 +113,7 @@ export function LinhaDoTempo({
             {c.autor && <span className="suave"> · {c.autor.nome}</span>}
           </summary>
           <pre className="texto-conversa">{c.texto}</pre>
-          {c.situacao === "nao_lida" && ["colada", "arquivo", "audio"].includes(c.origem) && (
+          {c.situacao === "nao_lida" && ["colada", "arquivo", "audio", "print"].includes(c.origem) && (
             <BotaoDeAcao acao={lerDeNovo.bind(null, c.id)} rotulo="Ler de novo" />
           )}
         </details>
