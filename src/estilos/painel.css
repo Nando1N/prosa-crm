@@ -141,8 +141,8 @@
     flex-wrap: nowrap;
     overflow-x: auto;
     scrollbar-width: none;
-    margin-inline: -1rem;
-    padding-inline: 1rem;
+    margin-inline: -0.75rem;
+    padding-inline: 0.75rem;
   }
   .filtros-do-painel .periodos a {
     flex: none;

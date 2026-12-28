@@ -8,14 +8,17 @@ test.skip(!SEED_GESTOR_EMAIL || !SEED_GESTOR_SENHA || !SUPABASE_SECRET_KEY, "Sem
 
 const email = `e2e-${Date.now()}@prosa.test`;
 
-// Apaga só o acesso que este teste criou.
+// Tira só o acesso que este teste criou. Primeiro desativa, para nenhum lead do WhatsApp cair nele (RN-25).
+// Se algum já caiu, o histórico impede de apagar: a conta fica desativada até o próximo `npm run semear`.
 test.afterAll(async () => {
   const servidor = createClient(NEXT_PUBLIC_SUPABASE_URL!, SUPABASE_SECRET_KEY!, { auth: { persistSession: false } });
   const { data } = await servidor.auth.admin.listUsers({ perPage: 200 });
   const criado = data.users.find((u) => u.email === email);
   if (!criado) return;
-  await servidor.from("perfis").delete().eq("id", criado.id);
-  await servidor.auth.admin.deleteUser(criado.id);
+  const desativado = await servidor.from("perfis").update({ ativo: false }).eq("id", criado.id);
+  expect(desativado.error).toBeNull();
+  const { error } = await servidor.from("perfis").delete().eq("id", criado.id);
+  if (!error) await servidor.auth.admin.deleteUser(criado.id);
 });
 
 async function entrar(page: Page, login: string, senha: string) {
