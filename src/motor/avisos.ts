@@ -1,7 +1,7 @@
 import { enderecoDaLista, type Situacao } from "./lista-de-clientes";
 
 /**
- * RN-38: o que espera pela pessoa, visto do menu. As contas são as mesmas dos filtros da
+ * RN-39: o que espera pela pessoa, visto do menu. As contas são as mesmas dos filtros da
  * lista (RN-34): o número do aviso é o tanto de clientes que a lista mostra ao tocar nele.
  */
 type ComAviso = Exclude<Situacao, "ativos">;

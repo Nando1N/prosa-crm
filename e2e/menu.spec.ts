@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
-/** RN-38: o menu em uso. Só lê: nenhum cliente muda. */
+/** RN-39: o menu em uso. Só lê: nenhum cliente muda. */
 const CONTAS = {
   consultor: { email: process.env.SEED_CONSULTOR_EMAIL, senha: process.env.SEED_CONSULTOR_SENHA },
   gestor: { email: process.env.SEED_GESTOR_EMAIL, senha: process.env.SEED_GESTOR_SENHA },
@@ -27,14 +27,18 @@ for (const largura of [390, 1280]) {
   test(`em ${largura}px, cada aviso abre a lista com o mesmo número`, async ({ page }) => {
     await page.setViewportSize({ width: largura, height: 850 });
     await entrar(page, "gestor");
-    await sino(page).click();
     const janela = page.getByRole("dialog", { name: "Avisos" });
     const aviso = janela.getByRole("link", { name: /sem próximo contato/ });
-    const dito = parseInt((await aviso.locator("strong").textContent())!, 10);
-    await aviso.click();
-    await page.waitForURL(/situacao=sem_data/);
-    await expect(janela).toBeHidden();
-    await expect(page.locator(".resultado-da-lista [role=status]")).toHaveText(new RegExp(`^${dito} cliente`));
+    // Outra prova pode cadastrar um cliente entre uma leitura e a outra: aí se abre o painel de novo.
+    await expect(async () => {
+      await page.goto("/time");
+      await sino(page).click();
+      const dito = parseInt((await aviso.locator("strong").textContent())!, 10);
+      await aviso.click();
+      await page.waitForURL(/situacao=sem_data/);
+      await expect(janela).toBeHidden();
+      await expect(page.locator(".resultado-da-lista [role=status]")).toHaveText(new RegExp(`^${dito} cliente`), { timeout: 5000 });
+    }).toPass({ timeout: 45_000 });
   });
 
   test(`em ${largura}px, a conta troca o tema, abre a ajuda e sai`, async ({ page }) => {
@@ -64,7 +68,7 @@ for (const largura of [390, 1280]) {
 
 test("os atalhos fazem o que a ajuda diz, e não atravessam uma janela aberta", async ({ page }) => {
   await entrar(page, "gestor");
-  await page.waitForLoadState("networkidle");
+  await expect(conta(page)).toBeVisible();
   await page.keyboard.press("Alt+Digit2");
   await page.waitForURL(/\/clientes$/);
   await page.keyboard.press("Control+/");
@@ -74,4 +78,33 @@ test("os atalhos fazem o que a ajuda diz, e não atravessam uma janela aberta", 
   await expect(page).toHaveURL(/\/clientes$/);
   await page.keyboard.press("Alt+KeyN");
   await page.waitForURL(/\/clientes\/novo$/);
+});
+
+test("no celular, o que não cabe na barra está na conta", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await entrar(page, "gestor");
+  await expect(page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Ajustes" })).toBeHidden();
+  await conta(page).click();
+  await page.getByRole("menuitem", { name: "Ajustes" }).click();
+  await page.waitForURL(/\/ajustes$/);
+});
+
+test("o Pergunte responde, e uma queda da rede não leva a conversa", async ({ page, context }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await entrar(page, "consultor");
+  await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Pergunte" }).click();
+  await page.waitForURL(/\/pergunte$/);
+  const falas = page.locator(".chat-fala.do-prosa");
+  await page.getByRole("button", { name: "Quem está esfriando?" }).click();
+  await expect(falas).toHaveCount(2);
+  await expect(page.getByText("Pensando")).toBeHidden();
+  // O campo segue acima da barra de baixo, sem precisar rolar.
+  const campo = (await page.locator(".chat-envio").boundingBox())!;
+  expect(campo.y + campo.height).toBeLessThan((await page.locator(".navegacao").boundingBox())!.y);
+  await context.setOffline(true);
+  await page.getByLabel("Sua pergunta").fill("Meus atrasados");
+  await page.keyboard.press("Enter");
+  await expect(falas.last()).toContainText("Não deu para responder agora");
+  await expect(falas).toHaveCount(3);
+  await expect(page.getByLabel("Sua pergunta")).toHaveValue("Meus atrasados");
 });

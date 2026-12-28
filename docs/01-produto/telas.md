@@ -34,12 +34,12 @@ Todas funcionam de 320 px a monitor largo, com teclado, em tema claro e escuro. 
 
 ## Navegação
 
-- **Avisos:** o sino, em todas as telas, conta quem tem contato para hoje ou atrasado, e cada aviso abre a lista filtrada (RN-38). Ao lado de Hoje, quantos clientes há para cuidar.
+- **Avisos:** o sino, em todas as telas, conta quem tem contato para hoje ou atrasado, e cada aviso abre a lista filtrada (RN-39). Ao lado de Hoje, quantos clientes há para cuidar.
 - **Conta:** o nome (no celular, as iniciais) abre Meu perfil, a troca de tema, a Ajuda e Sair.
 - **Ajuda:** o manual, as palavras do Prosa e, no computador, os atalhos: Ctrl+K busca, Alt+N cadastra, Alt+1 em diante abre as telas do menu e Ctrl+/ abre a própria ajuda.
 - **Busca rápida:** em todas as telas, pelo menu, pela lupa no celular ou com **Ctrl+K**. Escreve o nome, o telefone ou o veículo e abre a ficha; também leva às outras telas. Usa a mesma regra da lista (RN-34) e só mostra o que a pessoa pode ver.
-- **Consultor:** Hoje, Clientes, **+**, Funil, Desempenho. O **+** abre uma folha com Trazer conversa e Cliente novo. A conversa também entra pela ficha do cliente.
-- **Gestor:** Painel, Clientes (com filtro por consultor), Funil, Pessoas, Ajustes.
-- **No celular**, a barra fica embaixo, com ícones e o **+** redondo no meio; no topo, a marca, a lupa, o sino e as iniciais de quem entrou (abrem a conta). Sem rolagem lateral em 320 px.
+- **Consultor:** Hoje, Clientes, **+**, Funil, Pergunte e Desempenho. O **+** abre uma folha com Trazer conversa e Cliente novo. A conversa também entra pela ficha do cliente.
+- **Gestor:** Painel, Clientes (com filtro por consultor), Funil, Pergunte, Pessoas e Ajustes.
+- **No celular**, a barra fica embaixo, com até cinco lugares e o **+** redondo no meio (Desempenho, do consultor, e Ajustes, do gestor, ficam no menu da conta); no topo, a marca, a lupa, o sino e as iniciais de quem entrou (abrem a conta). Sem rolagem lateral em 320 px.
 - **No computador** (a partir de 960 px), menu lateral com a marca, o botão **+ Novo**, os itens e, no pé, a Ajuda e a conta.
 - **Visual** ([0014](../05-decisoes/adr/0014-identidade-da-marca.md)): laranja, carbono e marfim; Manrope nos títulos e Inter no texto; ícones Lucide. Regras em [identidade visual](../04-padroes/identidade-visual.md).

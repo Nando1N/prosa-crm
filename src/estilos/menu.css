@@ -1,4 +1,4 @@
-/* RN-38: o sino, os selos com número, a conta, os avisos e a ajuda */
+/* RN-39: o sino, os selos com número, a conta, os avisos e a ajuda */
 
 .selo {
   min-width: 1.25rem;
@@ -215,7 +215,8 @@
 }
 
 @media (max-width: 959px) {
-  .so-com-teclado {
+  .so-com-teclado,
+  .navegacao [data-na-conta] {
     display: none;
   }
 }

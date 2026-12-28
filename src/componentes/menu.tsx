@@ -1,6 +1,6 @@
 "use client";
 
-import { BarChart3, CircleHelp, Columns3, Home, MessageSquarePlus, Plus, Settings, UserPlus, Users, UsersRound } from "lucide-react";
+import { BarChart3, CircleHelp, Columns3, Home, MessageSquarePlus, Plus, Settings, Sparkles, UserPlus, Users, UsersRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -10,15 +10,16 @@ import { BotaoDeBusca } from "./busca-rapida";
 import { abrirFolha, Folha } from "./folha";
 import { Logo } from "./marca";
 
-const ICONES = { hoje: Home, clientes: Users, funil: Columns3, time: BarChart3, pessoas: UsersRound, conversa: MessageSquarePlus, ajustes: Settings } as const;
+export const ICONES = { hoje: Home, clientes: Users, funil: Columns3, time: BarChart3, pessoas: UsersRound, conversa: MessageSquarePlus, ajustes: Settings, pergunte: Sparkles } as const;
 
-export type ItemDoMenu = { href: string; rotulo: string; icone: keyof typeof ICONES; contador?: { total: number; diz: string } };
+/** `naConta`: no celular a barra tem cinco lugares, e o que não cabe fica no menu da conta. */
+export type ItemDoMenu = { href: string; rotulo: string; icone: keyof typeof ICONES; contador?: { total: number; diz: string }; naConta?: boolean };
 
 function Item({ item, caminho }: { item: ItemDoMenu; caminho: string }) {
   const Icone = ICONES[item.icone];
   const atual = item.href === "/" ? caminho === "/" : caminho.startsWith(item.href);
   return (
-    <li>
+    <li data-na-conta={item.naConta || undefined}>
       <Link href={item.href} aria-current={atual ? "page" : undefined}>
         <Icone className="icone" aria-hidden />
         {item.rotulo}
@@ -71,7 +72,7 @@ function BotaoMais() {
  */
 export function Navegacao({ itens, comMais, sino, conta }: { itens: ItemDoMenu[]; comMais: boolean; sino: ReactNode; conta: ReactNode }) {
   const caminho = usePathname();
-  const meio = Math.ceil(itens.length / 2);
+  const meio = Math.ceil(itens.filter((i) => !i.naConta).length / 2);
   return (
     <nav aria-label="Principal" className="navegacao">
       <div className="navegacao-topo">

@@ -34,7 +34,7 @@ export function BotaoDeAvisos({ contagem }: { contagem: ContagemDosAvisos | null
   );
 }
 
-/** RN-38: o que espera por contato. Cada aviso abre a lista já filtrada. */
+/** RN-39: o que espera por contato. Cada aviso abre a lista já filtrada. */
 export function Avisos({ contagem, doTime }: { contagem: ContagemDosAvisos | null; doTime: boolean }) {
   const avisos = contagem ? montarAvisos(contagem) : [];
   return (

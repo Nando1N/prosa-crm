@@ -4,6 +4,7 @@ import Link from "next/link";
 import { SendHorizontal, Sparkles } from "lucide-react";
 import { type FormEvent, useEffect, useRef, useState, useTransition } from "react";
 import type { Resposta } from "@/motor/pergunta";
+import { Pontos } from "./marca";
 
 type Fala = { id: number; de: "voce" | "prosa"; texto: string; links?: Resposta["links"]; usouIa?: boolean };
 
@@ -36,8 +37,10 @@ export function ChatDoProsa({
     setFalas((f) => [...f, { id: proximo.current++, de: "voce", texto: limpa }]);
     setTexto("");
     comecar(async () => {
-      const r = await acao(limpa);
-      setFalas((f) => [...f, { id: proximo.current++, de: "prosa", texto: r.texto, links: r.links, usouIa: r.usouIa }]);
+      // Rede fora não pode levar a conversa embora: a falha vira resposta, e a pergunta volta ao campo.
+      const r = await acao(limpa).catch(() => null);
+      if (!r) setTexto((t) => t || limpa);
+      setFalas((f) => [...f, { id: proximo.current++, de: "prosa", ...(r ?? { texto: "Não deu para responder agora. Sua pergunta voltou ao campo: tente de novo." }) }]);
     });
   }
 
@@ -71,16 +74,19 @@ export function ChatDoProsa({
         ))}
         {pensando && (
           <li className="chat-fala do-prosa" aria-busy>
-            <span className="chat-texto suave">Pensando…</span>
+            <span className="chat-texto suave">
+              Pensando
+              <Pontos />
+            </span>
           </li>
         )}
         <li ref={fim} aria-hidden className="chat-fim" />
       </ol>
 
-      {falas.length === 1 && (
+      {!pensando && (
         <div className="chat-sugestoes" role="group" aria-label="Sugestões de pergunta">
           {sugestoes.map((s) => (
-            <button key={s} type="button" className="botao pequeno claro" onClick={() => perguntar(s)}>
+            <button key={s} type="button" onClick={() => perguntar(s)}>
               {s}
             </button>
           ))}
@@ -88,7 +94,7 @@ export function ChatDoProsa({
       )}
 
       <form className="chat-envio" onSubmit={enviar}>
-        <label htmlFor="pergunta" className="escondido">
+        <label htmlFor="pergunta" className="so-leitor">
           Sua pergunta
         </label>
         <textarea
@@ -96,14 +102,14 @@ export function ChatDoProsa({
           value={texto}
           onChange={(e) => setTexto(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.shiftKey) {
+            if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
               e.preventDefault();
               perguntar(texto);
             }
           }}
-          rows={2}
+          rows={1}
           maxLength={2000}
-          placeholder="Ex.: quem vendeu mais este mês?"
+          placeholder="Escreva sua pergunta"
         />
         <button className="botao" disabled={pensando || !texto.trim()} aria-label="Enviar">
           <SendHorizontal aria-hidden size={18} />

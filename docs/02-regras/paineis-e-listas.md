@@ -57,7 +57,7 @@ Cada aviso diz o que é, a prova em número e leva à lista já filtrada. Sem pr
 - **Exportar** leva a lista filtrada para uma planilha (CSV). Só o gestor. Texto que começa como fórmula sai com apóstrofo.
 - **Não existe no banco**, e por isso não está na tela: placa, e-mail, marcadores e hora do próximo contato (só o dia).
 
-## RN-38 · Avisos do menu
+## RN-39 · Avisos do menu
 
 - O **sino** está em toda tela e conta quem tem contato combinado para hoje ou para antes. Abrir o painel busca os números de novo.
 - O painel mostra, nesta ordem e só quando há alguém: retornos atrasados, retornos para hoje, esfriando e sem próximo contato. Tocar abre a lista com aquele filtro, e o número é o mesmo.

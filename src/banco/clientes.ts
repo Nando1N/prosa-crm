@@ -36,12 +36,14 @@ export async function buscarLista(banco: SupabaseClient<Database>, filtros: Omit
   return data as unknown as RespostaDaLista;
 }
 
-/** RN-38: as contas dos avisos do menu. Sem resposta do banco, o menu segue sem número: ele nunca derruba a tela. */
+/** RN-39: as contas dos avisos do menu. Sem resposta do banco, o menu segue sem número: ele nunca derruba a tela. */
 export async function contarAvisos(banco: SupabaseClient<Database>): Promise<ContagemDosAvisos | null> {
+  const contar = async () => (await buscarLista(banco, lerFiltros({}))).contagem.situacao as ContagemDosAvisos;
   try {
-    return (await buscarLista(banco, lerFiltros({}))).contagem.situacao as ContagemDosAvisos;
+    // Uma segunda chance: o menu fica na tela por muito tempo, e um tropeço da rede o deixaria sem número.
+    return await contar().catch(contar);
   } catch (erro) {
-    console.error("Avisos do menu:", (erro as { code?: string }).code ?? "sem resposta");
+    console.error("Avisos do menu:", (erro as { code?: string }).code || "sem resposta");
     return null;
   }
 }

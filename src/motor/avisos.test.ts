@@ -8,7 +8,7 @@ import { numerosDoDia } from "./radar";
 const HOJE = "2026-12-28";
 const contagem = { atrasados: 1, hoje: 3, esfriando: 0, sem_data: 12 };
 
-describe("RN-38: avisos do menu", () => {
+describe("RN-39: avisos do menu", () => {
   it("só mostra o que tem alguém, do mais urgente para o menos, no singular e no plural", () => {
     expect(montarAvisos(contagem).map((a) => a.titulo)).toEqual(["1 retorno atrasado", "3 retornos para hoje", "12 clientes sem próximo contato"]);
     expect(montarAvisos({ atrasados: 0, hoje: 0, esfriando: 0, sem_data: 0 })).toEqual([]);

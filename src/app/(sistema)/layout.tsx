@@ -20,14 +20,16 @@ const DO_CONSULTOR: ItemDoMenu[] = [
   { href: "/", rotulo: "Hoje", icone: "hoje" },
   { href: "/clientes", rotulo: "Clientes", icone: "clientes" },
   { href: "/funil", rotulo: "Funil", icone: "funil" },
-  { href: "/desempenho", rotulo: "Desempenho", icone: "time" },
+  { href: "/pergunte", rotulo: "Pergunte", icone: "pergunte" },
+  { href: "/desempenho", rotulo: "Desempenho", icone: "time", naConta: true },
 ];
 const DO_GESTOR: ItemDoMenu[] = [
   { href: "/time", rotulo: "Painel", icone: "time" },
   { href: "/clientes", rotulo: "Clientes", icone: "clientes" },
   { href: "/funil", rotulo: "Funil", icone: "funil" },
+  { href: "/pergunte", rotulo: "Pergunte", icone: "pergunte" },
   { href: "/pessoas", rotulo: "Pessoas", icone: "pessoas" },
-  { href: "/ajustes", rotulo: "Ajustes", icone: "ajustes" },
+  { href: "/ajustes", rotulo: "Ajustes", icone: "ajustes", naConta: true },
 ];
 
 export default async function Sistema({ children }: LayoutProps<"/">) {
@@ -51,7 +53,7 @@ export default async function Sistema({ children }: LayoutProps<"/">) {
         <div className="quem">
           <BotaoDeBusca />
           {sino}
-          <Conta {...pessoa} compacta />
+          <Conta {...pessoa} compacta telas={telas.filter((t) => t.naConta)} />
         </div>
       </header>
       <Navegacao itens={telas} comMais={!gestor} sino={sino} conta={<Conta {...pessoa} />} />
