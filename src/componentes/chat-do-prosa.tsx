@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { ImagePlus, SendHorizontal, Sparkles, X } from "lucide-react";
-import { type FormEvent, useEffect, useRef, useState, useTransition } from "react";
+import { type FormEvent, useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
 import type { FalaGuardada } from "@/banco/pergunta";
 import type { Resposta } from "@/motor/pergunta";
 import { Pontos } from "./marca";
 
-type Retorno = Resposta & { usouIa: boolean };
+type Retorno = Resposta & { usouIa: boolean; chatId?: string | null };
 
 /** Print de celular é grande: reduz para no máximo 2000 px e JPEG, no navegador, antes de mandar. */
 async function reduzir(arquivo: File): Promise<File> {
@@ -43,8 +43,11 @@ export function ChatDoProsa({
   sugestoes,
   historico = [],
   compacto = false,
+  chatId = null,
+  saudacao,
+  aoResponder,
 }: {
-  acao: (texto: string) => Promise<Retorno>;
+  acao: (texto: string, chatId?: string | null) => Promise<Retorno>;
   /** RN-40: o print da conversa. Sem ela, o botão de print não aparece. */
   acaoPrint?: (dados: FormData) => Promise<Retorno>;
   boasVindas: string;
@@ -52,8 +55,23 @@ export function ChatDoProsa({
   historico?: FalaGuardada[];
   /** No painel flutuante: sem a moldura de cartão, ocupando a altura toda. */
   compacto?: boolean;
+  /** RN-42: a conversa em que as falas entram. Sem ela, a primeira pergunta abre uma. */
+  chatId?: string | null;
+  /** Na tela do Pergunte: a conversa nova abre com um convite, e não com um balão. */
+  saudacao?: { titulo: string; apoio: string };
+  /** Chega a cada resposta guardada: a conversa em que entrou e se ela acabou de nascer. */
+  aoResponder?: (chatId: string, abriu: boolean) => void;
 }) {
-  const [falas, setFalas] = useState<Fala[]>(() => [{ id: 0, de: "prosa", texto: boasVindas }, ...falasDoHistorico(historico)]);
+  // Resposta que chega depois de a pessoa sair da conversa não mexe mais em nada.
+  const montado = useRef(true);
+  useEffect(() => {
+    montado.current = true;
+    return () => {
+      montado.current = false;
+    };
+  }, []);
+  const chat = useRef(chatId);
+  const [falas, setFalas] = useState<Fala[]>(() => [...(saudacao ? [] : [{ id: 0, de: "prosa" as const, texto: boasVindas }]), ...falasDoHistorico(historico)]);
   const [texto, setTexto] = useState("");
   const [prints, setPrints] = useState<File[]>([]);
   const escolher = useRef<HTMLInputElement>(null);
@@ -80,15 +98,57 @@ export function ChatDoProsa({
           const dados = new FormData();
           for (const a of await Promise.all(anexos.map(reduzir))) dados.append("print", a);
           dados.append("texto", limpa);
+          if (chat.current) dados.append("chat", chat.current);
           return acaoPrint(dados);
         }
-        return acao(limpa);
+        return acao(limpa, chat.current);
       };
       const r = await enviar().catch(() => null);
       if (!r) setTexto((t) => t || limpa);
-      setFalas((f) => [...f, { id: proximo.current++, de: "prosa", ...(r ?? { texto: "Não deu para responder agora. Sua pergunta voltou ao campo: tente de novo." }) }]);
+      const abriu = !!r?.chatId && r.chatId !== chat.current;
+      if (r?.chatId) chat.current = r.chatId;
+      setFalas((f) => [...f, { id: proximo.current++, de: "prosa", texto: r?.texto ?? "Não deu para responder agora. Sua pergunta voltou ao campo: tente de novo.", links: r?.links, usouIa: r?.usouIa }]);
+      if (r?.chatId && montado.current) aoResponder?.(r.chatId, abriu);
     });
   }
+
+  const vazio = falas.length === 0 && !pensando;
+
+  // Na tela do Pergunte, a conversa fica com a altura que sobra na janela, qualquer que seja
+  // o que há em cima (aviso de cota, título): estica, mede o que passou e tira a diferença.
+  const caixa = useRef<HTMLElement>(null);
+  const naTela = !!saudacao;
+  useLayoutEffect(() => {
+    const el = caixa.current;
+    if (!naTela || !el) return;
+    let pedido = 0;
+    let primeira = true;
+    const medir = () => {
+      el.style.setProperty("--altura", "100dvh");
+      const passou = document.documentElement.scrollHeight - window.innerHeight;
+      const cabe = el.offsetHeight - passou;
+      el.style.setProperty("--altura", `${Math.max(260, cabe)}px`);
+      // Sem espaço para a conversa inteira (aviso grande em tela pequena): o campo de escrever vem à vista.
+      // Só ao abrir: depois disso, quem rola a tela é a pessoa.
+      if (cabe < 260 && primeira) el.scrollIntoView({ block: "end" });
+      primeira = false;
+    };
+    const depois = () => {
+      cancelAnimationFrame(pedido);
+      pedido = requestAnimationFrame(medir);
+    };
+    medir();
+    window.addEventListener("resize", depois);
+    const vigia = new ResizeObserver(depois);
+    if (el.parentElement) vigia.observe(el.parentElement);
+    const principal = document.getElementById("conteudo");
+    if (principal) vigia.observe(principal);
+    return () => {
+      cancelAnimationFrame(pedido);
+      window.removeEventListener("resize", depois);
+      vigia.disconnect();
+    };
+  }, [naTela]);
 
   function enviar(e: FormEvent) {
     e.preventDefault();
@@ -96,8 +156,17 @@ export function ChatDoProsa({
   }
 
   return (
-    <section className={`${compacto ? "" : "cartao "}chat-do-prosa${compacto ? " compacto" : ""}`} aria-label="Conversa com o Prosa">
-      <ol className="chat-falas" aria-live="polite">
+    <section ref={caixa} className={`${compacto ? "" : "cartao "}chat-do-prosa${compacto ? " compacto" : ""}${saudacao ? " inteiro" : ""}`} aria-label="Conversa com o Prosa">
+      {vazio && saudacao && (
+        <div className="chat-convite">
+          <span className="chat-convite-marca" aria-hidden>
+            <Sparkles size={26} />
+          </span>
+          <h2>{saudacao.titulo}</h2>
+          <p className="suave">{saudacao.apoio}</p>
+        </div>
+      )}
+      <ol className="chat-falas" aria-live="polite" hidden={vazio && !!saudacao}>
         {falas.map((f) => (
           <li key={f.id} className={`chat-fala ${f.de === "voce" ? "da-pessoa" : "do-prosa"}`}>
             {f.de === "prosa" && (
@@ -130,7 +199,7 @@ export function ChatDoProsa({
       </ol>
 
       {!pensando && (
-        <div className="chat-sugestoes" role="group" aria-label="Sugestões de pergunta">
+        <div className={`chat-sugestoes${vazio && saudacao ? " em-grade" : ""}`} role="group" aria-label="Sugestões de pergunta">
           {sugestoes.map((s) => (
             <button key={s} type="button" onClick={() => perguntar(s)}>
               {s}
