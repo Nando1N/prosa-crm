@@ -42,20 +42,27 @@ npm ci
 cp .env.example .env.local      # preencha as chaves (veja os comentários no arquivo)
 npx supabase link --project-ref <ref-do-projeto>
 npx supabase db push            # cria tabelas, permissões e gatilhos (pede a senha do banco)
-npm run semear                  # cria os acessos e 40 clientes de exemplo
+npm run semear                  # cria os acessos, 40 clientes de hoje, 60 com 90 dias de história, metas e 1 lead de exemplo do WhatsApp
 npm run dev                     # http://localhost:4360
 ```
 
 Sem `GEMINI_API_KEY`, tudo funciona e as conversas ficam como Não lida.
 
+### WhatsApp oficial (opcional)
+
+O número da empresa recebe os leads pela API oficial da Meta (Cloud API). As variáveis `WHATSAPP_*` estão comentadas no `.env.example`; o passo a passo da Meta está em [whatsapp-oficial](docs/03-tecnico/whatsapp-oficial.md). O webhook é `/api/whatsapp`: ele confere a assinatura `X-Hub-Signature-256` e responde na hora, e depois grava a mensagem, a IA lê, a FIPE é consultada e o assistente responde. Sem as variáveis, o webhook recusa tudo e o resto do CRM funciona igual.
+
+O número de teste da Meta recebe de qualquer celular, mas **só envia para até 5 números cadastrados**. Por isso, os dados de exemplo trazem o lead **Marcos Vieira**, que mostra a conversa com o assistente sem precisar de celular.
+
 ## Testes
 
 | Comando | O que confere |
 |---|---|
-| `npm test` | 121 testes do motor: leitor do WhatsApp, `.zip` exportado, impressão digital, sugestão do cliente, Hoje, esfriando, telefone, ficha, painel do time, o que a IA pode aplicar, a validação da resposta e da transcrição (com respostas escritas à mão e uma gravada do Gemini) |
-| `npm run test:banco` | 23 testes contra o Supabase, com usuários temporários apagados no fim: um consultor não vê o cliente do outro, desativado perde o acesso, só o gestor transfere, e o caminho inteiro de uma conversa e de um áudio |
+| `npm test` | 205 testes do motor: leitor do WhatsApp, `.zip`, impressão digital, Hoje, esfriando, Radar, ficha, o que a IA pode aplicar, o assistente do WhatsApp (regra antes da IA, filtro de valor e link, máscara de CPF, telefone e e-mail, histórico curto), FIPE e cotação, e os indicadores do painel com datas fixas |
+| `npm run test:banco` | 56 testes contra o Supabase, com usuários temporários apagados no fim: permissões (RLS) de clientes, metas e transferência; o caminho de uma conversa, de um áudio e do Contar ao Prosa; o webhook do WhatsApp; o assistente (mensagens seguidas, isolamento entre clientes, troca de carro, IA fora do ar) e a FIPE |
 | `npm run e2e` | Playwright: toda tela dos dois perfis em 320, 390 e 1280 px, nos temas claro e escuro, sem rolagem lateral e sem falha grave de acessibilidade (axe), mais o `.zip` e a sugestão do cliente |
-| `IA_REAL=1 npm run e2e -- leitura-real --project=claro` | O caminho inteiro com o **Gemini de verdade**: conversa colada, áudio enviado, áudio gravado no navegador e conversa trazida pelo menu. Gasta 6 leituras da cota |
+| `IA_REAL=1 npm run e2e -- leitura-real --project=claro` | O caminho inteiro com o **Gemini de verdade**: conversa colada, áudio enviado, áudio gravado no navegador e conversa trazida pelo menu |
+| `IA_REAL=1 npm run e2e -- whatsapp-real --project=claro` | O WhatsApp de ponta a ponta sem celular: aviso assinado como a Meta assina, lead novo, ficha preenchida pelo Gemini de verdade, FIPE de verdade e resposta do assistente (o número é inventado, então a Meta recusa o envio e a ficha mostra por quê) |
 | `npm run lint` e `npm run tipos` | ESLint e TypeScript estrito |
 
 O CI do GitHub roda lint, tipos, testes do motor e build em todo PR.
@@ -68,7 +75,7 @@ O CI do GitHub roda lint, tipos, testes do motor e build em todo PR.
 - **Vercel**, região São Paulo.
 
 ```text
-src/motor     regras puras (WhatsApp, Hoje, esfriando, mudanças da IA, time)
+src/motor     regras puras (WhatsApp, Hoje, esfriando, mudanças da IA, assistente, FIPE, painéis)
 src/ia        pedido, validação e chamada do Gemini
 src/banco     clientes do Supabase, sessão e o caminho da conversa
 src/app       telas e ações do servidor

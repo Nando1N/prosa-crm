@@ -13,6 +13,7 @@ import {
   mascararDados,
   oQueFalta,
   perguntaAlemDoPreco,
+  perguntarOQueFalta,
   primeiroNome,
   podeResponderSozinho,
   prontoParaCotar,
@@ -226,10 +227,16 @@ export async function assistenteResponde(
     texto = ""; // a passagem com a FIPE, logo abaixo; sem gastar a IA
   } else {
     const ia = await pensarComIa(banco, c.id, consultor, ficha, opcoes.leitor, opcoes.cota);
-    if (!ia) return { tipo: "calado", motivo: "A IA não respondeu; o consultor atende." };
-    texto = ia.texto;
-    passar = ia.passar;
-    deIa = true;
+    if (ia) {
+      texto = ia.texto;
+      passar = ia.passar;
+      deIa = true;
+    } else {
+      // RN-19: sem IA (fora do ar, sem cota), o lead não fica sem resposta. A regra
+      // pergunta o que falta; com a ficha completa, sai a passagem com a FIPE.
+      texto = perguntarOQueFalta(oQueFalta(ficha)) ?? "";
+      if (!texto && !pronto) return { tipo: "calado", motivo: "A IA não respondeu; o consultor atende." };
+    }
   }
   if (pronto && (!passar || passar.startsWith("Pronto"))) {
     passar = "Pronto para cotar.";
