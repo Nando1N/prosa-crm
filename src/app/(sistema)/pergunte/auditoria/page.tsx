@@ -13,7 +13,7 @@ export default async function Auditoria() {
   await exigirGestor();
   const falas = await carregarAuditoria(await bancoDoUsuario());
   return (
-    <div className="pagina estreita">
+    <div className="pagina">
       <Cabecalho
         titulo="O que o time perguntou ao Prosa"
         apoio="As últimas 100 conversas com o Prosa, de todo o time. Ninguém edita nem apaga: é a trilha de auditoria."

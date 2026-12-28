@@ -24,7 +24,7 @@ export const viewport: Viewport = {
 };
 
 /** Antes de pintar: aplica o tema e o menu escolhidos e mostra a abertura só na primeira tela da sessão. */
-const AO_ABRIR = `try{var h=document.documentElement,t=localStorage.getItem("tema");if(t==="claro"||t==="escuro")h.dataset.tema=t;var m=localStorage.getItem("menu"),l=+localStorage.getItem("menu-largura");if(m==="recolhido"||m==="solto")h.dataset.menu=m;if(l>=216&&l<=360)h.style.setProperty("--menu-largura",l+"px");if(!sessionStorage.getItem("abriu")){sessionStorage.setItem("abriu","1");h.dataset.abertura=""}}catch(e){}`;
+const AO_ABRIR = `try{var h=document.documentElement,t=localStorage.getItem("tema");if(t==="claro"||t==="escuro")h.dataset.tema=t;var m=localStorage.getItem("menu"),l=+localStorage.getItem("menu-largura");if(m==="recolhido"||m==="solto")h.dataset.menu=m;if(l>=224&&l<=360)h.style.setProperty("--menu-largura",l+"px");if(!sessionStorage.getItem("abriu")){sessionStorage.setItem("abriu","1");h.dataset.abertura=""}}catch(e){}`;
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (

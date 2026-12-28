@@ -17,6 +17,7 @@ export default async function MeuPerfil() {
   return (
     <div className="pagina">
       <Cabecalho avatar={<Avatar nome={perfil.nome} grande />} titulo={perfil.nome} apoio={`${perfil.papel === "gestor" ? "Gestor" : "Consultor"} · ${perfil.email}`} />
+      <div className="painel-grade iguais">
       <Cartao titulo="Seus dados">
         <DadosDaPessoa acao={salvarPerfil} pessoa={perfil} />
       </Cartao>
@@ -36,6 +37,7 @@ export default async function MeuPerfil() {
           </Formulario>
         )}
       </Cartao>
+      </div>
       <form action={sair}>
         <button className="botao claro">
           <LogOut className="icone" aria-hidden />

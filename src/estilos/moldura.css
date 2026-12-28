@@ -291,7 +291,8 @@ main#conteudo {
     margin-top: auto;
   }
   main#conteudo {
-    padding-bottom: 4rem;
+    /* O botão fixo do Prosa não cobre o fim da página. */
+    padding-bottom: 6rem;
   }
 }
 
@@ -385,6 +386,25 @@ main#conteudo {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
+}
+
+/* O assunto da tela e, no computador, um apoio ao lado. É o mesmo desenho em toda tela. */
+.com-lado {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+@media (min-width: 1100px) {
+  .com-lado {
+    grid-template-columns: minmax(0, 1fr) 22rem;
+  }
+}
+.passo-a-passo {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding-left: 1.2rem;
 }
 
 .cartao {

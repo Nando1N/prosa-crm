@@ -36,8 +36,17 @@
     min-width: 0;
     overflow: hidden;
     white-space: nowrap;
+    text-align: left;
     text-overflow: ellipsis;
     transition: opacity var(--rapido) var(--curva);
+  }
+  .navegacao ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .navegacao .quem-nome {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
   .navegacao-topo {
     min-height: 3rem;

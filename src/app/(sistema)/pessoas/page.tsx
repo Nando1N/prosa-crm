@@ -17,6 +17,7 @@ export default async function Pessoas() {
   return (
     <div className="pagina">
       <Cabecalho titulo="Pessoas" apoio="Toque em alguém para ver os números e cuidar do acesso." />
+      <div className="com-lado">
       <ul className="lista-clientes" aria-label="Time">
         {pessoas.map((p) => (
           <li key={p.id}>
@@ -43,6 +44,7 @@ export default async function Pessoas() {
       <Cartao titulo="Novo consultor">
         <CriarPessoa acao={criarConsultor} />
       </Cartao>
+      </div>
     </div>
   );
 }

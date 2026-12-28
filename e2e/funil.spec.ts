@@ -30,6 +30,27 @@ test("arrastar muda a etapa, e Desfazer devolve", async ({ page }) => {
   await expect(page.getByText(`${nome} foi para Conversando.`)).toBeVisible();
 });
 
+test("o cartão acompanha o mouse, abre a vaga, e Esc devolve ao lugar", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await abrirFunil(page);
+  const cartao = page.getByRole("region", { name: /^Conversando/ }).locator(".cartao-funil").first();
+  const nome = await cartao.getByRole("link").innerText();
+  const de = (await cartao.boundingBox())!;
+  const destino = page.getByRole("region", { name: /^Negociando/ });
+  const para = (await destino.boundingBox())!;
+  await page.mouse.move(de.x + 40, de.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(para.x + 60, para.y + 90, { steps: 8 });
+  const naMao = (await page.locator(".voando").boundingBox())!;
+  expect(Math.abs(naMao.x + 40 - (para.x + 60))).toBeLessThan(25);
+  await expect(destino.locator("[data-vaga]")).toHaveCount(1);
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+  await expect(page.locator(".voando")).toHaveCount(0);
+  await expect(page.getByRole("region", { name: /^Conversando/ }).getByRole("link", { name: nome, exact: true })).toBeVisible();
+  await expect(page).toHaveURL(/\/funil$/);
+});
+
 test("soltar em Perdido pede o motivo, e fechar a folha não muda nada", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await abrirFunil(page);

@@ -2,7 +2,7 @@
 export type Menu = "fixo" | "recolhido" | "solto";
 
 /** Em pixels. O mínimo é o que cabe o maior nome de tela com o número ao lado. */
-export const LARGURA = { minima: 216, padrao: 248, maxima: 360 } as const;
+export const LARGURA = { minima: 224, padrao: 248, maxima: 360 } as const;
 
 const raiz = () => document.documentElement;
 
