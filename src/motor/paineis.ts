@@ -1,5 +1,6 @@
-import { type Dia, diaEmSaoPaulo, diasEntre, somarDias } from "./datas";
+import { type Dia, diaEmSaoPaulo, diasEntre } from "./datas";
 import { ETAPAS_ATIVAS, type Etapa, type EtapaAtiva, estaAtiva } from "./funil";
+import { dentroDoPeriodo as dentro, fatiasDoPeriodo, type Periodo } from "./periodos";
 
 /**
  * RN-30: metas e painéis calculados do histórico de eventos (decisão 0011).
@@ -7,9 +8,6 @@ import { ETAPAS_ATIVAS, type Etapa, type EtapaAtiva, estaAtiva } from "./funil";
  * já deixa o consultor só com os clientes dele. O mesmo cálculo serve ao
  * gestor (o time) e ao consultor (Meu desempenho).
  */
-
-export type Periodo = { inicio: Dia; fim: Dia };
-export type TipoDePeriodo = "mes" | "30d" | "90d";
 
 export type ClienteDoPainel = {
   id: string;
@@ -28,25 +26,6 @@ export type MetaDoPainel = { perfilId: string | null; tipo: TipoDeMeta; alvo: nu
 
 /** A chance de virar venda em cada etapa, para a previsão. É estimativa, e a tela diz isso. */
 export const CHANCE_DA_ETAPA: Record<EtapaAtiva, number> = { novo: 0.05, conversando: 0.15, cotacao_enviada: 0.3, negociando: 0.5 };
-
-export function periodoDe(tipo: TipoDePeriodo, hoje: Dia): Periodo {
-  if (tipo === "mes") return { inicio: `${hoje.slice(0, 7)}-01`, fim: hoje };
-  return { inicio: somarDias(hoje, tipo === "30d" ? -29 : -89), fim: hoje };
-}
-
-const dentro = (dia: Dia, p: Periodo) => dia >= p.inicio && dia <= p.fim;
-
-/** A segunda-feira da semana do dia. */
-export function segundaDaSemana(dia: Dia): Dia {
-  const semana = new Date(`${dia}T12:00:00Z`).getUTCDay(); // 0 = domingo
-  return somarDias(dia, semana === 0 ? -6 : 1 - semana);
-}
-
-export function semanasDoPeriodo(p: Periodo): Dia[] {
-  const semanas: Dia[] = [];
-  for (let s = segundaDaSemana(p.inicio); s <= p.fim; s = somarDias(s, 7)) semanas.push(s);
-  return semanas;
-}
 
 const percentual = (parte: number, todo: number) => (todo > 0 ? Math.round((parte / todo) * 100) : null);
 
@@ -95,6 +74,8 @@ function numeros(clientes: ClienteDoPainel[], eventos: EventoDeEtapa[], p: Perio
 
 export type LinhaDoConsultor = Numeros & { id: string; nome: string; ativos: number; meta: Atingimento };
 
+export type PontoDaEvolucao = Periodo & { leads: number; vendas: number };
+
 export type Painel = Numeros & {
   ativos: number;
   atrasados: number;
@@ -105,15 +86,19 @@ export type Painel = Numeros & {
   funil: { etapa: EtapaAtiva; total: number }[];
   motivosDePerda: { motivo: string; total: number }[];
   objecoes: { objecao: string; total: number }[];
-  semanas: { inicio: Dia; leads: number; vendas: number }[];
+  evolucao: PontoDaEvolucao[];
   porConsultor: LinhaDoConsultor[];
 };
 
-export function calcularPainel(
-  d: { consultores: { id: string; nome: string }[]; clientes: ClienteDoPainel[]; eventos: EventoDeEtapa[]; mensagens: MensagemDoPainel[]; metas: MetaDoPainel[] },
-  p: Periodo,
-  hoje: Dia,
-): Painel {
+export type DadosDoPainel = {
+  consultores: { id: string; nome: string }[];
+  clientes: ClienteDoPainel[];
+  eventos: EventoDeEtapa[];
+  mensagens: MensagemDoPainel[];
+  metas: MetaDoPainel[];
+};
+
+export function calcularPainel(d: DadosDoPainel, p: Periodo, hoje: Dia): Painel {
   const n = numeros(d.clientes, d.eventos, p);
   const ativos = d.clientes.filter((c) => estaAtiva(c.etapa));
 
@@ -135,15 +120,11 @@ export function calcularPainel(
     return [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
   };
 
-  const semanas = semanasDoPeriodo(p).map((inicio) => {
-    const fim = somarDias(inicio, 6);
-    const naSemana = (dia: Dia) => dia >= inicio && dia <= fim && dentro(dia, p);
-    return {
-      inicio,
-      leads: d.clientes.filter((c) => naSemana(diaEmSaoPaulo(c.criadoEm))).length,
-      vendas: [...n.decisoes.values()].filter((x) => x.para === "fechado" && naSemana(x.dia)).length,
-    };
-  });
+  const evolucao = fatiasDoPeriodo(p).map((fatia) => ({
+    ...fatia,
+    leads: d.clientes.filter((c) => dentro(diaEmSaoPaulo(c.criadoEm), fatia)).length,
+    vendas: [...n.decisoes.values()].filter((x) => x.para === "fechado" && dentro(x.dia, fatia)).length,
+  }));
 
   const metaDe = (perfilId: string | null) => d.metas.find((m) => m.perfilId === perfilId && m.tipo === "vendas");
 
@@ -177,9 +158,24 @@ export function calcularPainel(
     objecoes: contar(d.clientes.flatMap((c) => c.objecoes.map((o) => o.trim().toLowerCase()).filter(Boolean)))
       .slice(0, 5)
       .map(([objecao, total]) => ({ objecao, total })),
-    semanas,
+    evolucao,
     porConsultor,
   };
+}
+
+/** Do maior resultado para o menor: vendas, depois conversão, depois propostas. */
+export function classificar(linhas: LinhaDoConsultor[]): LinhaDoConsultor[] {
+  return [...linhas].sort((a, b) => b.vendas - a.vendas || (b.conversao ?? -1) - (a.conversao ?? -1) || b.propostas - a.propostas || a.nome.localeCompare(b.nome));
+}
+
+export type Comparacao = { direcao: "sobe" | "desce" | "igual"; boa: boolean | null; diferenca: number };
+
+/** RN-32: a diferença para o período anterior. Sem dado de um dos lados, não há o que comparar. */
+export function comparar(atual: number | null, antes: number | null, melhor: "maior" | "menor" = "maior"): Comparacao | null {
+  if (atual === null || antes === null) return null;
+  const diferenca = Math.round(atual - antes);
+  if (diferenca === 0) return { direcao: "igual", boa: null, diferenca };
+  return { direcao: diferenca > 0 ? "sobe" : "desce", boa: diferenca > 0 === (melhor === "maior"), diferenca: Math.abs(diferenca) };
 }
 
 /** "75 min", "2 h 10 min", "1 dia e 3 h". */

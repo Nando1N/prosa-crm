@@ -1,0 +1,51 @@
+---
+tags: [regras, paineis]
+status: vivo
+atualizado: 2026-12-28
+---
+
+# Painéis e listas
+
+Código em `src/motor/paineis.ts`, `periodos.ts`, `radar-do-time.ts` e `lista-de-clientes.ts`, com teste ao lado de cada um. As metas e as fórmulas de origem estão em [Prosa 2](../01-produto/prosa-2.md#metas-e-painéis) (RN-30).
+
+## Como cada número é calculado
+
+| Número | Conta | Período |
+|---|---|---|
+| Leads | clientes criados | escolhido |
+| Propostas | clientes que chegaram a Cotação enviada, uma vez cada | escolhido |
+| Vendas | clientes cuja última decisão no período foi Fechado | escolhido |
+| Conversão | vendas ÷ (vendas + perdidos). Sem decisão, aparece "–" | escolhido |
+| Até responder | mediana, em minutos, entre a primeira mensagem do cliente e a primeira do consultor depois dela, nos leads do período | escolhido |
+| Retornos atrasados, ativos, esfriando | situação das fichas | agora |
+| Metas e previsão | sempre do mês corrente, em qualquer filtro | mês |
+
+As contas de cada consultor usam o dono **atual** do cliente: se a carteira muda de mão, o histórico vai junto.
+
+## RN-32 · Período e comparação
+
+- Hoje, 7, 30 e 90 dias (contando hoje), este mês, mês passado, ou datas livres de até 366 dias.
+- A comparação é com o período de mesmo tamanho logo antes. **Este mês** compara com os mesmos dias do mês passado, e não com o mês cheio.
+- Período e consultor ficam no endereço e valem para a tela toda. Endereço inválido volta para este mês.
+- Sem dado de um dos lados, não se mostra diferença.
+- O gráfico tem um ponto por dia até 14 dias, e um por semana acima disso. A tela avisa que a última semana ainda não terminou.
+
+## RN-33 · Radar do time
+
+Cada aviso diz o que é, a prova em número e leva à lista já filtrada. Sem problema, sem aviso.
+
+| Aviso | Quando aparece |
+|---|---|
+| Meta do mês em risco | o ritmo do mês (vendas ÷ dias passados × dias do mês) não chega na meta |
+| Quentes esfriando | existe cliente quente esfriando ([RN-13](hoje-e-esfriando.md)) |
+| Retornos atrasados | existe próximo contato vencido; diz com quem está a maior parte |
+| Cotações sem resposta | cliente em Cotação enviada esfriando |
+| O funil trava em… | uma etapa tem 3 ou mais clientes esfriando, e eles são metade ou mais dela |
+| Objeção que se repete | a mesma objeção em 3 fichas ou mais |
+
+## RN-34 · Lista de clientes
+
+- Busca por nome, cidade, veículo e objeção, sem ligar para acento; telefone, a partir de 4 dígitos, com ou sem máscara.
+- Filtros somam: etapa, temperatura, situação (retorno atrasado, hoje, esfriando, sem próximo contato) e, para o gestor, consultor. Situação olha só clientes ativos.
+- Ordens: mexidos há pouco, próximo contato (sem data no fim), mais tempo parados (decididos no fim) e nome. São 25 por página.
+- O filtro roda no servidor do app, sobre os clientes que a RLS deixa ver. Serve bem até alguns milhares de fichas; acima disso, a busca deve ir para o banco.

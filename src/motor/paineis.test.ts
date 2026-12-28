@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { type ClienteDoPainel, calcularPainel, CHANCE_DA_ETAPA, type EventoDeEtapa, periodoDe, semanasDoPeriodo } from "./paineis";
+import { type ClienteDoPainel, calcularPainel, CHANCE_DA_ETAPA, classificar, type EventoDeEtapa, comparar } from "./paineis";
+import { periodoDe } from "./periodos";
 
 const HOJE = "2026-12-28";
 const periodo = periodoDe("mes", HOJE); // 01/12 a 28/12
@@ -48,19 +49,6 @@ const metas = [
 
 const p = calcularPainel({ consultores, clientes, eventos, mensagens, metas }, periodo, HOJE);
 
-describe("RN-30 · período", () => {
-  it("o mês vai do dia 1 até hoje; 90 dias contam hoje", () => {
-    expect(periodoDe("mes", HOJE)).toEqual({ inicio: "2026-12-01", fim: HOJE });
-    expect(periodoDe("90d", HOJE)).toEqual({ inicio: "2026-09-30", fim: HOJE });
-  });
-  it("as semanas começam na segunda e cobrem o período", () => {
-    const s = semanasDoPeriodo({ inicio: "2026-12-01", fim: HOJE });
-    expect(s[0]).toBe("2026-11-30");
-    expect(s.at(-1)).toBe("2026-12-28");
-    expect(s).toHaveLength(5);
-  });
-});
-
 describe("RN-30 · indicadores do time", () => {
   it("leads são os clientes criados no período", () => expect(p.leads).toBe(4));
   it("ativos são os clientes em etapa aberta hoje", () => expect(p.ativos).toBe(3));
@@ -91,10 +79,10 @@ describe("RN-30 · indicadores do time", () => {
   it("objeções mais comuns, da mais frequente", () => {
     expect(p.objecoes[0]).toEqual({ objecao: "acha a adesão cara", total: 2 });
   });
-  it("semanas com leads e vendas", () => {
-    const semana14 = p.semanas.find((s) => s.inicio === "2026-12-14");
-    expect(semana14).toEqual({ inicio: "2026-12-14", leads: 0, vendas: 1 });
-    expect(p.semanas.reduce((t, s) => t + s.leads, 0)).toBe(4);
+  it("evolução com leads e vendas por semana, e a soma bate com o total", () => {
+    expect(p.evolucao.find((s) => s.inicio === "2026-12-14")).toEqual({ inicio: "2026-12-14", fim: "2026-12-20", leads: 0, vendas: 1 });
+    expect(p.evolucao.reduce((t, s) => t + s.leads, 0)).toBe(p.leads);
+    expect(p.evolucao.reduce((t, s) => t + s.vendas, 0)).toBe(p.vendas);
   });
   it("meta do time e atingimento", () => {
     expect(p.meta).toEqual({ alvo: 4, atingimento: 25 });
@@ -107,6 +95,9 @@ describe("RN-30 · por consultor", () => {
     expect(bianca).toMatchObject({ leads: 3, vendas: 1, perdidos: 1, conversao: 50, propostas: 2, meta: { alvo: 2, atingimento: 50 } });
     const diego = p.porConsultor.find((c) => c.id === "b")!;
     expect(diego).toMatchObject({ leads: 1, vendas: 0, conversao: null, meta: null });
+  });
+  it("a classificação põe mais vendas primeiro", () => {
+    expect(classificar([...p.porConsultor].reverse()).map((c) => c.nome)).toEqual(["Bianca", "Diego"]);
   });
   it("sem dados, nada quebra: conversão e tempo ficam vazios", () => {
     const vazio = calcularPainel({ consultores, clientes: [], eventos: [], mensagens: [], metas: [] }, periodo, HOJE);
@@ -122,5 +113,18 @@ describe("RN-30 · meta digitada pelo gestor", () => {
     expect(lerAlvo("0").ok).toBe(false);
     expect(lerAlvo("2,5").ok).toBe(false);
     expect(lerAlvo("10001").ok).toBe(false);
+  });
+});
+
+describe("RN-32: comparar com o período anterior", () => {
+  it("diz para onde foi e se isso é bom", () => {
+    expect(comparar(8, 5)).toEqual({ direcao: "sobe", boa: true, diferenca: 3 });
+    expect(comparar(5, 8)).toEqual({ direcao: "desce", boa: false, diferenca: 3 });
+    expect(comparar(12, 40, "menor")).toEqual({ direcao: "desce", boa: true, diferenca: 28 });
+    expect(comparar(4, 4)).toEqual({ direcao: "igual", boa: null, diferenca: 0 });
+  });
+  it("sem dado de um dos lados, não compara", () => {
+    expect(comparar(null, 5)).toBeNull();
+    expect(comparar(5, null)).toBeNull();
   });
 });
