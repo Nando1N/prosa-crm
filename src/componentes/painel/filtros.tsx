@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarRange, UserRound } from "lucide-react";
+import { CalendarDays, CalendarRange, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useTransition } from "react";
@@ -53,6 +53,17 @@ export function FiltrosDoPainel({
           </Link>
         ))}
       </nav>
+      {/* No celular, uma lista no lugar da fileira que rola de lado: todos os períodos à vista, num toque. */}
+      <div className="periodo-no-celular">
+        <Escolha
+          rotulo="Período"
+          icone={<CalendarDays className="icone" aria-hidden />}
+          opcoes={TIPOS_DE_PERIODO.filter((t) => t !== "livre").map((t) => ({ id: t, nome: ROTULO_PERIODO[t] }))}
+          valor={tipo === "livre" ? "" : tipo}
+          vazio="Datas escolhidas"
+          aoEscolher={(t) => ir({ periodo: t, consultor })}
+        />
+      </div>
       <details className="escolher-datas" ref={datas} name="filtro">
         <summary className={tipo === "livre" ? "escolhido" : undefined}>
           <CalendarRange className="icone" aria-hidden />
