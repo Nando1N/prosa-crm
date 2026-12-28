@@ -1,6 +1,11 @@
 import { LogOut } from "lucide-react";
 import Link from "next/link";
+import { carregarAvisoDaCota } from "@/banco/cota";
+import { limiteDiario } from "@/banco/leitura";
+import { bancoDoUsuario } from "@/banco/servidor";
 import { exigirPerfil } from "@/banco/sessao";
+import { iaConfigurada } from "@/ia/gemini";
+import { AvisoDaCota } from "@/componentes/aviso-da-cota";
 import { iniciais } from "@/componentes/iniciais";
 import { Logo } from "@/componentes/marca";
 import { type ItemDoMenu, Navegacao } from "@/componentes/menu";
@@ -23,6 +28,7 @@ export default async function Sistema({ children }: LayoutProps<"/">) {
   const perfil = await exigirPerfil();
   const gestor = perfil.papel === "gestor";
   const papel = gestor ? "Gestor" : "Consultor";
+  const aviso = await carregarAvisoDaCota(await bancoDoUsuario(), { limite: limiteDiario(), ligada: iaConfigurada() });
   return (
     <div className="sistema">
       <a className="pular" href="#conteudo">
@@ -44,7 +50,10 @@ export default async function Sistema({ children }: LayoutProps<"/">) {
         </div>
       </header>
       <Navegacao itens={gestor ? DO_GESTOR : DO_CONSULTOR} comMais={!gestor} nome={perfil.nome} papel={papel} sair={sair} />
-      <main id="conteudo">{children}</main>
+      <main id="conteudo">
+        <AvisoDaCota aviso={aviso} />
+        {children}
+      </main>
     </div>
   );
 }

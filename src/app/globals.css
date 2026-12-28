@@ -1858,3 +1858,19 @@ fieldset.campo {
     transition: none !important;
   }
 }
+
+/* RN-31: aviso de cota da IA, no topo de toda tela. */
+.aviso-da-cota {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+  overflow-wrap: anywhere;
+}
+.aviso-da-cota .icone {
+  flex: none;
+  margin-top: 0.15rem;
+}
+.aviso-da-cota p {
+  margin: 0;
+}
