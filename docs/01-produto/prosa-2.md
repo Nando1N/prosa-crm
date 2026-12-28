@@ -99,6 +99,8 @@ Calculados a partir dos eventos ([decisão 0011](../05-decisoes/adr/0011-metas-p
 
 Não contar mensagens como produtividade. Mede ação comercial e resultado.
 
+**Como ficou (RN-30, conferido):** `src/motor/paineis.ts` (18 testes com datas fixas), `src/banco/paineis.ts`, telas `/time` (Painel do gestor) e `/desempenho` (Meu desempenho). Venda é a **decisão final** de cada cliente no período (reaberto e fechado de novo conta uma vez; fechado e depois perdido não conta). Conversão = vendas ÷ clientes decididos no período. Primeira resposta = mediana, nos leads do período, entre a primeira mensagem do cliente e a primeira do consultor depois dela. Chance da etapa na previsão: novo 5%, conversando 15%, cotação enviada 30%, negociando 50%. O consultor vê o mesmo cálculo só com os clientes dele, porque a RLS filtra. Ficaram para depois: tempo em cada etapa, recuperação e o Radar do gestor.
+
 ### Radar Prosa
 
 | Gravidade | Alerta | Ação sugerida |

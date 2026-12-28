@@ -147,6 +147,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"metas": {
+                  Row: {
+                    "alvo": number,"atualizada_em": string,"id": string,"mes": string,"perfil_id": string | null,"tipo": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "alvo": number,"atualizada_em"?: string,"id"?: string,"mes": string,"perfil_id"?: string | null,"tipo"?: string
+                  }
+                  Update: {
+                    "alvo"?: number,"atualizada_em"?: string,"id"?: string,"mes"?: string,"perfil_id"?: string | null,"tipo"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "metas_perfil_id_fkey"
+      columns: ["perfil_id"]
+isOneToOne: false
+      referencedRelation: "perfis"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"mudancas": {
                   Row: {
                     "campo": string,"cliente_id": string,"criada_em": string,"decidida_em": string | null,"decidida_por": string | null,"id": string,"leitura_id": string,"motivo": string,"situacao": string,"trecho": string,"valor_anterior": Json | null,"valor_novo": Json | null

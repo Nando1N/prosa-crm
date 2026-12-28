@@ -1,5 +1,6 @@
 /**
- * Dados de exemplo do Prosa: um gestor, três consultores e 40 clientes fictícios,
+ * Dados de exemplo do Prosa: um gestor, três consultores, 40 clientes fictícios de hoje
+ * e 60 já decididos nos últimos 90 dias (para os painéis),
  * com conversas já lidas. Roda com `npm run semear` e pode ser repetido:
  * apaga só as pessoas com e-mail @prosa.test e tudo o que é delas.
  *
@@ -443,11 +444,152 @@ async function criarCliente(e: Exemplo, ids: Record<Pessoa, string>) {
   await ou(banco.from("mudancas").insert(linhas), "mudanças");
 }
 
+/**
+ * RN-30: 90 dias de história para os painéis fazerem sentido. Clientes já
+ * decididos (fechados ou perdidos), com a proposta, a decisão e a primeira
+ * resposta nas datas certas. Sorteio com semente fixa: sempre a mesma história.
+ */
+const PRIMEIROS = ["Ana", "Bruno", "Carla", "Davi", "Elisa", "Felipe", "Gabriela", "Hugo", "Isabela", "João", "Karina", "Leandro", "Marina", "Nícolas", "Olívia", "Paulo", "Renata", "Sérgio", "Tatiane", "Vinícius"];
+const SOBRENOMES = ["Albuquerque", "Barros", "Campos", "Duarte", "Esteves", "Freitas", "Guimarães", "Lacerda", "Macedo", "Nogueira", "Pacheco", "Queiroz", "Rezende", "Sampaio", "Toledo", "Vasconcelos"];
+const CARROS: [string, string, number][] = [
+  ["Chevrolet", "Onix", 2019], ["Volkswagen", "Gol", 2016], ["Fiat", "Argo", 2021], ["Hyundai", "HB20", 2020], ["Toyota", "Corolla", 2018],
+  ["Renault", "Kwid", 2022], ["Jeep", "Renegade", 2019], ["Honda", "Fit", 2015], ["Fiat", "Strada", 2023], ["Volkswagen", "Polo", 2020],
+];
+const OBJECOES = ["acha a adesão cara", "quer carro reserva", "compara com seguro", "mensalidade alta", "quer ver com a família"];
+const PERDAS = ["preco", "preco", "ja_tem_protecao", "sem_resposta", "desistiu", "fora_do_perfil"] as const;
+/** Quanto cada consultor converte e quanto demora para responder, para o painel ter diferença real. */
+const PERFIL_DE_VENDA: Record<Exclude<Pessoa, "helena">, { clientes: number; conversao: number; respostaMin: [number, number] }> = {
+  rafael: { clientes: 20, conversao: 0.45, respostaMin: [8, 90] },
+  bianca: { clientes: 22, conversao: 0.6, respostaMin: [3, 25] },
+  diego: { clientes: 18, conversao: 0.35, respostaMin: [30, 240] },
+};
+
+function sorteio(semente: number) {
+  let s = semente;
+  return () => {
+    s = (s * 1103515245 + 12345) % 2147483648;
+    return s / 2147483648;
+  };
+}
+
+async function criarHistoria(ids: Record<Pessoa, string>) {
+  const r = sorteio(2812);
+  const escolher = <T,>(lista: readonly T[]) => lista[Math.floor(r() * lista.length)]!;
+  const hora = (min: number) => `${String(8 + Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
+  type Planejado = { de: Exclude<Pessoa, "helena">; nome: string; criado: number; proposta: number; decisao: number; fechou: boolean; perda: string | null; carro: [string, string, number]; objecoes: string[]; resposta: number };
+  const planejados: Planejado[] = [];
+  let n = 0;
+  for (const [de, perfil] of Object.entries(PERFIL_DE_VENDA) as [Exclude<Pessoa, "helena">, (typeof PERFIL_DE_VENDA)["rafael"]][]) {
+    for (let i = 0; i < perfil.clientes; i++) {
+      const criado = -88 + Math.floor(r() * 80); // de 88 a 9 dias atrás
+      const proposta = Math.min(-1, criado + 1 + Math.floor(r() * 3));
+      const decisao = Math.min(-1, proposta + 2 + Math.floor(r() * 9));
+      const fechou = r() < perfil.conversao;
+      planejados.push({
+        de,
+        nome: `${PRIMEIROS[n % PRIMEIROS.length]} ${SOBRENOMES[(n * 7 + 3) % SOBRENOMES.length]}`,
+        criado,
+        proposta,
+        decisao,
+        fechou,
+        perda: fechou ? null : escolher(PERDAS),
+        carro: escolher(CARROS),
+        objecoes: r() < 0.6 ? [escolher(OBJECOES)] : [],
+        resposta: perfil.respostaMin[0] + Math.floor(r() * (perfil.respostaMin[1] - perfil.respostaMin[0])),
+      });
+      n++;
+    }
+  }
+
+  const clientes = await ou(
+    banco
+      .from("clientes")
+      .insert(
+        planejados.map((p) => ({
+          consultor_id: ids[p.de],
+          nome: p.nome,
+          veiculo_marca: p.carro[0],
+          veiculo_modelo: p.carro[1],
+          veiculo_ano: p.carro[2],
+          etapa: p.fechou ? "fechado" : "perdido",
+          motivo_perda: p.perda,
+          temperatura: p.fechou ? "quente" : "frio",
+          objecoes: p.objecoes,
+          resumo: p.fechou ? `Fechou a proteção do ${p.carro[1]} ${p.carro[2]}.` : "Não fechou.",
+          criado_em: instante(p.criado, "08:00"),
+          ultima_conversa_em: instante(p.decisao, "16:00"),
+        })),
+      )
+      .select("id, nome"),
+    "clientes da história",
+  );
+  const idDe = new Map(clientes.map((c) => [c.nome, c.id]));
+
+  await ou(
+    banco.from("eventos").insert(
+      planejados.flatMap((p) => [
+        { cliente_id: idDe.get(p.nome)!, autor_id: ids[p.de], tipo: "etapa", detalhe: { de: "conversando", para: "cotacao_enviada", motivo_perda: null }, em: instante(p.proposta, "11:00") },
+        { cliente_id: idDe.get(p.nome)!, autor_id: ids[p.de], tipo: "etapa", detalhe: { de: "cotacao_enviada", para: p.fechou ? "fechado" : "perdido", motivo_perda: p.perda }, em: instante(p.decisao, "16:00") },
+      ]),
+    ),
+    "eventos da história",
+  );
+
+  // A primeira mensagem do cliente e a primeira resposta, para o tempo de resposta.
+  const conversas = await ou(
+    banco
+      .from("conversas")
+      .insert(planejados.map((p) => ({ cliente_id: idDe.get(p.nome)!, autor_id: ids[p.de], origem: "colada", texto: "Conversa de exemplo.", situacao: "lida", criada_em: instante(p.criado, "09:00") })))
+      .select("id, cliente_id"),
+    "conversas da história",
+  );
+  const conversaDe = new Map(conversas.map((c) => [c.cliente_id, c.id]));
+  await ou(
+    banco.from("mensagens").insert(
+      planejados.flatMap((p) => {
+        const id = idDe.get(p.nome)!;
+        const consultor = PESSOAS[p.de].nome.split(" ")[0]!;
+        const falas = [
+          { enviadaEm: instante(p.criado, "08:00"), autor: p.nome, texto: `Oi, quanto fica a proteção pro meu ${p.carro[1]} ${p.carro[2]}?`, tipo: "texto" as const },
+          { enviadaEm: instante(p.criado, hora(p.resposta)), autor: consultor, texto: `Oi, ${p.nome.split(" ")[0]}! Já te mando a cotação.`, tipo: "texto" as const },
+        ];
+        return imprimir(id, falas).map((m, i) => ({
+          conversa_id: conversaDe.get(id)!,
+          cliente_id: id,
+          enviada_em: m.enviadaEm,
+          autor_nome: m.autor,
+          lado: (i === 0 ? "cliente" : "consultor") as "cliente" | "consultor",
+          texto: m.texto,
+          tipo: m.tipo,
+          impressao: m.impressao,
+        }));
+      }),
+    ),
+    "mensagens da história",
+  );
+
+  // Metas de vendas do mês: do time e de cada consultor.
+  const mes = `${HOJE.slice(0, 7)}-01`;
+  await ou(
+    banco.from("metas").insert([
+      { perfil_id: null, mes, tipo: "vendas", alvo: 15 },
+      { perfil_id: ids.rafael, mes, tipo: "vendas", alvo: 5 },
+      { perfil_id: ids.bianca, mes, tipo: "vendas", alvo: 6 },
+      { perfil_id: ids.diego, mes, tipo: "vendas", alvo: 4 },
+    ]),
+    "metas",
+  );
+  return planejados.length;
+}
+
 async function principal() {
   const apagadas = await limpar();
   const ids = await criarPessoas();
   for (const exemplo of EXEMPLOS) await criarCliente(exemplo, ids);
-  console.log(`Prontos: ${Object.keys(ids).length} pessoas e ${EXEMPLOS.length} clientes (dia ${HOJE}). Pessoas antigas apagadas: ${apagadas}.`);
+  // A meta do time não é de ninguém: apaga a do mês antes de criar de novo.
+  await ou(banco.from("metas").delete().is("perfil_id", null), "apagar metas do time");
+  const historia = await criarHistoria(ids);
+  console.log(`Prontos: ${Object.keys(ids).length} pessoas, ${EXEMPLOS.length} clientes de hoje e ${historia} da história de 90 dias (dia ${HOJE}). Pessoas antigas apagadas: ${apagadas}.`);
 }
 
 principal().catch((erro) => {

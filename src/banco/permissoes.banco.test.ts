@@ -185,3 +185,39 @@ describe("RN-18: limite diário de leituras", () => {
     expect(error).not.toBeNull();
   });
 });
+
+describe("RN-30: metas", () => {
+  // Um mês distante, para não esbarrar nas metas da demonstração.
+  const mes = `2030-${String(1 + (parseInt(sufixo.slice(0, 2), 16) % 12)).padStart(2, "0")}-01`;
+  afterAll(async () => {
+    await servidor.from("metas").delete().eq("mes", mes);
+  });
+
+  it("o gestor define a meta do time e a de cada consultor", async () => {
+    const { error } = await gestor.from("metas").insert([
+      { perfil_id: null, mes, tipo: "vendas", alvo: 10 },
+      { perfil_id: ids.a, mes, tipo: "vendas", alvo: 4 },
+      { perfil_id: ids.b, mes, tipo: "vendas", alvo: 3 },
+    ]);
+    expect(error).toBeNull();
+  });
+
+  it("o consultor vê a dele e a do time, e não a do colega", async () => {
+    const { data } = await consultorA.from("metas").select("perfil_id, alvo").eq("mes", mes);
+    expect((data ?? []).map((m) => m.perfil_id).sort()).toEqual([ids.a, null].sort());
+  });
+
+  it("o consultor não cria nem muda meta, nem a própria", async () => {
+    const criar = await consultorA.from("metas").insert({ perfil_id: ids.a, mes: "2031-01-01", tipo: "vendas", alvo: 99 });
+    expect(criar.error).not.toBeNull();
+    const mudar = await consultorA.from("metas").update({ alvo: 99 }).eq("mes", mes).select();
+    expect(mudar.data ?? []).toEqual([]);
+  });
+
+  it("meta inválida é recusada pelo banco", async () => {
+    const dia = await gestor.from("metas").insert({ perfil_id: ids.a, mes: "2030-02-15", tipo: "vendas", alvo: 1 });
+    expect(dia.error).not.toBeNull();
+    const repetida = await gestor.from("metas").insert({ perfil_id: null, mes, tipo: "vendas", alvo: 2 });
+    expect(repetida.error).not.toBeNull();
+  });
+});
