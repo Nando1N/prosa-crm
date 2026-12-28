@@ -68,3 +68,17 @@ Entram só clientes ativos do consultor. Grupos, nesta ordem:
 - **Comportamento:** registrar o contato não muda a etapa. Conta como "última conversa" para o esfriando.
 - **Exceções:** cliente sem telefone mostra o botão desativado com o motivo "Sem telefone".
 - **Aceite:** o link tem o número só com dígitos e o texto codificado.
+
+## RN-24 · O Radar pessoal e os números do Hoje
+
+No topo do Hoje, três números e o Radar, para o consultor ver em dois segundos onde mexer.
+
+- **Números:** clientes para cuidar hoje (a fila da RN-10), quentes ativos na carteira e fechados no mês (mudanças de etapa para fechado desde o dia 1, no horário de Brasília).
+- **Radar:** no máximo quatro avisos, cada um com o porquê e até três clientes com link. Cada cliente entra em um aviso só, o primeiro desta ordem:
+  1. **Retornos atrasados:** o próximo contato combinado já passou.
+  2. **Quentes esfriando:** temperatura quente e esfriando pela RN-13.
+  3. **Cotações sem retorno:** etapa cotação enviada e esfriando.
+  4. **Sem próximo passo:** já houve conversa e nada foi combinado.
+- **Saudação:** bom dia das 5h às 11h59, boa tarde das 12h às 17h59, boa noite no resto, no horário de Brasília.
+
+Código: `src/motor/radar.ts`. Testes: `src/motor/radar.test.ts`. Situação: pronto, conferido no app.
