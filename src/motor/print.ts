@@ -1,7 +1,7 @@
 import type { Dia } from "./datas";
 
 /**
- * RN-39: os balões lidos do print viram uma conversa no formato que o WhatsApp
+ * RN-40: os balões lidos do print viram uma conversa no formato que o WhatsApp
  * exporta, para seguir o caminho de qualquer conversa colada (RN-17: só as
  * mensagens novas são lidas). Balão sem hora herda a do anterior, um minuto depois.
  */

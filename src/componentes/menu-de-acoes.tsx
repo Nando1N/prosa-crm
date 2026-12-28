@@ -7,8 +7,18 @@ import { type CSSProperties, type KeyboardEvent, type ReactNode, useRef, useStat
 export type Acao = { nome: string; icone: ReactNode } & ({ href: string } | { aoTocar: () => void });
 const FOLGA = 6;
 
-/** O botão ⋯ com as ações de uma linha. Fica na camada de cima do navegador, então a tabela não o corta. */
-export function MenuDeAcoes({ rotulo, acoes }: { rotulo: string; acoes: Acao[] }) {
+/** O botão ⋯ com as ações de uma linha; `gatilho` e `classe` trocam a cara do botão. Fica na camada de cima do navegador, então a tabela não o corta. */
+export function MenuDeAcoes({
+  rotulo,
+  acoes,
+  classe = "botao-de-linha",
+  gatilho = <MoreHorizontal className="icone" aria-hidden />,
+}: {
+  rotulo: string;
+  acoes: Acao[];
+  classe?: string;
+  gatilho?: ReactNode;
+}) {
   const botao = useRef<HTMLButtonElement>(null);
   const caixa = useRef<HTMLDivElement>(null);
   const [aberto, setAberto] = useState(false);
@@ -35,8 +45,8 @@ export function MenuDeAcoes({ rotulo, acoes }: { rotulo: string; acoes: Acao[] }
 
   return (
     <>
-      <button ref={botao} type="button" className="botao-de-linha" aria-label={rotulo} aria-haspopup="menu" aria-expanded={aberto} onClick={abrir}>
-        <MoreHorizontal className="icone" aria-hidden />
+      <button ref={botao} type="button" className={classe} aria-label={rotulo} aria-haspopup="menu" aria-expanded={aberto} onClick={abrir}>
+        {gatilho}
       </button>
       <div
         ref={caixa}

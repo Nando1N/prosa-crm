@@ -45,11 +45,12 @@ Situação de todas: **planejado**.
 | RN-32 | O período dos painéis e a comparação com o período anterior equivalente | [painéis e listas](paineis-e-listas.md#rn-32--período-e-comparação) |
 | RN-33 | O Radar do time: aviso, prova em número e ação | [painéis e listas](paineis-e-listas.md#rn-33--radar-do-time) |
 | RN-34 | A lista de clientes: busca, filtros, ordem e páginas | [painéis e listas](paineis-e-listas.md#rn-34--lista-de-clientes) |
+| RN-39 | Os avisos do menu: o que espera por contato, com o mesmo número da lista | [painéis e listas](paineis-e-listas.md#rn-39--avisos-do-menu) |
 | RN-35 | Cada um cuida do próprio perfil; o gestor cuida dos dados, da carteira e do acesso do time | [permissões](permissoes.md#rn-35--perfil-e-equipe) |
 | RN-37 | Número novo passa pela triagem: só proteção veicular vira lead; outro assunto recebe uma resposta educada; spam, golpe e ofensa ficam sem resposta; SAIR para as mensagens | [leitura da IA](leitura-da-ia.md#rn-37--triagem-do-número-novo-antes-de-virar-lead) |
 | RN-36 | O gestor edita a tabela de preços e vê a situação real das ligações | [permissões](permissoes.md#rn-36--ajustes) |
 | RN-38 | Pergunte ao Prosa: a regra entende, a IA só classifica de uma lista fechada, o código calcula com o banco de quem pergunta; listas com filtro, recusa fora do CRM sem IA, relato vira leitura, "cadastrar" cria o cliente; histórico e auditoria | [leitura da IA](leitura-da-ia.md#rn-38--pergunte-ao-prosa) |
-| RN-39 | Print da conversa no chat: a IA transcreve, o código monta a conversa e ela segue para a leitura; as imagens não ficam guardadas | [leitura da IA](leitura-da-ia.md#rn-39--print-da-conversa-no-chat) |
+| RN-40 | Print da conversa no chat: a IA transcreve, o código monta a conversa e ela segue para a leitura; as imagens não ficam guardadas | [leitura da IA](leitura-da-ia.md#rn-40--print-da-conversa-no-chat) |
 | RN-29 | Contar ao Prosa: o relato do consultor atualiza a ficha pela leitura, com prova e confirmação | [leitura da IA](leitura-da-ia.md) |
 
 ## Onde a regra vive no código

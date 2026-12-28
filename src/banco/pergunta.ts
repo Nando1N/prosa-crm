@@ -270,7 +270,7 @@ async function devolverCota(banco: Banco, leitor: Leitor): Promise<void> {
 }
 
 /**
- * RN-39: um ou mais prints da conversa do WhatsApp. A IA transcreve os balões
+ * RN-40: um ou mais prints da conversa do WhatsApp. A IA transcreve os balões
  * (1 leitura), o Prosa acha o cliente pelo nome do topo ou pelo que a pessoa
  * escreveu junto, ou cadastra, e a conversa segue para a leitura (mais 1).
  * As imagens só passam pela memória do servidor.

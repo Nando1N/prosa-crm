@@ -13,7 +13,7 @@ data: 2026-12-28
 - Guardar tudo num log do servidor: o gestor não vê, e mistura com erro técnico.
 - **Uma tabela só de acréscimo, `conversas_do_prosa`, com RLS: cada um vê as suas, o gestor vê todas.**
 
-**Decisão.** A terceira, e mais quatro coisas (RN-38, RN-39):
+**Decisão.** A terceira, e mais quatro coisas (RN-38, RN-40):
 
 1. Cada pergunta e resposta vira uma linha (quem, quando, se usou a IA, se mudou dados). Sem update nem delete pelo app. O gestor lê em `/pergunte/auditoria`.
 2. Print: a IA transcreve os balões, o código monta a conversa e ela segue para a leitura de sempre. As imagens não ficam guardadas.

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { conversaDoPrint, nomeDoContato } from "./print";
 import { separarMensagens } from "./whatsapp";
 
-describe("RN-39: o print vira conversa", () => {
+describe("RN-40: o print vira conversa", () => {
   it("no formato que o leitor do WhatsApp entende, com o lado certo", () => {
     const texto = conversaDoPrint(
       [

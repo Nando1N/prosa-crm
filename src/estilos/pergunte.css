@@ -10,8 +10,8 @@
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
-  min-height: 12rem;
-  max-height: min(60vh, 34rem);
+  /* O que sobra da janela: o campo de escrever continua à vista. */
+  max-height: clamp(14rem, 100dvh - 29rem, 34rem);
   overflow-y: auto;
 }
 .chat-fala {
@@ -43,8 +43,7 @@
 .chat-texto {
   white-space: pre-wrap;
 }
-.chat-links,
-.chat-sugestoes {
+.chat-links {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
@@ -55,18 +54,72 @@
 .chat-fim {
   height: 1px;
 }
+/* As sugestões ficam à mão durante a conversa toda. No celular, rolam de lado. */
+.chat-sugestoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.chat-sugestoes button {
+  flex: none;
+  min-height: 2.5rem;
+  padding: 0.3rem 0.9rem;
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  background: none;
+  color: var(--texto);
+  font: inherit;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: border-color var(--rapido) var(--curva);
+}
+.chat-sugestoes button:hover {
+  border-color: var(--destaque);
+}
+.chat-fala {
+  animation: chegar 200ms var(--curva);
+}
+/* O campo e o botão são uma peça só. */
 .chat-envio {
   display: flex;
-  gap: 0.5rem;
   align-items: flex-end;
+  gap: 0.4rem;
+  padding: 0.35rem;
+  border: 1px solid var(--borda-campo);
+  border-radius: 16px;
+}
+.chat-envio:focus-within {
+  border-color: var(--destaque);
+  box-shadow: var(--foco);
 }
 .chat-envio textarea {
-  flex: 1 1 auto;
+  flex: 1;
+  field-sizing: content;
   min-width: 0;
-  resize: vertical;
+  min-height: 2.75rem;
+  max-height: 9rem;
+  padding: 0.6rem 0.7rem;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  outline: none;
+  resize: none;
 }
 .chat-envio .botao {
-  flex: 0 0 auto;
+  flex: none;
+  width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0;
+  border-radius: 12px;
+}
+@media (max-width: 639px) {
+  .chat-sugestoes {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-inline: -1rem;
+    padding-inline: 1rem;
+  }
 }
 .chat-anexos {
   display: flex;
@@ -79,10 +132,6 @@
   font-size: 0.88rem;
 }
 
-.chat-mais-ideias {
-  justify-self: start;
-  gap: 0.3rem;
-}
 
 /* RN-38: "Vamos bater uma prosa?", fixo no canto, acima da barra de baixo no celular */
 .botao-do-prosa {

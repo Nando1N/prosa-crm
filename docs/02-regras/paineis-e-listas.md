@@ -6,7 +6,7 @@ atualizado: 2026-12-28
 
 # Painéis e listas
 
-Código em `src/motor/paineis.ts`, `periodos.ts`, `radar-do-time.ts` e `lista-de-clientes.ts`, com teste ao lado de cada um. As metas e as fórmulas de origem estão em [Prosa 2](../01-produto/prosa-2.md#metas-e-painéis) (RN-30).
+Código em `src/motor/paineis.ts`, `periodos.ts`, `radar-do-time.ts`, `lista-de-clientes.ts` e `avisos.ts`, com teste ao lado de cada um. As metas e as fórmulas de origem estão em [Prosa 2](../01-produto/prosa-2.md#metas-e-painéis) (RN-30).
 
 ## Como cada número é calculado
 
@@ -56,3 +56,12 @@ Cada aviso diz o que é, a prova em número e leva à lista já filtrada. Sem pr
 - **Em vários de uma vez:** marcar vale só para os clientes da página (até 100), e a barra diz isso. Dá para mudar a etapa (perdido pede motivo; fechado ou perdido só reabre pela ficha), marcar o dia do retorno e, para o gestor, passar para outro consultor. O recado diz quantos mudaram e por que os outros não.
 - **Exportar** leva a lista filtrada para uma planilha (CSV). Só o gestor. Texto que começa como fórmula sai com apóstrofo.
 - **Não existe no banco**, e por isso não está na tela: placa, e-mail, marcadores e hora do próximo contato (só o dia).
+
+## RN-39 · Avisos do menu
+
+- O **sino** está em toda tela e conta quem tem contato combinado para hoje ou para antes. Abrir o painel busca os números de novo.
+- O painel mostra, nesta ordem e só quando há alguém: retornos atrasados, retornos para hoje, esfriando e sem próximo contato. Tocar abre a lista com aquele filtro, e o número é o mesmo.
+- Ao lado de **Hoje**, o consultor vê quantos clientes há para cuidar: atrasados, de hoje e sem data. É o mesmo número do topo da tela Hoje (RN-10).
+- As contas saem da `lista_de_clientes` (RN-34), com a RLS de quem pede: o consultor vê a própria carteira, o gestor vê a do time. Um cliente esfriando também pode estar em outro aviso, por isso os avisos não se somam.
+- Sem resposta do banco, o menu aparece sem número. Ele nunca derruba a tela.
+- Não é notificação do aparelho: nada chega com o Prosa fechado.

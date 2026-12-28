@@ -5,6 +5,7 @@ import { ImagePlus, SendHorizontal, Sparkles, X } from "lucide-react";
 import { type FormEvent, useEffect, useRef, useState, useTransition } from "react";
 import type { FalaGuardada } from "@/banco/pergunta";
 import type { Resposta } from "@/motor/pergunta";
+import { Pontos } from "./marca";
 
 type Retorno = Resposta & { usouIa: boolean };
 
@@ -44,7 +45,7 @@ export function ChatDoProsa({
   compacto = false,
 }: {
   acao: (texto: string) => Promise<Retorno>;
-  /** RN-39: o print da conversa. Sem ela, o botão de print não aparece. */
+  /** RN-40: o print da conversa. Sem ela, o botão de print não aparece. */
   acaoPrint?: (dados: FormData) => Promise<Retorno>;
   boasVindas: string;
   sugestoes: string[];
@@ -53,7 +54,6 @@ export function ChatDoProsa({
   compacto?: boolean;
 }) {
   const [falas, setFalas] = useState<Fala[]>(() => [{ id: 0, de: "prosa", texto: boasVindas }, ...falasDoHistorico(historico)]);
-  const [verSugestoes, setVerSugestoes] = useState(historico.length === 0);
   const [texto, setTexto] = useState("");
   const [prints, setPrints] = useState<File[]>([]);
   const escolher = useRef<HTMLInputElement>(null);
@@ -73,18 +73,20 @@ export function ChatDoProsa({
     setFalas((f) => [...f, { id: proximo.current++, de: "voce", texto: rotulo }]);
     setTexto("");
     setPrints([]);
-    setVerSugestoes(false);
     comecar(async () => {
-      let r: Retorno;
-      if (anexos.length && acaoPrint) {
-        const dados = new FormData();
-        for (const a of await Promise.all(anexos.map(reduzir))) dados.append("print", a);
-        dados.append("texto", limpa);
-        r = await acaoPrint(dados);
-      } else {
-        r = await acao(limpa);
-      }
-      setFalas((f) => [...f, { id: proximo.current++, de: "prosa", texto: r.texto, links: r.links, usouIa: r.usouIa }]);
+      // Rede fora não pode levar a conversa embora: a falha vira resposta, e a pergunta volta ao campo.
+      const enviar = async (): Promise<Retorno> => {
+        if (anexos.length && acaoPrint) {
+          const dados = new FormData();
+          for (const a of await Promise.all(anexos.map(reduzir))) dados.append("print", a);
+          dados.append("texto", limpa);
+          return acaoPrint(dados);
+        }
+        return acao(limpa);
+      };
+      const r = await enviar().catch(() => null);
+      if (!r) setTexto((t) => t || limpa);
+      setFalas((f) => [...f, { id: proximo.current++, de: "prosa", ...(r ?? { texto: "Não deu para responder agora. Sua pergunta voltou ao campo: tente de novo." }) }]);
     });
   }
 
@@ -118,21 +120,19 @@ export function ChatDoProsa({
         ))}
         {pensando && falas.at(-1)?.de === "voce" && (
           <li className="chat-fala do-prosa" aria-busy>
-            <span className="chat-texto suave">Pensando…</span>
+            <span className="chat-texto suave">
+              Pensando
+              <Pontos />
+            </span>
           </li>
         )}
         <li ref={fim} aria-hidden className="chat-fim" />
       </ol>
 
-      {!verSugestoes && !pensando && (
-        <button type="button" className="botao pequeno claro chat-mais-ideias" onClick={() => setVerSugestoes(true)}>
-          <Sparkles aria-hidden size={14} /> Ideias de pergunta
-        </button>
-      )}
-      {verSugestoes && (
+      {!pensando && (
         <div className="chat-sugestoes" role="group" aria-label="Sugestões de pergunta">
           {sugestoes.map((s) => (
-            <button key={s} type="button" className="botao pequeno claro" onClick={() => perguntar(s)}>
+            <button key={s} type="button" onClick={() => perguntar(s)}>
               {s}
             </button>
           ))}
@@ -170,7 +170,7 @@ export function ChatDoProsa({
             </button>
           </>
         )}
-        <label htmlFor="pergunta" className="escondido">
+        <label htmlFor="pergunta" className="so-leitor">
           Sua pergunta
         </label>
         <textarea
@@ -178,14 +178,14 @@ export function ChatDoProsa({
           value={texto}
           onChange={(e) => setTexto(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.shiftKey) {
+            if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
               e.preventDefault();
               perguntar(texto);
             }
           }}
-          rows={2}
+          rows={1}
           maxLength={2000}
-          placeholder="Ex.: quem vendeu mais este mês?"
+          placeholder="Escreva sua pergunta"
         />
         <button className="botao" disabled={pensando || (!texto.trim() && !prints.length)} aria-label="Enviar">
           <SendHorizontal aria-hidden size={18} />

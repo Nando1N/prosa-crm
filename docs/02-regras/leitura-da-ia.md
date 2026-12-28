@@ -187,7 +187,7 @@ O chat interno (`/pergunte`), para o gestor e o consultor ([decisão 0017](../05
 
 Testes: `src/motor/pergunta.test.ts`, `src/motor/busca-na-carteira.test.ts`.
 
-## RN-39 · Print da conversa no chat
+## RN-40 · Print da conversa no chat
 
 O consultor manda até 4 prints da conversa do WhatsApp no chat do Prosa (PNG, JPG ou WebP, até 4 MB no total; o navegador reduz os grandes antes de mandar).
 

@@ -1,4 +1,4 @@
--- RN-38/RN-39: histórico e auditoria do Pergunte ao Prosa. Cada pergunta e cada
+-- RN-38/RN-40: histórico e auditoria do Pergunte ao Prosa. Cada pergunta e cada
 -- resposta ficam guardadas, com quem perguntou, se usou a IA e se mudou dados.
 -- Só se acrescenta: ninguém edita nem apaga pelo app (é trilha de auditoria).
 create table public.conversas_do_prosa (

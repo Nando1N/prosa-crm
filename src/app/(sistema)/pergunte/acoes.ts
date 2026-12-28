@@ -34,7 +34,7 @@ export async function perguntarAoProsa(texto: string): Promise<Retorno> {
   }
 }
 
-/** RN-39: o print da conversa do WhatsApp. As imagens só passam pela memória do servidor. */
+/** RN-40: o print da conversa do WhatsApp. As imagens só passam pela memória do servidor. */
 export async function mandarPrintAoProsa(dados: FormData): Promise<Retorno> {
   const perfil = await exigirPerfil();
   const arquivos = dados.getAll("print").filter((a): a is File => a instanceof File && a.size > 0);

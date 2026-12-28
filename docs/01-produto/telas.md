@@ -27,7 +27,7 @@ Todas funcionam de 320 px a monitor largo, com teclado, em tema claro e escuro. 
 | Pessoa | `/pessoas/[id]` | gestor | O painel daquela pessoa (mesmos filtros), dados, passar a carteira, gerar senha nova, desativar e reativar (RN-35) | H22, H23 | conferido no app; e2e |
 | Meu perfil | `/perfil` | todos | Nome, WhatsApp, tema (do aparelho, claro, escuro), senha e Sair (RN-35). Abre pelas iniciais | — | conferido no app; e2e |
 | Ajustes | `/ajustes` | gestor | Tabela de preços da cotação e situação do WhatsApp e da IA (RN-36) | — | conferido no app; e2e |
-| Pergunte ao Prosa | `/pergunte` | todos | Chat interno: perguntas de número (o gestor sobre o time, o consultor sobre a carteira), como está um cliente, contar o que aconteceu (vira leitura) e cadastrar cliente novo, listas com filtro ("o cliente mais caro", "quentes de Santos") e print da conversa (consultor, RN-39). Abre com o histórico; ideias de pergunta; respostas com links para as fichas (RN-38) | — | conferido no app (gestor e consultor, com o Gemini real) |
+| Pergunte ao Prosa | `/pergunte` | todos | Chat interno: perguntas de número (o gestor sobre o time, o consultor sobre a carteira), como está um cliente, contar o que aconteceu (vira leitura) e cadastrar cliente novo, listas com filtro ("o cliente mais caro", "quentes de Santos") e print da conversa (consultor, RN-40). Abre com o histórico; ideias de pergunta; respostas com links para as fichas (RN-38) | — | conferido no app (gestor e consultor, com o Gemini real) |
 | Auditoria do Prosa | `/pergunte/auditoria` | gestor | As últimas 100 conversas do time com o Prosa: quem, quando, pergunta, resposta, se usou a IA e se mudou dados (RN-38) | — | conferido no app |
 | Botão "Vamos bater uma prosa?" | toda tela do sistema | todos | Fixo no canto de baixo, acima da barra do celular (só o ícone abaixo de 480 px); abre o chat do Prosa num painel, com o histórico (RN-38) | — | conferido no app em 360 e 1280 px |
 | Só para o gestor | `/sem-acesso` | consultor | Explica por que a tela não abriu | — | conferido no app; e2e |
@@ -36,9 +36,12 @@ Todas funcionam de 320 px a monitor largo, com teclado, em tema claro e escuro. 
 
 ## Navegação
 
+- **Avisos:** o sino, em todas as telas, conta quem tem contato para hoje ou atrasado, e cada aviso abre a lista filtrada (RN-39). Ao lado de Hoje, quantos clientes há para cuidar.
+- **Conta:** o nome (no celular, as iniciais) abre Meu perfil, a troca de tema, a Ajuda e Sair.
+- **Ajuda:** o manual, as palavras do Prosa e, no computador, os atalhos: Ctrl+K busca, Alt+N cadastra, Alt+1 em diante abre as telas do menu e Ctrl+/ abre a própria ajuda.
 - **Busca rápida:** em todas as telas, pelo menu, pela lupa no celular ou com **Ctrl+K**. Escreve o nome, o telefone ou o veículo e abre a ficha; também leva às outras telas. Usa a mesma regra da lista (RN-34) e só mostra o que a pessoa pode ver.
-- **Consultor:** Hoje, Clientes, **+**, Funil, Desempenho. O **+** abre uma folha com Trazer conversa e Cliente novo. A conversa também entra pela ficha do cliente.
-- **Gestor:** Painel, Clientes (com filtro por consultor), Funil, Pessoas, Ajustes.
-- **No celular**, a barra fica embaixo, com ícones e o **+** redondo no meio; no topo, a marca, as iniciais de quem entrou (abrem Meu perfil) e Sair. Sem rolagem lateral em 320 px.
-- **No computador** (a partir de 960 px), menu lateral com a marca, o botão **+ Novo**, os itens e, no pé, quem entrou e Sair.
+- **Consultor:** Hoje, Clientes, **+**, Funil, Pergunte e Desempenho. O **+** abre uma folha com Trazer conversa e Cliente novo. A conversa também entra pela ficha do cliente.
+- **Gestor:** Painel, Clientes (com filtro por consultor), Funil, Pergunte, Pessoas e Ajustes.
+- **No celular**, a barra fica embaixo, com até cinco lugares e o **+** redondo no meio (Desempenho, do consultor, e Ajustes, do gestor, ficam no menu da conta); no topo, a marca, a lupa, o sino e as iniciais de quem entrou (abrem a conta). Sem rolagem lateral em 320 px.
+- **No computador** (a partir de 960 px), menu lateral com a marca, o botão **+ Novo**, os itens e, no pé, a Ajuda e a conta.
 - **Visual** ([0014](../05-decisoes/adr/0014-identidade-da-marca.md)): laranja, carbono e marfim; Manrope nos títulos e Inter no texto; ícones Lucide. Regras em [identidade visual](../04-padroes/identidade-visual.md).

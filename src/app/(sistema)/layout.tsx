@@ -1,19 +1,22 @@
-import { LogOut } from "lucide-react";
 import Link from "next/link";
+import { contarAvisos } from "@/banco/clientes";
 import { carregarAvisoDaCota } from "@/banco/cota";
 import { limiteDiario } from "@/banco/leitura";
 import { bancoDoUsuario } from "@/banco/servidor";
 import { exigirPerfil } from "@/banco/sessao";
 import { iaConfigurada } from "@/ia/gemini";
+import { Ajuda } from "@/componentes/ajuda";
 import { AvisoDaCota } from "@/componentes/aviso-da-cota";
 import { BotaoDoProsa } from "@/componentes/botao-do-prosa";
 import { ajuda } from "@/motor/pergunta";
 import { mandarPrintAoProsa, meuHistorico, perguntarAoProsa } from "./pergunte/acoes";
 import { SUGESTOES_DO_PROSA } from "./pergunte/sugestoes";
-import { Avatar } from "@/componentes/base";
+import { Avisos, BotaoDeAvisos } from "@/componentes/avisos";
 import { BotaoDeBusca, BuscaRapida } from "@/componentes/busca-rapida";
+import { Conta } from "@/componentes/conta";
 import { Logo } from "@/componentes/marca";
 import { type ItemDoMenu, Navegacao } from "@/componentes/menu";
+import { paraCuidarHoje } from "@/motor/avisos";
 import { buscarClientes } from "./busca-acoes";
 import { sair } from "../entrar/acoes";
 
@@ -21,21 +24,27 @@ const DO_CONSULTOR: ItemDoMenu[] = [
   { href: "/", rotulo: "Hoje", icone: "hoje" },
   { href: "/clientes", rotulo: "Clientes", icone: "clientes" },
   { href: "/funil", rotulo: "Funil", icone: "funil" },
-  { href: "/desempenho", rotulo: "Desempenho", icone: "time" },
+  { href: "/pergunte", rotulo: "Pergunte", icone: "pergunte" },
+  { href: "/desempenho", rotulo: "Desempenho", icone: "time", naConta: true },
 ];
 const DO_GESTOR: ItemDoMenu[] = [
   { href: "/time", rotulo: "Painel", icone: "time" },
   { href: "/clientes", rotulo: "Clientes", icone: "clientes" },
   { href: "/funil", rotulo: "Funil", icone: "funil" },
+  { href: "/pergunte", rotulo: "Pergunte", icone: "pergunte" },
   { href: "/pessoas", rotulo: "Pessoas", icone: "pessoas" },
-  { href: "/ajustes", rotulo: "Ajustes", icone: "ajustes" },
+  { href: "/ajustes", rotulo: "Ajustes", icone: "ajustes", naConta: true },
 ];
 
 export default async function Sistema({ children }: LayoutProps<"/">) {
   const perfil = await exigirPerfil();
   const gestor = perfil.papel === "gestor";
   const papel = gestor ? "Gestor" : "Consultor";
-  const aviso = await carregarAvisoDaCota(await bancoDoUsuario(), { limite: limiteDiario(), ligada: iaConfigurada() });
+  const banco = await bancoDoUsuario();
+  const [aviso, contagem] = await Promise.all([carregarAvisoDaCota(banco, { limite: limiteDiario(), ligada: iaConfigurada() }), contarAvisos(banco)]);
+  const telas = gestor ? DO_GESTOR : DO_CONSULTOR.map((t) => (t.href === "/" && contagem ? { ...t, contador: { total: paraCuidarHoje(contagem), diz: "para cuidar" } } : t));
+  const pessoa = { nome: perfil.nome, papel, sair };
+  const sino = <BotaoDeAvisos contagem={contagem} />;
   return (
     <div className="sistema">
       <a className="pular" href="#conteudo">
@@ -47,18 +56,14 @@ export default async function Sistema({ children }: LayoutProps<"/">) {
         </Link>
         <div className="quem">
           <BotaoDeBusca />
-          <Link href="/perfil" className="abrir-perfil" aria-label={`Meu perfil: ${perfil.nome}, ${papel}`}>
-            <Avatar nome={perfil.nome} />
-          </Link>
-          <form action={sair}>
-            <button className="botao claro pequeno" aria-label="Sair">
-              <LogOut className="icone" aria-hidden />
-            </button>
-          </form>
+          {sino}
+          <Conta {...pessoa} compacta telas={telas.filter((t) => t.naConta)} />
         </div>
       </header>
-      <Navegacao itens={gestor ? DO_GESTOR : DO_CONSULTOR} comMais={!gestor} nome={perfil.nome} papel={papel} sair={sair} />
-      <BuscaRapida telas={[...(gestor ? DO_GESTOR : DO_CONSULTOR), { href: "/perfil", rotulo: "Meu perfil" }]} comNovo={!gestor} buscar={buscarClientes} />
+      <Navegacao itens={telas} comMais={!gestor} sino={sino} conta={<Conta {...pessoa} />} />
+      <BuscaRapida telas={[...telas, { href: "/perfil", rotulo: "Meu perfil" }]} comNovo={!gestor} buscar={buscarClientes} />
+      <Avisos contagem={contagem} doTime={gestor} />
+      <Ajuda telas={telas} />
       <main id="conteudo">
         <AvisoDaCota aviso={aviso} />
         {children}

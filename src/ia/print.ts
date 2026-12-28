@@ -2,7 +2,7 @@ import { z } from "zod";
 import { type Chamar, pedirComReserva } from "./ler";
 
 /**
- * RN-39: o print da conversa do WhatsApp vira texto. A IA só copia os balões
+ * RN-40: o print da conversa do WhatsApp vira texto. A IA só copia os balões
  * (quem falou, a hora e o que disse); quem lê e decide o que entra na ficha é
  * a leitura de sempre (RN-14, RN-15). A imagem não é guardada.
  */
