@@ -7,6 +7,7 @@ import { BotaoWhatsApp } from "@/componentes/botao-whatsapp";
 import { CamposDaFicha } from "@/componentes/campos-da-ficha";
 import { Campo, Formulario } from "@/componentes/formulario";
 import { LinhaDoTempo } from "@/componentes/linha-do-tempo";
+import { Abas } from "@/componentes/abas";
 import { MudarEtapa } from "@/componentes/mudar-etapa";
 import { hojeEmSaoPaulo } from "@/motor/datas";
 import { estaEsfriando } from "@/motor/esfriando";
@@ -74,6 +75,7 @@ export default async function FichaDoCliente({ params }: PageProps<"/clientes/[i
   const etapa = cliente.etapa as Etapa;
   const pendentes = (leituras.data ?? []).flatMap((l) => l.mudancas.filter((m) => m.situacao === "pendente").map((m) => ({ ...m, leituraId: l.id })));
   const mensagem = mensagemDoDia(doDia, grupo, cliente.consultor?.nome ?? perfil.nome);
+  const semConversa = (conversas.data ?? []).length === 0;
 
   return (
     <div className="pagina">
@@ -95,29 +97,6 @@ export default async function FichaDoCliente({ params }: PageProps<"/clientes/[i
 
       <div className="ficha">
         <div className="ficha-principal">
-          <section className="cartao destaque" aria-labelledby="titulo-agora">
-            <h2 id="titulo-agora">Agora</h2>
-            {grupo ? <p className="motivo">{motivoDoCliente(doDia, grupo, hoje)}</p> : <p className="suave">Nada pendente para hoje.</p>}
-            {cliente.proximo_passo && (
-              <p>
-                <strong>Próximo passo:</strong> {cliente.proximo_passo}
-                {cliente.proximo_contato_em && ` · ${cliente.proximo_contato_em.split("-").reverse().join("/")}`}
-              </p>
-            )}
-            {etapa === "perdido" && cliente.motivo_perda && (
-              <p>
-                <strong>Motivo da perda:</strong> {ROTULO_MOTIVO_PERDA[cliente.motivo_perda as MotivoPerda]}
-                {cliente.motivo_perda_texto && ` · ${cliente.motivo_perda_texto}`}
-              </p>
-            )}
-            {cliente.mensagem_sugerida && (
-              <div className="mensagem-pronta">
-                <strong>Mensagem pronta</strong>
-                <p>{cliente.mensagem_sugerida}</p>
-              </div>
-            )}
-          </section>
-
           {pendentes.length > 0 && (
             <section className="cartao alerta" aria-labelledby="titulo-pendentes">
               <h2 id="titulo-pendentes">Esperando sua confirmação</h2>
@@ -146,42 +125,91 @@ export default async function FichaDoCliente({ params }: PageProps<"/clientes/[i
             </section>
           )}
 
-          {(cliente.resumo || cliente.objecoes.length > 0 || cliente.interesses.length > 0) && (
-            <section className="cartao" aria-labelledby="titulo-resumo">
-              <h2 id="titulo-resumo">O que se sabe</h2>
-              {cliente.resumo && <p>{cliente.resumo}</p>}
-              {cliente.objecoes.length > 0 && (
-                <p>
-                  <strong>Objeções:</strong> {cliente.objecoes.join(" · ")}
-                </p>
-              )}
-              {cliente.interesses.length > 0 && (
-                <p>
-                  <strong>Interesses:</strong> {cliente.interesses.join(" · ")}
-                </p>
-              )}
-            </section>
-          )}
+          <Abas
+            inicial={semConversa ? "conversa" : "resumo"}
+            abas={[
+              {
+                id: "resumo",
+                rotulo: "Resumo",
+                conteudo: (
+                  <>
+                    <section className="cartao destaque" aria-labelledby="titulo-agora">
+                      <h2 id="titulo-agora">Agora</h2>
+                      {grupo ? <p className="motivo">{motivoDoCliente(doDia, grupo, hoje)}</p> : <p className="suave">Nada pendente para hoje.</p>}
+                      {cliente.proximo_passo && (
+                        <p>
+                          <strong>Próximo passo:</strong> {cliente.proximo_passo}
+                          {cliente.proximo_contato_em && ` · ${cliente.proximo_contato_em.split("-").reverse().join("/")}`}
+                        </p>
+                      )}
+                      {etapa === "perdido" && cliente.motivo_perda && (
+                        <p>
+                          <strong>Motivo da perda:</strong> {ROTULO_MOTIVO_PERDA[cliente.motivo_perda as MotivoPerda]}
+                          {cliente.motivo_perda_texto && ` · ${cliente.motivo_perda_texto}`}
+                        </p>
+                      )}
+                      {cliente.mensagem_sugerida && (
+                        <div className="mensagem-pronta">
+                          <strong>Mensagem pronta</strong>
+                          <p>{cliente.mensagem_sugerida}</p>
+                        </div>
+                      )}
+                    </section>
 
-          <section className="cartao" aria-labelledby="titulo-conversa">
-            <h2 id="titulo-conversa">Trazer conversa do WhatsApp</h2>
-            <NovaConversa
-              acao={trazerConversa.bind(null, id)}
-              nomeDoConsultor={cliente.consultor?.nome ?? perfil.nome}
-              exemplo={conversaDeExemplo(cliente.nome, cliente.consultor?.nome ?? perfil.nome)}
-              restantes={textoRestantes}
-            />
-          </section>
+                    {(cliente.resumo || cliente.objecoes.length > 0 || cliente.interesses.length > 0) && (
+                      <section className="cartao" aria-labelledby="titulo-resumo">
+                        <h2 id="titulo-resumo">O que se sabe</h2>
+                        {cliente.resumo && <p>{cliente.resumo}</p>}
+                        {cliente.objecoes.length > 0 && (
+                          <p>
+                            <strong>Objeções:</strong> {cliente.objecoes.join(" · ")}
+                          </p>
+                        )}
+                        {cliente.interesses.length > 0 && (
+                          <p>
+                            <strong>Interesses:</strong> {cliente.interesses.join(" · ")}
+                          </p>
+                        )}
+                      </section>
+                    )}
+                  </>
+                ),
+              },
+              {
+                id: "conversa",
+                rotulo: "Conversa",
+                conteudo: (
+                  <>
+                    <section className="cartao" aria-labelledby="titulo-conversa">
+                      <h2 id="titulo-conversa">Trazer conversa do WhatsApp</h2>
+                      <NovaConversa
+                        acao={trazerConversa.bind(null, id)}
+                        nomeDoConsultor={cliente.consultor?.nome ?? perfil.nome}
+                        exemplo={conversaDeExemplo(cliente.nome, cliente.consultor?.nome ?? perfil.nome)}
+                        restantes={textoRestantes}
+                      />
+                    </section>
 
-          <section className="cartao" aria-labelledby="titulo-audio">
-            <h2 id="titulo-audio">Áudio</h2>
-            <NovoAudio acao={trazerAudio.bind(null, id)} />
-          </section>
-
-          <section className="cartao" aria-labelledby="titulo-historico">
-            <h2 id="titulo-historico">Histórico</h2>
-            <LinhaDoTempo nomes={nomes} clienteId={id} lerDeNovo={lerDeNovo.bind(null, id)} conversas={conversas.data ?? []} eventos={eventos.data ?? []} leituras={leituras.data ?? []} />
-          </section>
+                    <section className="cartao" aria-labelledby="titulo-audio">
+                      <h2 id="titulo-audio">Áudio</h2>
+                      <NovoAudio acao={trazerAudio.bind(null, id)} />
+                    </section>
+                  </>
+                ),
+              },
+              {
+                id: "historico",
+                rotulo: "Histórico",
+                contador: (conversas.data ?? []).length,
+                conteudo: (
+                  <section className="cartao" aria-labelledby="titulo-historico">
+                    <h2 id="titulo-historico">Histórico</h2>
+                    <LinhaDoTempo nomes={nomes} clienteId={id} lerDeNovo={lerDeNovo.bind(null, id)} conversas={conversas.data ?? []} eventos={eventos.data ?? []} leituras={leituras.data ?? []} />
+                  </section>
+                ),
+              },
+            ]}
+          />
         </div>
 
         <aside className="ficha-lateral">
