@@ -1,10 +1,5 @@
 /* Clientes */
 
-.estreita {
-  width: 100%;
-  margin-inline: auto;
-  max-width: 48rem;
-}
 .voltar {
   padding-block: 0.25rem;
   display: inline-block;

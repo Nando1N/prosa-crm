@@ -15,7 +15,7 @@ export default async function Pessoas() {
   await exigirGestor();
   const pessoas = await carregarPessoas(await bancoDoUsuario());
   return (
-    <div className="pagina estreita">
+    <div className="pagina">
       <Cabecalho titulo="Pessoas" apoio="Toque em alguém para ver os números e cuidar do acesso." />
       <ul className="lista-clientes" aria-label="Time">
         {pessoas.map((p) => (

@@ -54,7 +54,7 @@ export default async function LeituraDaConversa({ params }: PageProps<"/clientes
   const voltar = `/clientes/${id}`;
 
   return (
-    <div className="pagina estreita">
+    <div className="pagina">
       <Cabecalho
         titulo="O que a conversa disse"
         apoio={leitura.modelo === "exemplo" && "Leitura de exemplo, criada com os dados de demonstração."}

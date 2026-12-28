@@ -1,0 +1,181 @@
+/* O menu no computador: fixo, recolhido (só os ícones) ou solto (abre com o mouse em cima). */
+.botoes-do-menu,
+.borda-do-menu {
+  display: none;
+}
+
+@media (min-width: 960px) {
+  :root {
+    --menu-largura: 248px;
+    --menu-recolhido: 4.5rem;
+    /* O espaço que a página reserva para o menu. */
+    --menu: var(--menu-largura);
+  }
+  :root[data-menu] {
+    --menu: var(--menu-recolhido);
+  }
+
+  .navegacao {
+    width: var(--menu-largura);
+    transition: width 240ms var(--curva), box-shadow 240ms var(--curva);
+  }
+  .sistema {
+    transition: grid-template-columns 240ms var(--curva), background-size 240ms var(--curva);
+  }
+  :root[data-ajustando] {
+    cursor: col-resize;
+    user-select: none;
+  }
+  :root[data-ajustando] :is(.navegacao, .sistema) {
+    transition: none;
+  }
+
+  /* Tudo no menu guarda o ícone no mesmo lugar: recolher só esconde o que vem depois dele. */
+  .navegacao .rotulo {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    transition: opacity var(--rapido) var(--curva);
+  }
+  .navegacao-topo {
+    min-height: 3rem;
+  }
+  .navegacao a.navegacao-marca {
+    flex: 1;
+    min-width: 0;
+    height: 2.4rem;
+    overflow: hidden;
+    padding: 0 0.35rem;
+  }
+  .navegacao a.navegacao-marca:hover {
+    background: none;
+  }
+
+  .botoes-do-menu {
+    display: flex;
+    flex: none;
+  }
+  .botao-do-menu {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 0;
+    border-radius: var(--raio-pequeno);
+    background: none;
+    color: var(--moldura-suave);
+    cursor: pointer;
+    transition: background var(--rapido) var(--curva), color var(--rapido) var(--curva);
+  }
+  .botao-do-menu:hover {
+    background: var(--moldura-2);
+    color: var(--moldura-texto);
+  }
+  .botao-do-menu .icone {
+    width: 1.15rem;
+    height: 1.15rem;
+  }
+  :root[data-menu="solto"] .recolher {
+    display: none;
+  }
+
+  .borda-do-menu {
+    display: block;
+    position: absolute;
+    inset: 0 -5px 0 auto;
+    z-index: 1;
+    width: 10px;
+    cursor: col-resize;
+    touch-action: none;
+  }
+  .borda-do-menu::after {
+    content: "";
+    position: absolute;
+    inset: 0 4px;
+    background: var(--destaque);
+    opacity: 0;
+    transition: opacity var(--rapido) var(--curva);
+  }
+  .borda-do-menu:is(:hover, :focus-visible)::after,
+  :root[data-ajustando] .borda-do-menu::after {
+    opacity: 1;
+  }
+  .borda-do-menu:focus-visible {
+    box-shadow: none;
+    outline: none;
+  }
+
+  /* Solto e aberto: cresce por cima da página, sem empurrar o conteúdo. */
+  :root[data-menu="solto"] .navegacao:is(:hover, :has(:focus-visible), :has([aria-expanded="true"])) {
+    box-shadow: var(--sombra-alta);
+    transition-delay: 70ms;
+  }
+
+  /* Só os ícones. */
+  :root[data-menu="recolhido"] .navegacao,
+  :root[data-menu="solto"] .navegacao:not(:hover, :has(:focus-visible), :has([aria-expanded="true"])) {
+    width: var(--menu-recolhido);
+
+    & .rotulo,
+    & .abrir-busca kbd,
+    & .quem-nome,
+    & .cartao-da-conta > .icone {
+      opacity: 0;
+    }
+    & .fixar,
+    & .borda-do-menu {
+      display: none;
+    }
+    /* Do logo fica o símbolo. */
+    & .navegacao-marca {
+      flex: none;
+      width: 2.8rem;
+    }
+    & .botao-mais {
+      padding-inline: 0.75rem;
+      gap: 0;
+    }
+    & .botao-mais-rotulo {
+      width: 0;
+      overflow: hidden;
+    }
+    & .cartao-da-conta {
+      padding-inline: 0.2rem;
+      border-color: transparent;
+    }
+    & .selo {
+      position: absolute;
+      top: 0.15rem;
+      left: 1.35rem;
+      box-shadow: 0 0 0 2px var(--moldura);
+    }
+    & :is(ul, .navegacao-rodape) > * {
+      position: relative;
+    }
+  }
+  :root[data-menu="recolhido"] .navegacao-topo {
+    flex-direction: column;
+  }
+  /* O nome da tela, ao lado do ícone. */
+  :root[data-menu="recolhido"] .navegacao [data-dica]:is(:hover, :focus-visible)::after {
+    content: attr(data-dica);
+    position: absolute;
+    top: 50%;
+    left: calc(100% + 0.75rem);
+    z-index: 40;
+    translate: 0 -50%;
+    padding: 0.35rem 0.65rem;
+    border: 1px solid var(--moldura-borda);
+    border-radius: var(--raio-pequeno);
+    background: var(--moldura);
+    color: var(--moldura-texto);
+    box-shadow: var(--sombra-alta);
+    font-size: 0.85rem;
+    font-weight: 500;
+    white-space: nowrap;
+    pointer-events: none;
+    animation: aparecer 120ms ease-out;
+  }
+}

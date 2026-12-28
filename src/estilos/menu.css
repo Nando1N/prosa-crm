@@ -105,6 +105,9 @@
   background: var(--moldura-borda);
 }
 
+.abrir-ajuda .selo {
+  margin-left: auto;
+}
 .navegacao .menu-de-acoes a {
   gap: 0.7rem;
   color: inherit;

@@ -33,7 +33,7 @@ export default async function Conversa() {
     : `Você ainda tem ${restantes} de ${limite} leituras da IA hoje. Só as mensagens novas contam.`;
 
   return (
-    <div className="pagina estreita">
+    <div className="pagina">
       <Cabecalho titulo="Trazer conversa" apoio="Voltou do WhatsApp? Cole ou importe a conversa. O Prosa acha o cliente e a IA atualiza a ficha." />
       <section className="cartao">
         <TrazerConversa

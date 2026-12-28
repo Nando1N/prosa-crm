@@ -2,7 +2,8 @@
 
 import { ArrowRightLeft, UserRound, X } from "lucide-react";
 import Link from "next/link";
-import { type DragEvent, startTransition, useEffect, useOptimistic, useRef, useState } from "react";
+import { startTransition, useEffect, useOptimistic, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { ETAPAS, type Etapa, estaAtiva, ROTULO_ETAPA, type Temperatura } from "@/motor/funil";
 import { semAcento } from "@/motor/lista-de-clientes";
 import { Avatar, EtiquetaDaTemperatura } from "./base";
@@ -11,24 +12,26 @@ import { Escolha } from "./escolha";
 import type { Acao } from "./formulario";
 import { IconeDaEtapa } from "./icones-do-funil";
 import { MudarEtapa } from "./mudar-etapa";
+import { useArrasto } from "./usar-arrasto";
+import { useEncaixe } from "./usar-encaixe";
 
 export type CartaoDoFunil = { id: string; nome: string; consultorId: string; detalhe: string; etapa: Etapa; temperatura: Temperatura; esfriando: boolean };
 type AcaoDaEtapa = (id: string, ...resto: Parameters<Acao>) => ReturnType<Acao>;
+type Solto = { id: string; etapa: Etapa; indice: number };
 type Aviso = { texto: string; erro?: boolean; desfazer?: { cliente: CartaoDoFunil; etapa: Etapa } };
 
 /** Colunas compridas mostram os primeiros; o resto abre na lista de clientes. */
 const MAXIMO_POR_COLUNA = 20;
 const TEMPO_DO_AVISO = 6000;
 
-function Cartao({ cliente, aoMover, ...arrasto }: { cliente: CartaoDoFunil; aoMover: () => void; onDragStart: (e: DragEvent) => void; onDragEnd: () => void }) {
-  const ativo = estaAtiva(cliente.etapa);
+function Miolo({ cliente, aoMover }: { cliente: CartaoDoFunil; aoMover?: () => void }) {
   return (
-    <li className="cartao-funil" draggable={ativo} {...arrasto}>
-      <Link href={`/clientes/${cliente.id}`} draggable={false}>
+    <>
+      <Link href={`/clientes/${cliente.id}`} draggable={false} tabIndex={aoMover ? undefined : -1}>
         {cliente.nome}
       </Link>
-      {ativo && (
-        <button type="button" className="mover" onClick={aoMover} aria-label={`Mover ${cliente.nome} de etapa`} title="Mover de etapa">
+      {estaAtiva(cliente.etapa) && (
+        <button type="button" className="mover" onClick={aoMover} tabIndex={aoMover ? undefined : -1} aria-label={`Mover ${cliente.nome} de etapa`} title="Mover de etapa">
           <ArrowRightLeft className="icone" aria-hidden />
         </button>
       )}
@@ -37,13 +40,23 @@ function Cartao({ cliente, aoMover, ...arrasto }: { cliente: CartaoDoFunil; aoMo
         <EtiquetaDaTemperatura temperatura={cliente.temperatura} />
         {cliente.esfriando && <span className="etiqueta esfriando">Esfriando</span>}
       </span>
-    </li>
+    </>
   );
 }
 
+/** Os cartões de uma etapa, com quem foi solto à mão no lugar onde a pessoa o deixou. */
+function naOrdem(daEtapa: CartaoDoFunil[], soltos: Solto[]): CartaoDoFunil[] {
+  const lista = daEtapa.filter((c) => !soltos.some((s) => s.id === c.id));
+  for (const s of soltos) {
+    const cliente = daEtapa.find((c) => c.id === s.id);
+    if (cliente) lista.splice(s.indice, 0, cliente);
+  }
+  return lista;
+}
+
 /**
- * RN-05 a RN-07: o funil que se mexe. No computador, arrastar; em qualquer tela, o botão
- * Mover. Entre etapas ativas a mudança é na hora, com Desfazer. Fechado e Perdido pedem
+ * RN-05 a RN-07: o funil que se mexe. Arrastar com o mouse, ou segurando o
+ * dedo; em qualquer tela, o botão Mover. Entre etapas ativas a mudança é na hora, com Desfazer. Fechado e Perdido pedem
  * confirmação, e os clientes decididos só reabrem pela ficha.
  */
 export function QuadroDoFunil({ clientes, pessoas, mudarEtapa }: { clientes: CartaoDoFunil[]; pessoas: { id: string; nome: string }[]; mudarEtapa: AcaoDaEtapa }) {
@@ -54,11 +67,11 @@ export function QuadroDoFunil({ clientes, pessoas, mudarEtapa }: { clientes: Car
   const lista = todos.filter((c) => (!consultor || c.consultorId === consultor) && (!termo || semAcento(`${c.nome} ${c.detalhe}`).includes(termo)));
   const filtrado = termo !== "" || consultor !== "";
   const [visivel, setVisivel] = useState<Etapa>("novo");
-  const [arrastado, setArrastado] = useState<CartaoDoFunil | null>(null);
-  const [alvo, setAlvo] = useState<Etapa | null>(null);
+  const [soltos, setSoltos] = useState<Solto[]>([]);
   const [escolha, setEscolha] = useState<{ cliente: CartaoDoFunil; etapa: Etapa } | null>(null);
   const [aviso, setAviso] = useState<Aviso | null>(null);
   const folha = useRef<HTMLDialogElement>(null);
+  const quadro = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (escolha) folha.current?.showModal();
@@ -85,9 +98,22 @@ export function QuadroDoFunil({ clientes, pessoas, mudarEtapa }: { clientes: Car
       );
     });
   };
-  const soltar = () => {
-    setArrastado(null);
-    setAlvo(null);
+  const { pego, pegar, voando } = useArrasto<CartaoDoFunil, Etapa>({
+    aceita: () => true,
+    aoSoltar: (cliente, vaga) => {
+      if (estaAtiva(vaga.coluna)) setSoltos((s) => [...s.filter((o) => o.id !== cliente.id), { id: cliente.id, etapa: vaga.coluna, indice: vaga.indice }]);
+      mover(cliente, vaga.coluna);
+    },
+  });
+  useEncaixe(quadro);
+  /** Fechar e perder ainda pedem confirmação: ao soltar lá, o cartão volta para casa enquanto a pergunta abre. */
+  const vaga = pego && (pego.pousando && !estaAtiva(pego.vaga.coluna) ? pego.casa : pego.vaga);
+
+  const cartoesDa = (etapa: Etapa) => {
+    const lugares = soltos.filter((s) => s.etapa === etapa);
+    if (!pego || !vaga) return naOrdem(lista.filter((c) => c.etapa === etapa), lugares);
+    const outros = naOrdem(lista.filter((c) => c.etapa === etapa && c.id !== pego.item.id), lugares.filter((s) => s.id !== pego.item.id));
+    return vaga.coluna === etapa ? outros.toSpliced(vaga.indice, 0, pego.item) : outros;
   };
 
   return (
@@ -108,55 +134,46 @@ export function QuadroDoFunil({ clientes, pessoas, mudarEtapa }: { clientes: Car
       </search>
       <div className="etapas-do-celular" role="group" aria-label="Etapa mostrada">
         {ETAPAS.map((e) => (
-          <button key={e} type="button" aria-pressed={visivel === e} onClick={() => setVisivel(e)}>
+          <button key={e} type="button" data-coluna={e} data-alvo={(vaga && vaga.coluna === e && vaga.coluna !== pego?.casa.coluna) || undefined} aria-pressed={visivel === e} onClick={() => setVisivel(e)}>
             {ROTULO_ETAPA[e]} <span className="contador">{lista.filter((c) => c.etapa === e).length}</span>
           </button>
         ))}
       </div>
-      <div className="funil">
+      <div className="funil" ref={quadro}>
         {ETAPAS.map((etapa) => {
-          const daEtapa = lista.filter((c) => c.etapa === etapa);
+          const daEtapa = cartoesDa(etapa);
           return (
             <section
               key={etapa}
               className={visivel === etapa ? "coluna visivel" : "coluna"}
               aria-labelledby={`coluna-${etapa}`}
-              data-alvo={alvo === etapa || undefined}
-              onDragOver={(e) => {
-                if (!arrastado || arrastado.etapa === etapa) return;
-                e.preventDefault();
-                setAlvo(etapa);
-              }}
-              onDragLeave={(e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && setAlvo(null)}
-              onDrop={(e) => {
-                e.preventDefault();
-                if (arrastado) mover(arrastado, etapa);
-                soltar();
-              }}
+              data-coluna={etapa}
+              data-alvo={(vaga && vaga.coluna === etapa && etapa !== pego?.casa.coluna) || undefined}
             >
               <h2 id={`coluna-${etapa}`}>
                 <span className="coluna-nome">
                   <IconeDaEtapa etapa={etapa} />
                   {ROTULO_ETAPA[etapa]}
                 </span>{" "}
-                <span className="contador">{daEtapa.length}</span>
+                <span key={daEtapa.length} className="contador salto">
+                  {daEtapa.length}
+                </span>
               </h2>
               {daEtapa.length === 0 ? (
-                <p className="suave">{arrastado ? "Solte aqui." : filtrado ? "Ninguém com esse filtro." : "Ninguém aqui."}</p>
+                <p className="suave">{pego ? "Solte aqui." : filtrado ? "Ninguém com esse filtro." : "Ninguém aqui."}</p>
               ) : (
                 <ul>
-                  {daEtapa.slice(0, MAXIMO_POR_COLUNA).map((c) => (
-                    <Cartao
+                  {daEtapa.slice(0, MAXIMO_POR_COLUNA).map((c, i) => (
+                    <li
                       key={c.id}
-                      cliente={c}
-                      aoMover={() => setEscolha({ cliente: c, etapa: c.etapa })}
-                      onDragStart={(e) => {
-                        e.dataTransfer.effectAllowed = "move";
-                        e.dataTransfer.setData("text/plain", c.nome);
-                        setArrastado(c);
-                      }}
-                      onDragEnd={soltar}
-                    />
+                      data-item={c.id}
+                      className="cartao-funil"
+                      data-movel={estaAtiva(c.etapa) || undefined}
+                      data-vaga={pego?.item.id === c.id || undefined}
+                      onPointerDown={estaAtiva(c.etapa) ? (e) => pegar(e, c, { coluna: etapa, indice: i }) : undefined}
+                    >
+                      <Miolo cliente={c} aoMover={() => setEscolha({ cliente: c, etapa: c.etapa })} />
+                    </li>
                   ))}
                 </ul>
               )}
@@ -169,6 +186,14 @@ export function QuadroDoFunil({ clientes, pessoas, mudarEtapa }: { clientes: Car
           );
         })}
       </div>
+
+      {pego &&
+        createPortal(
+          <div ref={voando} className="cartao-funil voando" style={{ width: pego.largura }} data-pousando={pego.pousando || undefined} aria-hidden>
+            <Miolo cliente={pego.item} />
+          </div>,
+          document.body,
+        )}
 
       <dialog
         ref={folha}

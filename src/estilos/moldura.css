@@ -186,7 +186,7 @@ p > .pontos {
 
 main#conteudo {
   width: 100%;
-  max-width: 72rem;
+  max-width: 88rem;
   margin: 0 auto;
   padding: clamp(1rem, 3vw, 2rem) clamp(0.75rem, 3vw, 2rem) calc(var(--barra) + 2.5rem);
 }
@@ -195,9 +195,9 @@ main#conteudo {
 @media (min-width: 960px) {
   .sistema {
     display: grid;
-    grid-template-columns: 15.5rem minmax(0, 1fr);
+    grid-template-columns: var(--menu) minmax(0, 1fr);
     /* A coluna do menu vai até o fim da página, mesmo com o menu parado na janela. */
-    background: linear-gradient(to right, var(--moldura) calc(15.5rem - 1px), var(--moldura-borda) 0) 0 0 / 15.5rem 100% no-repeat;
+    background: linear-gradient(to left, var(--moldura-borda) 1px, var(--moldura) 0) 0 0 / var(--menu) 100% no-repeat;
   }
   .sistema > .topo {
     display: none;
@@ -206,7 +206,6 @@ main#conteudo {
     position: sticky;
     inset: 0 auto auto;
     height: 100dvh;
-    overflow-y: auto;
     border-top: none;
     border-right: 1px solid var(--moldura-borda);
     background: var(--moldura);

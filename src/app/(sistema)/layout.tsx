@@ -40,7 +40,6 @@ export default async function Sistema({ children }: LayoutProps<"/">) {
   const [aviso, contagem] = await Promise.all([carregarAvisoDaCota(banco, { limite: limiteDiario(), ligada: iaConfigurada() }), contarAvisos(banco)]);
   const telas = gestor ? DO_GESTOR : DO_CONSULTOR.map((t) => (t.href === "/" && contagem ? { ...t, contador: { total: paraCuidarHoje(contagem), diz: "para cuidar" } } : t));
   const pessoa = { nome: perfil.nome, papel, sair };
-  const sino = <BotaoDeAvisos contagem={contagem} />;
   return (
     <div className="sistema">
       <a className="pular" href="#conteudo">
@@ -52,11 +51,11 @@ export default async function Sistema({ children }: LayoutProps<"/">) {
         </Link>
         <div className="quem">
           <BotaoDeBusca />
-          {sino}
+          <BotaoDeAvisos contagem={contagem} />
           <Conta {...pessoa} compacta telas={telas.filter((t) => t.naConta)} />
         </div>
       </header>
-      <Navegacao itens={telas} comMais={!gestor} sino={sino} conta={<Conta {...pessoa} />} />
+      <Navegacao itens={telas} comMais={!gestor} sino={<BotaoDeAvisos contagem={contagem} noMenu />} conta={<Conta {...pessoa} />} />
       <BuscaRapida telas={[...telas, { href: "/perfil", rotulo: "Meu perfil" }]} comNovo={!gestor} buscar={buscarClientes} />
       <Avisos contagem={contagem} doTime={gestor} />
       <Ajuda telas={telas} />

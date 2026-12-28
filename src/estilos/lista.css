@@ -1,9 +1,5 @@
 /* RN-34: a tela de Clientes. Os números que filtram, a lista (cartões; tabela no computador) e as ações em vários */
 
-/* A tabela pede mais largura que as outras telas. */
-main#conteudo:has(> .larga) {
-  max-width: 88rem;
-}
 .so-leitor {
   position: absolute;
   width: 1px;

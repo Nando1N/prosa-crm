@@ -15,7 +15,7 @@ export const metadata = { title: "Meu perfil · Prosa" };
 export default async function MeuPerfil() {
   const perfil = await exigirPerfil();
   return (
-    <div className="pagina estreita">
+    <div className="pagina">
       <Cabecalho avatar={<Avatar nome={perfil.nome} grande />} titulo={perfil.nome} apoio={`${perfil.papel === "gestor" ? "Gestor" : "Consultor"} · ${perfil.email}`} />
       <Cartao titulo="Seus dados">
         <DadosDaPessoa acao={salvarPerfil} pessoa={perfil} />

@@ -18,7 +18,7 @@ const SUGESTOES = {
 export default async function Pergunte() {
   const perfil = await exigirPerfil();
   return (
-    <div className="pagina estreita">
+    <div className="pagina">
       <Cabecalho
         titulo="Pergunte ao Prosa"
         apoio={
