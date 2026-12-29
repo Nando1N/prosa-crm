@@ -44,7 +44,7 @@ Feitos pelo WhatsApp do dono, só para o número do Prosa, com o app publicado.
 ## Dados de demonstração
 
 - **O banco foi zerado** em 28/12, por pedido do dono: os 120 clientes do semear, contatos, avisos do WhatsApp, histórico do chat e as contas temporárias de teste. Ficaram os quatro perfis de demonstração, as metas, a tabela de preços e os marcadores.
-- **Os clientes de agora foram criados pelos fluxos da tela**, em `localhost`, como o consultor de demonstração: conversa fictícia colada em Trazer conversa e lida pelo Gemini de verdade, WhatsApp preenchido na ficha, FIPE real consultada pelo botão e etapa mudada pelo consultor (negociando, fechado, perdido com motivo). Às 20h havia 8 no banco; faltavam os 2 criados pelo chat do Prosa, acertar 3 etapas e a gestora passar alguns para outros consultores.
+- **Os clientes de agora foram criados pelos fluxos da tela**, em `localhost`, como o consultor de demonstração: conversa fictícia colada em Trazer conversa e lida pelo Gemini de verdade, WhatsApp preenchido na ficha, FIPE real consultada pelo botão e etapa mudada pelo consultor (negociando, fechado, perdido com motivo). São **11 clientes**: 8 vindos de conversa colada, 2 cadastrados pelo chat do Prosa (Fernanda Castro e Eduardo Lima) e 1 lead que chegou pelo **WhatsApp de verdade** às 20h50 (na ficha, o nome e o telefone foram trocados por fictícios: Renato Faria). A gestora passou Thiago Nunes para a Bianca e Vanessa Rocha para o Diego, pela tela.
 - **Não rode `npm run semear` antes da entrega.** Ele apaga estes clientes e recria os 100 de exemplo antigos.
 - Nenhuma FIPE foi inventada: caminhão e uma das motos ficaram **sem valor FIPE**, porque a consulta não achou o modelo.
 
@@ -54,7 +54,7 @@ Feitos pelo WhatsApp do dono, só para o número do Prosa, com o app publicado.
 |---|---|
 | Link publicado, abre sem instalar | sim |
 | Repositório público, commits com IA | sim, todos com o Claude como coautor |
-| Manual curto com imagens | texto atualizado; **fotos a refazer** (menu, ficha e Pessoas mudaram) |
+| Manual curto com imagens | sim: 14 fotos refeitas em 28/12 à noite, com os clientes de demonstração |
 | Acessos por perfil | gestor e consultor; senhas só na página de entrega |
 | Observações | prontas em `docs/manual/observacoes.md` |
 | Só dados fictícios | sim: clientes fictícios criados pelos fluxos; o número do dono foi apagado |
@@ -64,9 +64,7 @@ Feitos pelo WhatsApp do dono, só para o número do Prosa, com o app publicado.
 
 ## Pendências, em ordem
 
-1. **Terminar os clientes de demonstração** (os 2 pelo chat, as 3 etapas e a passagem para outros consultores) e conferir cada ficha no app.
-2. **Fotos do manual:** `FOTOS=1 npx playwright test manual --project=claro`, com o `npm run dev` rodando. Abrir cada foto antes do commit: sem esqueleto, sem barra cobrindo, sem dado real.
-3. **Vídeo** do fluxo (pedido do dono, por último).
+1. **Vídeo** do fluxo (pedido do dono, por último).
 4. **T19 com o dono:** aba anônima e celular; ele confere a página de entrega e digita as senhas dos acessos.
 5. **Depois da entrega:** gerar chaves novas do Gemini, do GitHub e da Meta.
 

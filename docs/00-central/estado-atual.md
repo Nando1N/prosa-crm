@@ -43,11 +43,10 @@ Entrega pela página do teste até **segunda-feira, 28/12/2026, às 23h59** (Bra
 | Meu desempenho, Funil que arrasta, Pessoas (com foto, RN-43), Ajustes (preços, marcadores e simulador) | sessão de design; e2e | `src/app/(sistema)` |
 | Dados de demonstração: 4 pessoas, metas, tabela de preços e clientes fictícios **criados pelos fluxos da tela** (conversa lida pelo Gemini, FIPE real, etapas mudadas pelo consultor) | banco zerado e refeito em 28/12 à noite; **não rodar o semear antes da entrega** | [passagem](passagem.md#dados-de-demonstração) |
 | Testes: 412 do motor, 69 de banco, e2e de telas, Gemini real | passando na última rodada da sessão técnica (#113) | `npm test`, `npm run test:banco`, `npm run e2e` |
-| README, manual, observações | textos atualizados em 28/12 à noite; **fotos do manual a refazer** | `README.md`, `docs/manual` |
+| README, manual com 14 fotos, observações | prontos; fotos refeitas em 28/12 à noite | `README.md`, `docs/manual` |
 
 ## Não existe ainda
 
-- **Fotos finais do manual:** as 13 atuais são de antes do menu novo, da ficha nova e de Pessoas com foto.
 - **Vídeo** do fluxo.
 - **T19:** aba anônima e celular no app publicado (o dono confere).
 - Limite por minuto no chat e no webhook (hoje só o limite diário de leituras).

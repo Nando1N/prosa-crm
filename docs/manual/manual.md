@@ -70,9 +70,11 @@ Depois da leitura, a tela mostra o **resumo**, a **mensagem pronta**, o que **j�
 O botão **Vamos bater uma prosa?** fica no canto de toda tela (no celular, **Pergunte** na barra de baixo). É um chat com o próprio CRM:
 
 - **Perguntar:** "meus atrasados", "como está a Camila?", "quem tem Onix?", "o cliente mais caro". Os números e as listas vêm do banco, não da IA.
-- **Contar:** "liguei pro Thiago, ele fecha na terça" vira leitura na ficha.
+- **Contar:** "liguei pro Eduardo, ele fecha na terça" vira leitura na ficha.
 - **Cadastrar:** "cadastra cliente novo: Ana Souza, Onix 2020, Santos".
 - **Mandar o print** de uma conversa do WhatsApp: a ficha se preenche.
+
+![Pergunte ao Prosa](imagens/14-pergunte.png)
 
 Depois de cada resposta sobre um cliente, o Prosa diz o que ainda falta saber. Pergunta fora do CRM e pedido perigoso (senha, apagar, exportar a base) recebem uma recusa educada. O histórico fica guardado.
 
