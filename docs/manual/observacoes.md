@@ -1,20 +1,32 @@
 # Observações da entrega
 
-> Texto para o campo de observações da página de entrega. Os acessos de teste vão nos campos próprios da página, nunca aqui nem no repositório.
+> Texto que foi para o campo de observações da página de entrega. Os acessos de teste vão nos campos próprios da página, nunca aqui nem no repositório.
 
-**Prosa, o CRM que se preenche sozinho**, para consultores de proteção veicular que vendem pelo WhatsApp.
+Oi, pessoal. O meu CRM se chama Prosa e foi feito para o consultor de proteção veicular que vende pelo WhatsApp.
 
-**A ideia.** O consultor perde venda porque não preenche CRM. No Prosa, o lead chega pelo WhatsApp oficial, um assistente atende, consulta a FIPE e passa para o consultor com a ficha pronta. Teste pelo seu celular: mande "oi" para **+55 11 96335-9114** e depois o carro e a cidade. O lead aparece no CRM, para o consultor de demonstração.
+A ideia nasceu de um problema simples. O consultor perde venda porque não preenche o CRM, a conversa fica no WhatsApp e a ficha fica vazia. No Prosa é o contrário, o CRM se preenche sozinho. O cliente chama no WhatsApp oficial, um assistente atende na hora, pergunta o que falta, consulta a tabela FIPE e passa para o consultor com a ficha pronta.
 
-**O que é diferente:**
-1. **WhatsApp oficial da Meta, num número real**, com triagem: outro assunto recebe resposta educada; spam e golpe não viram lead. "SAIR" e "apagar meus dados" funcionam pela própria conversa.
-2. **Pergunte ao Prosa**, o chat interno: cadastra cliente numa frase, atualiza a ficha com o que o consultor conta, lê print e responde com números do banco, nunca inventados.
-3. **A IA sugere, o consultor confirma:** etapa, telefone e motivo de perda não mudam sozinhos, e toda sugestão mostra o trecho da conversa que a prova.
-4. **Gestor:** painel com período e comparação, metas, desempenho de cada consultor, previsão, Radar do time, funil e gestão de usuários.
-5. **Funciona sem a IA** e custa zero (Gemini, Supabase, Vercel e Meta no nível gratuito).
+Vocês podem testar pelo próprio celular. É só mandar um "oi" para +55 11 96335-9114 e depois contar o carro e a cidade. O lead aparece no CRM, na carteira do consultor de teste.
 
-**Vídeo de 4 minutos:** https://prosa-crm-seven.vercel.app/exemplos/prosa-demo.webm
+**O que eu acho que ele tem de diferente**
 
-**O que ficou de fora:** templates da Meta para escrever ao cliente depois de 24 horas, exportar para planilha, valor da venda e comissão, agenda em calendário, alerta de cliente repetido, app instalável e limite por minuto no chat.
+O WhatsApp é o oficial da Meta, num número de verdade. Quem fala de outro assunto recebe uma resposta educada, e spam ou golpe não vira lead. Se a pessoa mandar SAIR ou pedir para apagar os dados, isso acontece ali mesmo na conversa.
 
-Os dados são fictícios e foram criados pelos próprios fluxos do app, com a FIPE de verdade. Todos os commits têm o Claude Code como coautor.
+Dentro do CRM existe o Pergunte ao Prosa, um chat para o consultor e para o gestor. Dá para cadastrar um cliente numa frase, contar o que conversou e ver a ficha se atualizar, mandar um print da conversa e perguntar coisas como quem vendeu mais no mês. Os números vêm sempre do banco, nunca da cabeça da IA.
+
+A IA sugere e a pessoa confirma. Etapa do funil, telefone e motivo de perda nunca mudam sozinhos.
+
+O gestor tem painel com período e comparação, metas, desempenho de cada consultor, previsão do mês, funil do time e cadastro de usuários.
+
+Tudo continua funcionando mesmo se a IA estiver fora do ar, e o projeto inteiro roda sem custo.
+
+Gravei um vídeo de 4 minutos mostrando a parte do consultor e a do gestor
+https://prosa-crm-seven.vercel.app/exemplos/prosa-demo.webm
+
+**O que ficou de fora**
+
+Não deu tempo de fazer os modelos de mensagem da Meta para falar com o cliente depois de 24 horas, exportar para planilha, valor da venda e comissão, agenda em calendário, aviso de cliente repetido e app instalável.
+
+Os dados são todos fictícios e foram criados usando o próprio sistema, com a FIPE de verdade. O projeto foi construído com o Claude Code, que assina os commits como coautor.
+
+Obrigado pela oportunidade!
