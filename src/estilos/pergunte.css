@@ -413,6 +413,7 @@
   max-width: min(88%, 42rem);
 }
 .chat-convite {
+  overflow: hidden;
   display: grid;
   justify-items: center;
   align-content: center;
@@ -512,10 +513,14 @@
 }
 /* No celular a conversa precisa da tela: o título da página fica só para o leitor de tela (a barra de baixo já diz onde se está). */
 @media (max-width: 639px) {
-  .pagina:has(> .prosa-inteiro) > .cabecalho {
+  /* O seletor leva o id do conteúdo para vencer o desenho do cabeçalho em destaque. */
+  main#conteudo > .pagina:has(> .prosa-inteiro) > .cabecalho {
     position: absolute;
     width: 1px;
     height: 1px;
+    margin: 0;
+    padding: 0;
+    border: 0;
     overflow: hidden;
     clip-path: inset(50%);
   }
