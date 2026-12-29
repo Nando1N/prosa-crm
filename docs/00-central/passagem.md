@@ -65,8 +65,8 @@ Feitos pelo WhatsApp do dono, só para o número do Prosa, com o app publicado.
 ## Pendências, em ordem
 
 1. **Vídeo** do fluxo (pedido do dono, por último).
-4. **T19 com o dono:** aba anônima e celular; ele confere a página de entrega e digita as senhas dos acessos.
-5. **Depois da entrega:** gerar chaves novas do Gemini, do GitHub e da Meta.
+2. **T19 com o dono:** aba anônima e celular; ele confere a página de entrega e digita as senhas dos acessos.
+3. **Depois da entrega:** gerar chaves novas do Gemini, do GitHub e da Meta.
 
 ## Lacunas conhecidas
 
