@@ -59,5 +59,51 @@
   margin-top: 0.15rem;
 }
 .aviso-da-cota p {
+  flex: 1;
+  min-width: 0;
   margin: 0;
+}
+.aviso-da-cota-abrir {
+  position: absolute;
+  width: 1px;
+  min-height: 0;
+  height: 1px;
+  padding: 0;
+  opacity: 0;
+}
+.aviso-da-cota label {
+  display: none;
+}
+/* No celular: duas linhas e "Ler tudo". O texto inteiro continua lá para o leitor de tela. */
+@media (max-width: 639px) {
+  .aviso-da-cota {
+    flex-wrap: wrap;
+    padding: 0.6rem 0.75rem;
+    font-size: 0.9rem;
+  }
+  .aviso-da-cota-abrir:not(:checked) + p {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+  .aviso-da-cota label {
+    display: block;
+    flex-basis: 100%;
+    margin-left: 1.9rem;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .aviso-da-cota label::after {
+    content: "Ler tudo";
+  }
+  .aviso-da-cota-abrir:checked ~ label::after {
+    content: "Mostrar menos";
+  }
+  .aviso-da-cota-abrir:focus-visible ~ label {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
 }
