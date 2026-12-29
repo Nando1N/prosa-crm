@@ -102,17 +102,14 @@ export function telefoneDoWhatsapp(waId: string): string | null {
   return digitos.startsWith("55") ? normalizarTelefone(digitos) : null;
 }
 
-/** Quem entrou no Prosa neste prazo é tratado como quem está trabalhando. */
-export const DIAS_DE_PRESENCA = 7;
-
 /**
- * Lead novo vai para quem está usando o sistema: entre os consultores ativos que
- * entraram nos últimos 7 dias, o de menos clientes abertos (no empate, pelo nome).
- * Se ninguém entrou nesse prazo, vale entre todos os ativos: o lead não se perde.
+ * Lead novo vai para quem usa o sistema: entre os consultores ativos que já
+ * entraram no Prosa alguma vez, o de menos clientes abertos (no empate, pelo nome).
+ * Sem prazo: quem tem acesso em uso continua recebendo. Se nenhum consultor
+ * entrou ainda, vale entre todos os ativos: o lead não se perde.
  */
-export function escolherConsultor<C extends { id: string; nome: string; abertos: number; entrouEm?: string | null }>(consultores: C[], agora: Date = new Date()): C | null {
-  const limite = agora.getTime() - DIAS_DE_PRESENCA * 24 * 3600_000;
-  const presentes = consultores.filter((c) => c.entrouEm && new Date(c.entrouEm).getTime() >= limite);
+export function escolherConsultor<C extends { id: string; nome: string; abertos: number; entrouEm?: string | null }>(consultores: C[]): C | null {
+  const presentes = consultores.filter((c) => c.entrouEm);
   const entre = presentes.length ? presentes : consultores;
   return [...entre].sort((a, b) => a.abertos - b.abertos || a.nome.localeCompare(b.nome, "pt-BR"))[0] ?? null;
 }
