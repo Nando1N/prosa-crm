@@ -197,7 +197,8 @@ async function responderNumero(banco: Banco, perfil: Perfil, texto: string, inte
   const escolhido = { tipo, periodo, anterior: periodoAnterior(tipo, periodo) };
   const time = perfil.papel === "gestor" ? await carregarConsultores(banco) : [{ id: perfil.id, nome: perfil.nome }];
   const consultor = perfil.papel === "gestor" ? acharConsultorNoTexto(texto, time) : null;
-  const carregado = await carregarPaineis(banco, escolhido, hoje, time, consultor?.id);
+  // O consultor vê a meta dele, como em Meu desempenho; o gestor, a do time ou a de quem ele citou.
+  const carregado = await carregarPaineis(banco, escolhido, hoje, time, perfil.papel === "gestor" ? consultor?.id : perfil.id);
   const precisaDoMes = intencao.consulta === "meta" || intencao.consulta === "previsao";
 
   let perdas: { clienteId: string; em: string; motivoPerda: string | null }[] = [];
