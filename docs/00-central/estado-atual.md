@@ -42,12 +42,12 @@ Entrega pela página do teste até **segunda-feira, 28/12/2026, às 23h59** (Bra
 | Painel do gestor com comparação, Radar do time, metas e previsão | conferido no app; e2e | `src/app/(sistema)/time` |
 | Meu desempenho, Funil que arrasta, Pessoas (com foto, RN-43), Ajustes (preços, marcadores e simulador) | sessão de design; e2e | `src/app/(sistema)` |
 | Dados de demonstração: 4 pessoas, metas, tabela de preços e clientes fictícios **criados pelos fluxos da tela** (conversa lida pelo Gemini, FIPE real, etapas mudadas pelo consultor) | banco zerado e refeito em 28/12 à noite; **não rodar o semear antes da entrega** | [passagem](passagem.md#dados-de-demonstração) |
-| Testes: 412 do motor, 69 de banco, e2e de telas, Gemini real | passando na última rodada da sessão técnica (#113) | `npm test`, `npm run test:banco`, `npm run e2e` |
+| Testes: 452 do motor, e2e de telas, Gemini real; provas de banco | motor passando em 28/12 à noite (#134); as provas de banco não foram rodadas de novo depois do #124 (número do WhatsApp em uso e rede oscilando) | `npm test`, `npm run test:banco`, `npm run e2e` |
 | README, manual com 14 fotos, observações | prontos; fotos refeitas em 28/12 à noite | `README.md`, `docs/manual` |
+| Vídeo de demonstração (4 min): consultor e gestora, gravado no app local com os dados de demonstração | pronto; servido pelo próprio app | `public/exemplos/prosa-demo.webm` |
 
 ## Não existe ainda
 
-- **Vídeo** do fluxo.
 - **T19:** aba anônima e celular no app publicado (o dono confere).
 - Limite por minuto no chat e no webhook (hoje só o limite diário de leituras).
 - Cortados: Fale com o Prosa (microfone global), foto pelo WhatsApp, app instalável, templates da Meta para escrever depois de 24 horas.

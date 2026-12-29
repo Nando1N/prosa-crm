@@ -19,9 +19,14 @@ Duas sessões trabalharam juntas: a **técnica** (WhatsApp, IA, banco, seguranç
 - **#105:** o Prosa **responde sempre**. Pedido perigoso (ignorar instruções, senha, apagar, exportar, CPF, dados de outro consultor) recebe recusa fixa, sem IA. Depois de um resumo, relato, cadastro ou print, ele diz **o que falta saber** na ficha. No WhatsApp, quem fala de outro assunto recebe resposta (a completa, depois a curta), com teto de 5 por dia, e o **cliente que volta** depois da passagem recebe um recado na mesma conversa.
 - **#108 (segurança):** limite de tentativas de login e de troca de senha (5 erros por e-mail e IP, 20 por IP, em 15 minutos; só hashes no banco), **CSP completa e HSTS**, prazos de guarda (avisos do WhatsApp guardam só um resumo e somem em 7 dias; contatos sem mensagem somem em 30) e **"apagar meus dados"** pelo WhatsApp, que apaga o cadastro e as conversas e confirma.
 - **#113:** quem escreve **logo depois da passagem** também recebe o recado. Antes, a mensagem automática da passagem contava como fala da equipe e o cliente ficava sem resposta.
-- **Sessão de design:** #86 tema claro em creme, #89 cadastro em quatro passos, #93 lista de clientes que filtra e pagina no banco, #98 menu com avisos, ajuda e Pergunte na barra do celular (RN-39), #102 menu que recolhe, #107 **ficha que se preenche no lugar**, com placa, e-mail, marcadores e hora do retorno (RN-41), #111 foto de cada pessoa e gestão de senha e acesso (RN-43), #114 marcadores e simulador de cotação nos Ajustes.
+- **#119:** o chat não recusa mais um cadastro que traz telefone ou data.
+- **#124:** o lead novo vai para o consultor **que entrou nos últimos 7 dias** e tem menos clientes em aberto (RN-25); quem mandou SAIR e escreve de novo **volta a ser atendido** (RN-37); textos novos do rodapé e do SAIR.
+- **#128:** no chat, "clientes sem FIPE", "por que perdi a Fulana?", "meu cliente mais caro" e "anota aí…" funcionam; o consultor que pede a carteira de um colega recebe a recusa fixa.
+- **#130:** manual com 14 fotos novas. **#134:** no chat, o consultor vê a meta **dele**, não a do time (conferido no app).
+- **Vídeo de 4 minutos** (#135), gravado no app local com os dados de demonstração: consultor (cadastro e relato pelo chat, ficha, FIPE, lead do WhatsApp, etapa, funil) e gestora (painel, filtros, metas, novo usuário, clientes, chat, ajustes). Fica em `public/exemplos/prosa-demo.webm`.
+- **Sessão de design:** #121 (conversas separadas no Pergunte), #123, #127 (Ajustes em categorias; trocar a senha de alguém encerra a sessão; foto conferida no servidor), #132; antes: #86 tema claro em creme, #89 cadastro em quatro passos, #93 lista de clientes que filtra e pagina no banco, #98 menu com avisos, ajuda e Pergunte na barra do celular (RN-39), #102 menu que recolhe, #107 **ficha que se preenche no lugar**, com placa, e-mail, marcadores e hora do retorno (RN-41), #111 foto de cada pessoa e gestão de senha e acesso (RN-43), #114 marcadores e simulador de cotação nos Ajustes.
 
-**Testes:** `npm test` 412; `npm run test:banco` 69; lint e tipos limpos; CI verde em #97, #101, #105, #108 e #113. Os números são da última rodada desta sessão (#113); os PRs #111 e #114 entraram depois e não foram rodados aqui.
+**Testes:** `npm test` 452; lint e tipos limpos; CI verde em todos os PRs até o #134. **As provas de banco não foram rodadas de novo depois do #124**: a última rodada teve 5 falhas em 76 (3 de envio, pela regra nova do lead, com a prova ajustada em seguida; 2 por tempo da FIPE). Rodar `npm run test:banco` quando ninguém estiver testando pelo WhatsApp.
 
 ## Dez testes ao vivo no WhatsApp (28/12, 18h57 a 19h40)
 
@@ -64,9 +69,8 @@ Feitos pelo WhatsApp do dono, só para o número do Prosa, com o app publicado.
 
 ## Pendências, em ordem
 
-1. **Vídeo** do fluxo (pedido do dono, por último).
-2. **T19 com o dono:** aba anônima e celular; ele confere a página de entrega e digita as senhas dos acessos.
-3. **Depois da entrega:** gerar chaves novas do Gemini, do GitHub e da Meta.
+1. **T19 com o dono:** aba anônima e celular; ele confere a página de entrega e digita as senhas dos acessos.
+2. **Depois da entrega:** gerar chaves novas do Gemini, do GitHub e da Meta.
 
 ## Lacunas conhecidas
 
@@ -75,6 +79,11 @@ Feitos pelo WhatsApp do dono, só para o número do Prosa, com o app publicado.
 - Não há limite por minuto no chat do Pergunte nem no webhook; vale o limite diário de leituras.
 - A FIPE não acha alguns modelos de moto e de caminhão. A ficha fica sem valor, em vez de inventar.
 - **Prova de banco junto com o número em uso:** as provas criam um consultor temporário com zero clientes, e o webhook dá o lead novo a quem tem menos clientes. Em 28/12 um lead real caiu numa conta temporária. Não rode `npm run test:banco` nem o e2e de Pessoas enquanto alguém testa pelo WhatsApp, e apague a conta que sobrar.
+- **Chat, ainda em aberto:** não filtra por tipo de veículo ("clientes de moto"); "quem eu preciso chamar hoje" lista só os atrasados; a hora do retorno dita no chat não é guardada; mudar etapa, registrar perda e fechar venda **pelo chat** não foram provados (a IA sugere a etapa e o consultor confirma na ficha).
+- **Pessoas e Ajustes (#127, sessão de design):** a senha provisória que ficava na tela, o foco do teclado ao editar marcador, a troca de senha que encerra a sessão e a foto recusada pelo servidor foram corrigidos no código, **não conferidos no navegador**. O #132 foi visto só em navegador de teste a 390 px, não em aparelho real.
+- A foto `13-ajustes.png` do manual é de antes do #127 (Ajustes em categorias).
+- `e2e/menu.spec.ts` "cada aviso abre a lista com o mesmo número" falha com os dados de agora, porque não há cliente sem próximo contato. É dado, não defeito.
+- O vídeo mostra a meta do time em 12 (mudada na gravação); depois ela voltou para 15, a soma das individuais.
 - A rede local oscila: `fetch failed` nas provas de banco é rede; repetir.
 
 ## Comandos
