@@ -4,7 +4,7 @@
 
 O cliente manda mensagem no **WhatsApp oficial do Prosa**. Um assistente responde na hora: se apresenta, diz o horário de atendimento, pergunta o que falta (veículo, ano, cidade), consulta a **tabela FIPE** e passa o lead para um especialista, já com a ficha preenchida. Quem não é cliente (bolo, emprego, spam, golpe) não vira lead. Dentro do CRM, a tela **Hoje** diz quem chamar, por quê, e abre o WhatsApp com a mensagem escrita.
 
-**Link:** https://prosa-crm-seven.vercel.app · **Manual com imagens:** [docs/manual/manual.md](docs/manual/manual.md) · **WhatsApp do Prosa:** +55 11 96335-9114
+**Link:** https://prosa-crm-seven.vercel.app · **Manual com imagens:** [docs/manual/manual.md](docs/manual/manual.md) · **Vídeo (4 min):** https://prosa-crm-seven.vercel.app/exemplos/prosa-demo.webm · **WhatsApp do Prosa:** +55 11 96335-9114
 
 > Prosa é uma marca fictícia, criada para um teste técnico. Pessoas, telefones, conversas e veículos dos dados de exemplo são inventados.
 

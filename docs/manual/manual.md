@@ -4,6 +4,8 @@ O Prosa é um CRM para consultores de proteção veicular que vendem pelo WhatsA
 
 **Abrir:** https://prosa-crm-seven.vercel.app. Os acessos de teste (gestor e consultor) estão na página de entrega. Todos os dados são fictícios.
 
+**Prefere ver antes?** Um [vídeo de 4 minutos](https://prosa-crm-seven.vercel.app/exemplos/prosa-demo.webm) mostra a parte do consultor e a da gestora, gravado no próprio app.
+
 ![Tela de entrar](imagens/01-entrar.png)
 
 ## 1. Comece pelo seu celular: o WhatsApp do Prosa
