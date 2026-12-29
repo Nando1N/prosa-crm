@@ -2,7 +2,7 @@
 
 import { Pencil, Users } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { type RefObject, useEffect, useRef, useState } from "react";
 import { CORES_DO_MARCADOR, type CorDoMarcador, type Marcador, ROTULO_COR } from "@/motor/marcadores";
 import { BotaoEnviar } from "./base";
 import { BotaoDeAcao } from "./botao-de-acao";
@@ -14,14 +14,22 @@ type Acoes = { criar: Acao; salvar: (id: string, anterior: Retorno, dados: FormD
 
 const quantos = (n: number) => (n === 0 ? "Nenhum cliente" : n === 1 ? "1 cliente" : `${n} clientes`);
 
-/** O nome e a cor, com a etiqueta pronta ao lado: o gestor vê como fica antes de salvar. */
-function CamposDoMarcador({ marcador }: { marcador?: Marcador }) {
+/**
+ * O nome e a cor, com a etiqueta pronta ao lado: o gestor vê como fica antes de salvar.
+ * `focarAoAbrir` leva o cursor ao nome quando a linha entra em edição; o formulário de novo marcador não o usa.
+ */
+function CamposDoMarcador({ marcador, focarAoAbrir = false, refDoNome }: { marcador?: Marcador; focarAoAbrir?: boolean; refDoNome?: RefObject<HTMLInputElement | null> }) {
   const [nome, setNome] = useState(marcador?.nome ?? "");
   const [cor, setCor] = useState<CorDoMarcador>(marcador?.cor ?? "azul");
+  const proprio = useRef<HTMLInputElement>(null);
+  const campoDoNome = refDoNome ?? proprio;
+  useEffect(() => {
+    if (focarAoAbrir) campoDoNome.current?.focus();
+  }, [focarAoAbrir, campoDoNome]);
   return (
     <div className="campos-do-marcador">
       <Campo rotulo="Nome">
-        <input name="nome" required maxLength={30} autoComplete="off" placeholder="Ex.: Indicação" value={nome} onChange={(e) => setNome(e.target.value)} />
+        <input ref={campoDoNome} name="nome" required maxLength={30} autoComplete="off" placeholder="Ex.: Indicação" value={nome} onChange={(e) => setNome(e.target.value)} />
       </Campo>
       <fieldset className="cores-do-marcador">
         <legend>Cor</legend>
@@ -44,13 +52,34 @@ export function GerenciarMarcadores({ marcadores, maximo, acoes }: { marcadores:
   const [editando, setEditando] = useState<string | null>(null);
   const [vez, setVez] = useState(0);
   const [recado, setRecado] = useState("");
+  /** O marcador que este gestor acabou de mandar apagar: quando a linha some, o foco precisa de um lugar. */
+  const [apagado, setApagado] = useState<string | null>(null);
+  const lapis = useRef(new Map<string, HTMLButtonElement>());
+  const lista = useRef<HTMLUListElement>(null);
+  const nomeDoNovo = useRef<HTMLInputElement>(null);
+
+  // Fechou a edição (salvou ou cancelou): o foco volta para o lápis daquela linha.
+  const editandoAntes = useRef<string | null>(null);
+  useEffect(() => {
+    const antes = editandoAntes.current;
+    editandoAntes.current = editando;
+    if (antes && !editando) lapis.current.get(antes)?.focus();
+  }, [editando]);
+
+  // Apagou e a linha saiu da lista: o foco vai para o nome do novo marcador, ou para a lista.
+  const atendido = useRef<string | null>(null);
+  useEffect(() => {
+    if (!apagado || atendido.current === apagado || marcadores.some((m) => m.id === apagado)) return;
+    atendido.current = apagado;
+    (nomeDoNovo.current ?? lista.current)?.focus();
+  }, [apagado, marcadores]);
 
   return (
     <div className="marcadores-do-time">
       {marcadores.length === 0 ? (
         <p className="suave">Nenhum marcador ainda. Crie o primeiro aqui embaixo.</p>
       ) : (
-        <ul aria-label="Marcadores do time">
+        <ul ref={lista} tabIndex={-1} aria-label="Marcadores do time">
           {marcadores.map((m) => (
             <li key={m.id} data-editando={editando === m.id || undefined}>
               {editando === m.id ? (
@@ -66,7 +95,7 @@ export function GerenciarMarcadores({ marcadores, maximo, acoes }: { marcadores:
                     </div>
                   )}
                 >
-                  <CamposDoMarcador marcador={m} />
+                  <CamposDoMarcador marcador={m} focarAoAbrir />
                 </Formulario>
               ) : (
                 <>
@@ -80,11 +109,25 @@ export function GerenciarMarcadores({ marcadores, maximo, acoes }: { marcadores:
                         <Users className="icone" aria-hidden />
                       </Link>
                     )}
-                    <button type="button" className="botao-de-linha" onClick={() => setEditando(m.id)} aria-label={`Mudar o marcador ${m.nome}`} title="Mudar">
+                    <button
+                      ref={(el) => {
+                        if (el) lapis.current.set(m.id, el);
+                        else lapis.current.delete(m.id);
+                      }}
+                      type="button"
+                      className="botao-de-linha"
+                      onClick={() => setEditando(m.id)}
+                      aria-label={`Mudar o marcador ${m.nome}`}
+                      title="Mudar"
+                    >
                       <Pencil className="icone" aria-hidden />
                     </button>
                     <BotaoDeAcao
-                      acao={acoes.apagar.bind(null, m.id)}
+                      acao={async () => {
+                        const retorno = await acoes.apagar(m.id);
+                        if (!retorno?.erro) setApagado(m.id);
+                        return retorno;
+                      }}
                       rotulo="Apagar"
                       classe="perigo"
                       confirmar={`Apagar ${m.nome}? ${m.clientes === 0 ? "Nenhum cliente usa." : `${quantos(m.clientes)} ${m.clientes === 1 ? "perde" : "perdem"} este marcador.`}`}
@@ -108,7 +151,7 @@ export function GerenciarMarcadores({ marcadores, maximo, acoes }: { marcadores:
               setVez((v) => v + 1);
             }}
           >
-            <CamposDoMarcador />
+            <CamposDoMarcador refDoNome={nomeDoNovo} />
           </Formulario>
           {recado && (
             <p className="recado ok" role="status">

@@ -43,3 +43,14 @@ export function lerFormulario<T>(esquema: z.ZodType<T>, dados: FormData): Lido<T
   const problema = lido.error.issues[0];
   return { erro: problema?.message ?? "Confira os campos.", campo: String(problema?.path[0] ?? "") };
 }
+
+/**
+ * RN-35: o acesso aberto antes de o gestor trocar a senha não vale mais.
+ * `abertoEm` é a hora em que o acesso foi emitido (segundos, como vem no login).
+ */
+export function acessoAindaVale(abertoEm: number | undefined, senhaTrocadaEm: string | null | undefined): boolean {
+  if (!senhaTrocadaEm) return true;
+  const troca = Date.parse(senhaTrocadaEm);
+  if (Number.isNaN(troca)) return true;
+  return abertoEm !== undefined && abertoEm * 1000 >= troca;
+}
